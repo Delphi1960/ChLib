@@ -38,11 +38,15 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
             paddingHorizontal: 0,
             minWidth: 10,
         },
+        // Для стандартных и обводных кнопок
         disabledButton: {
             backgroundColor: theme.colors.button.disabledBackground,
-            opacity: 0.6,
             borderColor: "white",
             borderWidth: 1,
+        },
+        // Для текстовых и иконковых кнопок
+        disabledButton1: {
+            backgroundColor: "transparent",
         },
         buttonWithIconAndText: {
             paddingHorizontal: 5,
@@ -93,7 +97,11 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
                 mode === "text" && styles.textButton,
                 mode === "outlined" && styles.outlinedButton,
                 mode === "icon" && styles.iconButton,
-                disabled ? styles.disabledButton : null,
+                disabled
+                    ? mode === "standart" || mode === "outlined"
+                        ? styles.disabledButton
+                        : styles.disabledButton1
+                    : null,
                 ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
                 isActive && styles.buttonActiveBackground,
                 iconName && title ? styles.buttonWithIconAndText : undefined,

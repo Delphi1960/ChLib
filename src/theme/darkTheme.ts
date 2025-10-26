@@ -10,6 +10,8 @@ export const darkTheme: ThemeStyle = {
     secondary: "#328361ff", // Оставил тот же, он достаточно темный
     tertiary: "#5E35B1",
     text: "#FFFFFF", // Белый текст
+    itemText: "#f7e707ff",
+    itemIcon: "#f7e707ff",
     secondaryText: "#BDBDBD", // Светло-серый
     icon: "#E0E0E0", // Светлые иконки
     divider: "#424242", // Темный разделитель

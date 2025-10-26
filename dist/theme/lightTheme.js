@@ -8,6 +8,8 @@ export const lightTheme = {
         secondary: "#328361ff",
         tertiary: "#5E35B1",
         text: "#212121", // Очень темный текст
+        itemText: "#f7e707ff",
+        itemIcon: "#f7e707ff",
         secondaryText: "#757575", // Средний серый
         icon: "#616161",
         divider: "#E0E0E0", // Светлый разделитель

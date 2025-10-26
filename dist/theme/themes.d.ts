@@ -12,6 +12,8 @@ export type ThemeStyle = {
         secondary: string;
         tertiary: string;
         text: string;
+        itemText: string;
+        itemIcon: string;
         secondaryText: string;
         icon: string;
         divider: string;
