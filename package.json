@@ -1,0 +1,28 @@
+{
+  "name": "chlib",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "private": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "rebuild": "rm -rf node_modules package-lock.json dist && npm install && npm run build && rm -rf node_modules package-lock.json"
+  },
+  "peerDependencies": {
+    "react": ">=18.2.0 <20",
+    "react-native": ">=0.78.0 <0.83.0",
+    "react-native-mmkv": ">=3.3.0",
+    "@react-native-vector-icons/material-design-icons": ">=12.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.9",
+    "@types/react-native": "^0.71.8",
+    "react": "19.1.0",
+    "react-native": "0.78.2",
+    "react-native-mmkv": "^3.3.0",
+    "typescript": "^5.0.4"
+  }
+}

@@ -1,0 +1,20 @@
+import { JSX } from "react";
+import { ViewStyle, TextStyle } from "react-native";
+type Props = {
+    visible: boolean;
+    modalStyle?: ViewStyle;
+    title?: string;
+    message?: string;
+    titleStyle?: TextStyle;
+    messageStyle?: TextStyle;
+    confirmText?: string;
+    cancelText?: string;
+    yesButton?: ViewStyle;
+    noButton?: ViewStyle;
+    onConfirm?: () => void;
+    onCancel?: () => void;
+    onIgnore?: () => void;
+    children?: JSX.Element;
+};
+export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, yesButton, noButton, onConfirm, onCancel, onIgnore, children, }: Props): JSX.Element;
+export {};
