@@ -234,7 +234,7 @@ export default function Slider({
         {/* шкала делений */}
         {showScale && sliderWidth > 0 && (
           <View style={styles.scaleAbsoluteContainer}>
-            {ticks.map((tick, i) => {
+            {ticks.map((tick: number, i: number) => {
               const pos = ((tick - min) / (max - min)) * sliderWidth;
               const LABEL_CONTAINER_WIDTH = 50;
               return (
