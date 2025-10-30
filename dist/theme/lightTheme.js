@@ -18,7 +18,7 @@ export const lightTheme = {
             primaryBackground: "#070bf1ff", // Активная кнопка: ЗЕЛЕНАЯ
             disabledBackground: "#E0E0E0",
             activeBackground: "#2E7D32", // Темнее зеленого при нажатии
-            normalBackground: "#F5F5F5", // Светло-серый фон для обычных кнопок
+            normalBackground: "#bdddf8ff", // Светло-серый фон для обычных кнопок
             borderColor: "#388E3C",
             textColor: "#FFFFFF", // Текст на primaryBackground: БЕЛЫЙ
             disabledBorderColor: "#BDBDBD",
