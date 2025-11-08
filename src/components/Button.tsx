@@ -7,7 +7,7 @@ type Props = {
   title?: string;
   onPress: (event: GestureResponderEvent) => void;
   buttonStyle?: ViewStyle | ViewStyle[];
-  textStyle?: TextStyle;
+  textStyle?: TextStyle | TextStyle[];
   isActive?: boolean;
   iconName?: string;
   iconFamily?: string;
@@ -41,7 +41,7 @@ export default function Button({
       margin: 5,
       borderRadius: 8,
       paddingVertical: 12,
-      paddingHorizontal: 20,
+      paddingHorizontal: 10,
       alignItems: "center",
       justifyContent: "center",
       minWidth: 50,

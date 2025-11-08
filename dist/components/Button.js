@@ -10,7 +10,7 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
             margin: 5,
             borderRadius: 8,
             paddingVertical: 12,
-            paddingHorizontal: 20,
+            paddingHorizontal: 10,
             alignItems: "center",
             justifyContent: "center",
             minWidth: 50,

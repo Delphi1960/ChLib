@@ -4,7 +4,7 @@ type Props = {
     title?: string;
     onPress: (event: GestureResponderEvent) => void;
     buttonStyle?: ViewStyle | ViewStyle[];
-    textStyle?: TextStyle;
+    textStyle?: TextStyle | TextStyle[];
     isActive?: boolean;
     iconName?: string;
     iconFamily?: string;

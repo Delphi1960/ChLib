@@ -3,7 +3,7 @@ import { Modal, View, Text, Pressable, StyleSheet, Dimensions, } from "react-nat
 import Button from "./Button";
 import { useTheme } from "../theme/chlibTheme";
 const { width } = Dimensions.get("window");
-export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "ДА", cancelText = "НЕТ", yesButton, noButton, onConfirm, onCancel, onIgnore, children, }) {
+export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", noText = "Нет", cancelText = "Отменить", textStyle, buttonYes, buttonNo, buttonCancel, buttonIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }) {
     const { theme } = useTheme();
     const styles = StyleSheet.create({
         overlay: {
@@ -65,11 +65,19 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
             paddingTop: 10,
             color: theme.colors.modal.button.text,
         },
-        yesButton: {
+        buttonYes: {
             minWidth: 70,
             backgroundColor: theme.colors.modal.button.yes,
         },
-        noButton: {
+        buttonNo: {
+            minWidth: 70,
+            backgroundColor: theme.colors.modal.button.no,
+        },
+        buttonCancel: {
+            minWidth: 70,
+            backgroundColor: theme.colors.modal.button.no,
+        },
+        buttonIgnore: {
             minWidth: 70,
             backgroundColor: theme.colors.modal.button.no,
         },
@@ -79,10 +87,20 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
         if (onConfirm)
             onConfirm();
     };
+    // Обертка для onNo
+    const handleNo = (event) => {
+        if (onNo)
+            onNo();
+    };
     // Обертка для onCancel
     const handleCancel = (event) => {
         if (onCancel)
             onCancel();
+    };
+    // Обертка для onIgnore
+    const handleIgnore = (event) => {
+        if (onIgnore)
+            onIgnore();
     };
     return (React.createElement(Modal, { transparent: true, visible: visible, animationType: "slide", onRequestClose: onCancel },
         React.createElement(View, { style: styles.overlay },
@@ -94,6 +112,7 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
                     message && React.createElement(Text, { style: [styles.message, messageStyle] }, message))),
                 children,
                 (onConfirm || onCancel) && (React.createElement(View, { style: styles.buttonsContainer },
-                    onConfirm && (React.createElement(Button, { title: confirmText, buttonStyle: [styles.yesButton, yesButton !== null && yesButton !== void 0 ? yesButton : {}], onPress: handleConfirm, iconName: "check", iconFamily: "MaterialDesignIcons", iconSize: 20 })),
-                    onCancel && (React.createElement(Button, { title: cancelText, buttonStyle: [styles.noButton, noButton !== null && noButton !== void 0 ? noButton : {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: "cancel", iconSize: 20 }))))))));
+                    onConfirm && (React.createElement(Button, { title: confirmText, buttonStyle: [styles.buttonYes, buttonYes !== null && buttonYes !== void 0 ? buttonYes : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })),
+                    onCancel && (React.createElement(Button, { title: cancelText, buttonStyle: [styles.buttonNo, buttonCancel !== null && buttonCancel !== void 0 ? buttonCancel : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor, iconSize: 20 })),
+                    onNo && (React.createElement(Button, { title: noText, buttonStyle: [styles.buttonNo, buttonNo !== null && buttonNo !== void 0 ? buttonNo : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 }))))))));
 }
