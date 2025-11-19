@@ -25,11 +25,12 @@ type Props = {
   confirmText?: string;
   cancelText?: string;
   noText?: string;
+  ignoreText?: string;
   textStyle?: TextStyle;
-  buttonYes?: ViewStyle;
-  buttonNo?: ViewStyle;
-  buttonCancel?: ViewStyle;
-  buttonIgnore?: ViewStyle;
+  buttonStyleConfirm?: ViewStyle;
+  buttonStyleNo?: ViewStyle;
+  buttonStyleCancel?: ViewStyle;
+  buttonStyleIgnore?: ViewStyle;
   iconColor?: string;
   iconCoonfirm?: string;
   iconNo?: string;
@@ -50,13 +51,14 @@ export default function ChModal({
   titleStyle,
   messageStyle,
   confirmText = "Да",
-  noText = "Нет",
   cancelText = "Отменить",
+  noText = "Нет",
+  ignoreText = "Игнорировать",
   textStyle,
-  buttonYes,
-  buttonNo,
-  buttonCancel,
-  buttonIgnore,
+  buttonStyleConfirm,
+  buttonStyleNo,
+  buttonStyleCancel,
+  buttonStyleIgnore,
   iconColor,
   iconCoonfirm,
   iconNo,
@@ -130,19 +132,19 @@ export default function ChModal({
       paddingTop: 10,
       color: theme.colors.modal.button.text,
     },
-    buttonYes: {
+    buttonStyleConfirm: {
       minWidth: 70,
       backgroundColor: theme.colors.modal.button.yes,
     },
-    buttonNo: {
+    buttonStyleNo: {
       minWidth: 70,
       backgroundColor: theme.colors.modal.button.no,
     },
-    buttonCancel: {
+    buttonStyleCancel: {
       minWidth: 70,
       backgroundColor: theme.colors.modal.button.no,
     },
-    buttonIgnore: {
+    buttonStyleIgnore: {
       minWidth: 70,
       backgroundColor: theme.colors.modal.button.no,
     },
@@ -197,7 +199,7 @@ export default function ChModal({
               {onConfirm && (
                 <Button
                   title={confirmText}
-                  buttonStyle={[styles.buttonYes, buttonYes ?? {}]}
+                  buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]}
                   textStyle={[styles.buttonText, textStyle ?? {}]}
                   onPress={handleConfirm}
                   iconName={iconCoonfirm || "check-all"}
@@ -209,7 +211,7 @@ export default function ChModal({
               {onCancel && (
                 <Button
                   title={cancelText}
-                  buttonStyle={[styles.buttonNo, buttonCancel ?? {}]}
+                  buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]}
                   textStyle={[styles.buttonText, textStyle ?? {}]}
                   onPress={handleCancel}
                   iconFamily="MaterialDesignIcons"
@@ -221,7 +223,19 @@ export default function ChModal({
               {onNo && (
                 <Button
                   title={noText}
-                  buttonStyle={[styles.buttonNo, buttonNo ?? {}]}
+                  buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]}
+                  textStyle={[styles.buttonText, textStyle ?? {}]}
+                  onPress={handleNo}
+                  iconFamily="MaterialDesignIcons"
+                  iconName={iconNo || "close-thick"}
+                  iconColor={iconColor}
+                  iconSize={20}
+                />
+              )}
+              {onIgnore && (
+                <Button
+                  title={noText}
+                  buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]}
                   textStyle={[styles.buttonText, textStyle ?? {}]}
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"

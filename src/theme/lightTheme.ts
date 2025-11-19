@@ -7,7 +7,7 @@ export const lightTheme: ThemeStyle = {
     // Основные цвета
     background: "#FFFFFF", // Чистый белый фон
     primary: "#388E3C", // Глубокий, насыщенный зеленый
-    secondary: "#328361ff",
+    secondary: "#003d25ff",
     tertiary: "#5E35B1",
     text: "#212121", // Очень темный текст
     itemText: "#f7e707ff",
@@ -73,12 +73,12 @@ export const lightTheme: ThemeStyle = {
       viewItem: "#E0E0E0",
     },
     slider: {
-      activeColor: "#388E3C",
+      activeColor: "#1900fcff",
       inactiveColor: "#BDBDBD",
       thumbColor: "#FFFFFF", // Бегунок: БЕЛЫЙ
     },
     progress: {
-      activeColor: "#388E3C",
+      activeColor: "#1f06a8ff",
       secondaryActiveColor: "#f5f106ff",
       inactiveColor: "#E0E0E0",
     },
