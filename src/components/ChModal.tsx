@@ -113,7 +113,7 @@ export default function ChModal({
       marginTop: 16,
     },
     buttonText: {
-      color: theme.colors.modal.button.text,
+      color: theme.colors.button.textColor,
       fontSize: 16,
       fontWeight: "bold",
     },
