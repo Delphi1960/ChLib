@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 export default function ProgressBar({ value, height = 8, activeColor, inactiveColor, borderRadius = 10, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, }) {
@@ -15,26 +16,23 @@ export default function ProgressBar({ value, height = 8, activeColor, inactiveCo
         }
         return `${Math.round(progress * 100)}%`;
     }, [progress, formatValue]);
-    return (React.createElement(View, { style: [styles.container, style] },
-        React.createElement(View, { style: [
-                styles.track,
-                {
-                    backgroundColor: defaultInactiveColor,
-                    height,
-                    borderRadius,
-                },
-                trackStyle,
-            ] },
-            React.createElement(View, { style: [
-                    styles.progress,
+    return (_jsxs(View, { style: [styles.container, style], children: [_jsx(View, { style: [
+                    styles.track,
                     {
-                        width: `${progress * 100}%`,
-                        backgroundColor: defaultActiveColor,
+                        backgroundColor: defaultInactiveColor,
+                        height,
                         borderRadius,
                     },
-                    progressStyle,
-                ] })),
-        showValue && React.createElement(Text, { style: [styles.valueText, valueTextStyle] }, valueDisplay)));
+                    trackStyle,
+                ], children: _jsx(View, { style: [
+                        styles.progress,
+                        {
+                            width: `${progress * 100}%`,
+                            backgroundColor: defaultActiveColor,
+                            borderRadius,
+                        },
+                        progressStyle,
+                    ] }) }), showValue && _jsx(Text, { style: [styles.valueText, valueTextStyle], children: valueDisplay })] }));
 }
 const styles = StyleSheet.create({
     container: {

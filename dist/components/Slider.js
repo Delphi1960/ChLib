@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, PanResponder, Pressable, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 export default function Slider({ min = 0, max = 100, step = 1, value = 0, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, thumbColor, thumbSize = 20, showCurrentValue = false, showScale = false, tickCount = 5, valueTextStyle, style, trackHeight = 4, }) {
@@ -29,9 +30,8 @@ export default function Slider({ min = 0, max = 100, step = 1, value = 0, format
     const thumbLeft = thumbCenter - thumbSize / 2;
     // Обновляем ширину трека
     const handleLayout = (e) => {
-        var _a, _b;
         setSliderWidth(e.nativeEvent.layout.width);
-        (_b = (_a = e.target).measure) === null || _b === void 0 ? void 0 : _b.call(_a, (_x, _y, _w, _h, pageX) => {
+        e.target.measure?.((_x, _y, _w, _h, pageX) => {
             trackX.current = pageX;
         });
     };
@@ -43,7 +43,7 @@ export default function Slider({ min = 0, max = 100, step = 1, value = 0, format
         const newValue = Math.round(raw) * step + min;
         const clampedValue = Math.max(min, Math.min(newValue, max));
         setInternalValue(clampedValue);
-        onChange === null || onChange === void 0 ? void 0 : onChange(clampedValue);
+        onChange?.(clampedValue);
         return clampedValue;
     };
     const panResponder = useMemo(() => PanResponder.create({
@@ -51,15 +51,15 @@ export default function Slider({ min = 0, max = 100, step = 1, value = 0, format
         onPanResponderGrant: (e) => {
             const centerX = e.nativeEvent.pageX - trackX.current;
             const startValue = updateValueFromPosition(centerX);
-            onStart === null || onStart === void 0 ? void 0 : onStart(startValue);
+            onStart?.(startValue);
         },
         onPanResponderMove: (e) => {
             const centerX = e.nativeEvent.pageX - trackX.current;
             updateValueFromPosition(centerX);
         },
         onPanResponderRelease: () => {
-            onFinish === null || onFinish === void 0 ? void 0 : onFinish(internalValue);
-            onChangeEnd === null || onChangeEnd === void 0 ? void 0 : onChangeEnd(internalValue);
+            onFinish?.(internalValue);
+            onChangeEnd?.(internalValue);
         },
     }), [internalValue, sliderWidth, min, max, step]);
     // Формируем массив делений шкалы
@@ -133,38 +133,29 @@ export default function Slider({ min = 0, max = 100, step = 1, value = 0, format
             marginTop: 2,
         },
     });
-    return (React.createElement(View, { style: [styles.container, style] },
-        React.createElement(Pressable, { style: styles.trackContainer, onLayout: handleLayout, onPress: (e) => {
-                const pos = e.nativeEvent.locationX;
-                const newValue = updateValueFromPosition(pos);
-                onStart === null || onStart === void 0 ? void 0 : onStart(newValue);
-                onFinish === null || onFinish === void 0 ? void 0 : onFinish(newValue);
-            } },
-            React.createElement(View, { style: [styles.track, { width: sliderWidth, backgroundColor: sliderInactiveColor }] }),
-            React.createElement(View, { style: [styles.trackFill, { width: thumbCenter, backgroundColor: sliderActiveColor }] }),
-            showScale && sliderWidth > 0 && (React.createElement(View, { style: styles.scaleAbsoluteContainer }, ticks.map((tick, i) => {
-                const pos = ((tick - min) / (max - min)) * sliderWidth;
-                const LABEL_CONTAINER_WIDTH = 50;
-                return (React.createElement(View, { key: i, style: [
-                        styles.scaleItemAbsolute,
-                        {
-                            width: LABEL_CONTAINER_WIDTH,
-                            left: pos - LABEL_CONTAINER_WIDTH / 2,
-                        },
-                    ] },
-                    React.createElement(View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }),
-                    React.createElement(Text, { style: [styles.scaleText, { color: theme.colors.text }] }, formatScale ? formatScale(tick) : tick.toFixed(1))));
-            }))),
-            React.createElement(View, Object.assign({ style: [
-                    styles.thumb,
-                    {
-                        left: thumbLeft,
-                        width: thumbSize,
-                        height: thumbSize,
-                        borderRadius: thumbSize / 2,
-                        backgroundColor: sliderThumbColor,
-                    },
-                ] }, panResponder.panHandlers))),
-        showCurrentValue && (React.createElement(View, { style: styles.valueContainer },
-            React.createElement(Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle] }, formatValue ? `${formatValue(internalValue)} — ${formatValue(max)}` : internalValue.toFixed(1))))));
+    return (_jsxs(View, { style: [styles.container, style], children: [_jsxs(Pressable, { style: styles.trackContainer, onLayout: handleLayout, onPress: (e) => {
+                    const pos = e.nativeEvent.locationX;
+                    const newValue = updateValueFromPosition(pos);
+                    onStart?.(newValue);
+                    onFinish?.(newValue);
+                }, children: [_jsx(View, { style: [styles.track, { width: sliderWidth, backgroundColor: sliderInactiveColor }] }), _jsx(View, { style: [styles.trackFill, { width: thumbCenter, backgroundColor: sliderActiveColor }] }), showScale && sliderWidth > 0 && (_jsx(View, { style: styles.scaleAbsoluteContainer, children: ticks.map((tick, i) => {
+                            const pos = ((tick - min) / (max - min)) * sliderWidth;
+                            const LABEL_CONTAINER_WIDTH = 50;
+                            return (_jsxs(View, { style: [
+                                    styles.scaleItemAbsolute,
+                                    {
+                                        width: LABEL_CONTAINER_WIDTH,
+                                        left: pos - LABEL_CONTAINER_WIDTH / 2,
+                                    },
+                                ], children: [_jsx(View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }), _jsx(Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
+                        }) })), _jsx(View, { style: [
+                            styles.thumb,
+                            {
+                                left: thumbLeft,
+                                width: thumbSize,
+                                height: thumbSize,
+                                borderRadius: thumbSize / 2,
+                                backgroundColor: sliderThumbColor,
+                            },
+                        ], ...panResponder.panHandlers })] }), showCurrentValue && (_jsx(View, { style: styles.valueContainer, children: _jsx(Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue ? `${formatValue(internalValue)} — ${formatValue(max)}` : internalValue.toFixed(1) }) }))] }));
 }

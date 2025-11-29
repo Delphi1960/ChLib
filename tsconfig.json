@@ -1,18 +1,31 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "module": "esnext",
+    /* Основные настройки путей */
+    "outDir": "./dist",
+    "rootDir": "./src",
+
+    /* ВАЖНО: Разрешить создание файлов */
+    "noEmit": false,
+    "emitDeclarationOnly": false,
+
+    /* Настройки компиляции */
+    "target": "esnext",
+    "module": "esnext" /* ИЗМЕНЕНО: commonjs -> esnext для совместимости с bundler */,
+    "lib": ["es2019", "dom"],
+    "jsx": "react-jsx",
+
+    /* Генерация типов .d.ts */
     "declaration": true,
-    "types": ["react", "react-native"],
-    "outDir": "dist",
-    "strict": true,
-    "jsx": "react",
+
+    /* Совместимость и модули */
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "resolveJsonModule": true,
+
+    /* Настройки разрешения модулей */
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "forceConsistentCasingInFileNames": true,
-    "baseUrl": "./src"
+    "allowImportingTsExtensions": false
   },
-  "include": ["index.ts", "src/**/*", "src/types.d.ts"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/__tests__/*"]
 }

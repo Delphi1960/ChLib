@@ -1,11 +1,12 @@
-import React from "react";
-import { ViewStyle, TextStyle, TextInputProps } from "react-native";
+import { ViewStyle, TextStyle, TextInputProps, StyleProp, NativeSyntheticEvent, TextInputFocusEventData } from "react-native";
 interface InputProps extends TextInputProps {
-    containerStyle?: ViewStyle | ViewStyle[];
-    inputContainerStyle?: ViewStyle | ViewStyle[];
-    inputStyle?: TextStyle | TextStyle[];
+    containerStyle?: StyleProp<ViewStyle>;
+    inputContainerStyle?: StyleProp<ViewStyle>;
+    inputStyle?: StyleProp<TextStyle>;
     label?: string;
     errorText?: string;
+    onFocus?: (e: NativeSyntheticEvent<TextInputFocusEventData>) => void;
+    onBlur?: (e: NativeSyntheticEvent<TextInputFocusEventData>) => void;
 }
-export default function Input({ containerStyle, inputContainerStyle, inputStyle, label, errorText, ...rest }: InputProps): React.JSX.Element;
+export default function Input({ containerStyle, inputContainerStyle, inputStyle, label, errorText, onFocus, onBlur, ...rest }: InputProps): import("react/jsx-runtime").JSX.Element;
 export {};

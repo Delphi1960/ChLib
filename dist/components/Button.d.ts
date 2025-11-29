@@ -1,4 +1,3 @@
-import React from "react";
 import { ViewStyle, TextStyle, GestureResponderEvent } from "react-native";
 type Props = {
     title?: string;
@@ -15,5 +14,5 @@ type Props = {
     styleDisabled?: ViewStyle | ViewStyle[];
     mode?: "text" | "outlined" | "standart" | "icon";
 };
-export default function Button({ title, onPress, buttonStyle, textStyle, isActive, iconName, iconFamily, iconSize, iconColor, iconPosition, disabled, styleDisabled, mode, }: Props): React.JSX.Element;
+export default function Button({ title, onPress, buttonStyle, textStyle, isActive, iconName, iconFamily, iconSize, iconColor, iconPosition, disabled, styleDisabled, mode, }: Props): import("react/jsx-runtime").JSX.Element;
 export {};

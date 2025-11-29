@@ -1,4 +1,4 @@
-import React from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Modal, View, Text, Pressable, StyleSheet, Dimensions, } from "react-native";
 import Button from "./Button";
 import { useTheme } from "../theme/chlibTheme";
@@ -102,18 +102,5 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
         if (onIgnore)
             onIgnore();
     };
-    return (React.createElement(Modal, { transparent: true, visible: visible, animationType: "slide", onRequestClose: onCancel },
-        React.createElement(View, { style: styles.overlay },
-            React.createElement(View, { style: [styles.defaultModalStyle, modalStyle].filter(Boolean) },
-                onIgnore && (React.createElement(Pressable, { onPress: onIgnore, style: ({ pressed }) => [styles.ignoreButton, pressed && styles.pressed] },
-                    React.createElement(Text, { style: styles.ignoreText }, "\u00D7"))),
-                (title || message) && (React.createElement(View, null,
-                    title && React.createElement(Text, { style: [styles.title, titleStyle] }, title),
-                    message && React.createElement(Text, { style: [styles.message, messageStyle] }, message))),
-                children,
-                (onConfirm || onCancel) && (React.createElement(View, { style: styles.buttonsContainer },
-                    onConfirm && (React.createElement(Button, { title: confirmText, buttonStyle: [styles.buttonStyleConfirm, buttonStyleConfirm !== null && buttonStyleConfirm !== void 0 ? buttonStyleConfirm : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })),
-                    onCancel && (React.createElement(Button, { title: cancelText, buttonStyle: [styles.buttonStyleCancel, buttonStyleCancel !== null && buttonStyleCancel !== void 0 ? buttonStyleCancel : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor, iconSize: 20 })),
-                    onNo && (React.createElement(Button, { title: noText, buttonStyle: [styles.buttonStyleNo, buttonStyleNo !== null && buttonStyleNo !== void 0 ? buttonStyleNo : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 })),
-                    onIgnore && (React.createElement(Button, { title: noText, buttonStyle: [styles.buttonStyleIgnore, buttonStyleIgnore !== null && buttonStyleIgnore !== void 0 ? buttonStyleIgnore : {}], textStyle: [styles.buttonText, textStyle !== null && textStyle !== void 0 ? textStyle : {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 }))))))));
+    return (_jsx(Modal, { transparent: true, visible: visible, animationType: "slide", onRequestClose: onCancel, children: _jsx(View, { style: styles.overlay, children: _jsxs(View, { style: [styles.defaultModalStyle, modalStyle].filter(Boolean), children: [onIgnore && (_jsx(Pressable, { onPress: onIgnore, style: ({ pressed }) => [styles.ignoreButton, pressed && styles.pressed], children: _jsx(Text, { style: styles.ignoreText, children: "\u00D7" }) })), (title || message) && (_jsxs(View, { children: [title && _jsx(Text, { style: [styles.title, titleStyle], children: title }), message && _jsx(Text, { style: [styles.message, messageStyle], children: message })] })), children, (onConfirm || onCancel) && (_jsxs(View, { style: styles.buttonsContainer, children: [onConfirm && (_jsx(Button, { title: confirmText, buttonStyle: [styles.buttonStyleConfirm, buttonStyleConfirm ?? {}], textStyle: [styles.buttonText, textStyle ?? {}], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })), onCancel && (_jsx(Button, { title: cancelText, buttonStyle: [styles.buttonStyleCancel, buttonStyleCancel ?? {}], textStyle: [styles.buttonText, textStyle ?? {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor, iconSize: 20 })), onNo && (_jsx(Button, { title: noText, buttonStyle: [styles.buttonStyleNo, buttonStyleNo ?? {}], textStyle: [styles.buttonText, textStyle ?? {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 })), onIgnore && (_jsx(Button, { title: noText, buttonStyle: [styles.buttonStyleIgnore, buttonStyleIgnore ?? {}], textStyle: [styles.buttonText, textStyle ?? {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 }))] }))] }) }) }));
 }

@@ -1,4 +1,5 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import { jsx as _jsx } from "react/jsx-runtime";
+import { createContext, useState, useEffect, useContext } from "react";
 import { Appearance } from "react-native";
 import { MMKV } from "react-native-mmkv";
 import { lightTheme } from "./lightTheme";
@@ -38,9 +39,9 @@ export const ThemeProvider = ({ children }) => {
     useEffect(() => {
         storage.set(THEME_KEY, themeName);
     }, [themeName]);
-    return (React.createElement(ThemeContext.Provider, { value: {
+    return (_jsx(ThemeContext.Provider, { value: {
             theme: themes[themeName], // ✅ TS теперь доволен
             themeName,
             setTheme: setThemeName,
-        } }, children));
+        }, children: children }));
 };

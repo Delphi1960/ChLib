@@ -1,4 +1,3 @@
-import React from "react";
 import { ViewStyle, TextStyle } from "react-native";
 interface ProgressBarProps {
     /** Текущее значение. Должно быть в диапазоне от 0 до 1. */
@@ -24,5 +23,5 @@ interface ProgressBarProps {
     /** Дополнительные стили для прогресс-бара. */
     progressStyle?: ViewStyle;
 }
-export default function ProgressBar({ value, height, activeColor, inactiveColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, }: ProgressBarProps): React.JSX.Element;
+export default function ProgressBar({ value, height, activeColor, inactiveColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, }: ProgressBarProps): import("react/jsx-runtime").JSX.Element;
 export {};

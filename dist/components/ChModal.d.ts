@@ -27,5 +27,5 @@ type Props = {
     onIgnore?: () => void;
     children?: JSX.Element;
 };
-export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, ignoreText, textStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }: Props): JSX.Element;
+export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, ignoreText, textStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }: Props): import("react/jsx-runtime").JSX.Element;
 export {};

@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import { ReactNode } from "react";
 import { ThemeName, Theme } from "./themes";
 export type ThemeContextType = {
     theme: Theme;
@@ -8,4 +8,4 @@ export type ThemeContextType = {
 export declare const useTheme: () => ThemeContextType;
 export declare const ThemeProvider: ({ children }: {
     children: ReactNode;
-}) => React.JSX.Element;
+}) => import("react/jsx-runtime").JSX.Element;

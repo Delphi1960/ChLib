@@ -1,5 +1,4 @@
-// ChTabItem.tsx
-import React from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { View, Pressable, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
 export default function ChTabItem({ title, isActive = false, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }) {
@@ -26,16 +25,13 @@ export default function ChTabItem({ title, isActive = false, onPress, itemStyle,
             fontWeight: "bold",
         },
     });
-    return (React.createElement(Pressable, { onPress: onPress, style: [
+    return (_jsx(Pressable, { onPress: onPress, style: [
             styles.container,
             itemStyle, // Поменял местами
             isActive ? [styles.activeItemStyle, activeItemStyle] : null, // Поменял местами
-        ] },
-        React.createElement(View, { style: styles.itemContainer },
-            children && React.createElement(View, { style: styles.marginBottom }, children),
-            React.createElement(Text, { style: [
-                    styles.itemTextStyle,
-                    itemTextStyle, // Поменял местами
-                    isActive ? [styles.activeItemTextStyle, activeItemTextStyle] : null, // Поменял местами
-                ] }, title))));
+        ], children: _jsxs(View, { style: styles.itemContainer, children: [children && _jsx(View, { style: styles.marginBottom, children: children }), _jsx(Text, { style: [
+                        styles.itemTextStyle,
+                        itemTextStyle, // Поменял местами
+                        isActive ? [styles.activeItemTextStyle, activeItemTextStyle] : null, // Поменял местами
+                    ], children: title })] }) }));
 }

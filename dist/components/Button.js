@@ -1,4 +1,4 @@
-import React from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Pressable, Text, StyleSheet } from "react-native";
 import Icon from "./Icon";
 import { useTheme } from "../theme/chlibTheme";
@@ -89,8 +89,8 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
                 return 20; // любой другой неизвестный режим
         }
     })();
-    const finalIconSize = iconSize !== null && iconSize !== void 0 ? iconSize : defaultIconSize;
-    return (React.createElement(Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
+    const finalIconSize = iconSize ?? defaultIconSize;
+    return (_jsxs(Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
             const combinedStyles = [
                 styles.baseButton,
                 mode === "standart" && styles.standartButton,
@@ -108,8 +108,5 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
                 !disabled && pressed ? styles.pressed : null,
             ];
             return combinedStyles;
-        } },
-        iconName && iconPosition === "left" && (React.createElement(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginRight : null })),
-        title && React.createElement(Text, { style: [styles.buttonText, textStyle] }, title),
-        iconName && iconPosition === "right" && (React.createElement(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginLeft : null }))));
+        }, children: [iconName && iconPosition === "left" && (_jsx(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginRight : null })), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconName && iconPosition === "right" && (_jsx(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginLeft : null }))] }));
 }

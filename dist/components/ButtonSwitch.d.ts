@@ -1,4 +1,3 @@
-import React from "react";
 import { ViewStyle, TextStyle, GestureResponderEvent } from "react-native";
 export interface ButtonSwitchProps {
     onPress: () => void;
@@ -15,4 +14,4 @@ export interface ButtonSwitchProps {
     pressed?: boolean;
     buttonStyle?: ViewStyle | ViewStyle[];
 }
-export default function ButtonSwitch({ onPress, onLongPress, nameIconOff, colorIconOff, textIconOff, textOffStyle, nameIconOn, colorIconOn, textIconOn, textOnStyle, sizeIcon, pressed: pressedProp, buttonStyle, }: ButtonSwitchProps): React.JSX.Element;
+export default function ButtonSwitch({ onPress, onLongPress, nameIconOff, colorIconOff, textIconOff, textOffStyle, nameIconOn, colorIconOn, textIconOn, textOnStyle, sizeIcon, pressed: pressedProp, buttonStyle, }: ButtonSwitchProps): import("react/jsx-runtime").JSX.Element;

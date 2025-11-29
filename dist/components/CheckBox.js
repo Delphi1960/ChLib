@@ -1,5 +1,4 @@
-// CheckBox.tsx
-import React from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import Icon from "./Icon";
 import { useTheme } from "../theme/chlibTheme";
@@ -13,26 +12,23 @@ export default function CheckBox({ checked, onPress, label, containerStyle, boxS
     const currentIconColor = disabled
         ? theme.colors.checkbox.disabledColor
         : iconColor || (checked ? theme.colors.checkbox.checkedColor : theme.colors.checkbox.uncheckedColor);
-    return (React.createElement(Pressable, { onPress: handlePress, disabled: disabled, style: ({ pressed }) => [
+    return (_jsxs(Pressable, { onPress: handlePress, disabled: disabled, style: ({ pressed }) => [
             styles.container,
             containerStyle,
             disabled && (styleDisabled || styles.defaultDisabledStyle),
             !disabled && pressed && styles.pressed,
-        ] },
-        React.createElement(View, { style: [
-                styles.box,
-                {
-                    borderColor: theme.colors.checkbox.borderColor,
-                },
-                boxStyle,
-            ] },
-            React.createElement(Icon, { name: currentIconName, family: iconFamily, size: iconSize, color: currentIconColor })),
-        label && (React.createElement(Text, { style: [
-                styles.label,
-                { color: disabled ? theme.colors.checkbox.disabledColor : theme.colors.checkbox.labelColor },
-                labelStyle,
-                disabled && disabledLabelStyle,
-            ] }, label))));
+        ], children: [_jsx(View, { style: [
+                    styles.box,
+                    {
+                        borderColor: theme.colors.checkbox.borderColor,
+                    },
+                    boxStyle,
+                ], children: _jsx(Icon, { name: currentIconName, family: iconFamily, size: iconSize, color: currentIconColor }) }), label && (_jsx(Text, { style: [
+                    styles.label,
+                    { color: disabled ? theme.colors.checkbox.disabledColor : theme.colors.checkbox.labelColor },
+                    labelStyle,
+                    disabled && disabledLabelStyle,
+                ], children: label }))] }));
 }
 const styles = StyleSheet.create({
     container: {
