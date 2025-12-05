@@ -3,6 +3,7 @@
     /* Основные настройки путей */
     "outDir": "./dist",
     "rootDir": "./src",
+    "jsx": "react-native",
 
     /* ВАЖНО: Разрешить создание файлов */
     "noEmit": false,
@@ -12,7 +13,6 @@
     "target": "esnext",
     "module": "esnext" /* ИЗМЕНЕНО: commonjs -> esnext для совместимости с bundler */,
     "lib": ["es2019", "dom"],
-    "jsx": "react-jsx",
 
     /* Генерация типов .d.ts */
     "declaration": true,
