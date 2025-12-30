@@ -1,3 +1,4 @@
+import React from "react";
 import { StyleProp, ViewStyle, TextStyle } from "react-native";
 interface SliderProps {
     min?: number;
@@ -30,5 +31,5 @@ interface SliderProps {
     thumbSize?: number;
     trackHeight?: number;
 }
-export default function Slider({ min, max, step, value, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, thumbColor, thumbSize, showCurrentValue, showScale, tickCount, valueTextStyle, style, trackHeight, }: SliderProps): import("react/jsx-runtime").JSX.Element;
+export default function Slider({ min, max, step, value, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, thumbColor, thumbSize, showCurrentValue, showScale, tickCount, valueTextStyle, style, trackHeight, }: SliderProps): React.JSX.Element;
 export {};

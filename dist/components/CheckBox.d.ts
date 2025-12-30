@@ -1,3 +1,4 @@
+import React from "react";
 import { ViewStyle, TextStyle, GestureResponderEvent } from "react-native";
 interface CheckBoxProps {
     checked: boolean;
@@ -15,5 +16,5 @@ interface CheckBoxProps {
     styleDisabled?: ViewStyle | ViewStyle[];
     disabledLabelStyle?: TextStyle | TextStyle[];
 }
-export default function CheckBox({ checked, onPress, label, containerStyle, boxStyle, labelStyle, checkedIconName, uncheckedIconName, iconFamily, iconSize, iconColor, disabled, styleDisabled, disabledLabelStyle, }: CheckBoxProps): import("react/jsx-runtime").JSX.Element;
+export default function CheckBox({ checked, onPress, label, containerStyle, boxStyle, labelStyle, checkedIconName, uncheckedIconName, iconFamily, iconSize, iconColor, disabled, styleDisabled, disabledLabelStyle, }: CheckBoxProps): React.JSX.Element;
 export {};

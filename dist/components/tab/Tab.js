@@ -1,4 +1,3 @@
-import { jsx as _jsx } from "react/jsx-runtime";
 import React from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import TabItem from "./TabItem";
@@ -26,9 +25,12 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
         onPress: () => onChange(index),
     }));
     if (scrollable) {
-        return (_jsx(ScrollView, { horizontal: true, showsHorizontalScrollIndicator: false, style: styles.scroll, contentContainerStyle: [styles.scrollContainer, styleTabContainer], children: tabs }));
+        return (<ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} // ⬅️ Фикс отступа
+         contentContainerStyle={[styles.scrollContainer, styleTabContainer]}>
+        {tabs}
+      </ScrollView>);
     }
-    return _jsx(View, { style: [styles.container, styleTabContainer], children: tabs });
+    return <View style={[styles.container, styleTabContainer]}>{tabs}</View>;
 }
 // Прикрепляем сабкомпонент
 Tab.Item = TabItem;

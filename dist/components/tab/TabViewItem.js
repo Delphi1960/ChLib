@@ -1,7 +1,8 @@
-import { jsx as _jsx } from "react/jsx-runtime";
+// TabView.Item.tsx
+import React from 'react';
 import { View, StyleSheet } from 'react-native';
 export default function TabViewItem({ tabViewContainer, children, }) {
-    return (_jsx(View, { style: [styles.tabViewContainer, tabViewContainer], children: children }));
+    return (<View style={[styles.tabViewContainer, tabViewContainer]}>{children}</View>);
 }
 const styles = StyleSheet.create({
     tabViewContainer: {

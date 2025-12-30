@@ -1,5 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 export default function ProgressBar({ value, height = 8, activeColor, inactiveColor, borderRadius = 10, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, }) {
@@ -16,23 +15,28 @@ export default function ProgressBar({ value, height = 8, activeColor, inactiveCo
         }
         return `${Math.round(progress * 100)}%`;
     }, [progress, formatValue]);
-    return (_jsxs(View, { style: [styles.container, style], children: [_jsx(View, { style: [
-                    styles.track,
-                    {
-                        backgroundColor: defaultInactiveColor,
-                        height,
-                        borderRadius,
-                    },
-                    trackStyle,
-                ], children: _jsx(View, { style: [
-                        styles.progress,
-                        {
-                            width: `${progress * 100}%`,
-                            backgroundColor: defaultActiveColor,
-                            borderRadius,
-                        },
-                        progressStyle,
-                    ] }) }), showValue && _jsx(Text, { style: [styles.valueText, valueTextStyle], children: valueDisplay })] }));
+    return (<View style={[styles.container, style]}>
+      <View style={[
+            styles.track,
+            {
+                backgroundColor: defaultInactiveColor,
+                height,
+                borderRadius,
+            },
+            trackStyle,
+        ]}>
+        <View style={[
+            styles.progress,
+            {
+                width: `${progress * 100}%`,
+                backgroundColor: defaultActiveColor,
+                borderRadius,
+            },
+            progressStyle,
+        ]}/>
+      </View>
+      {showValue && <Text style={[styles.valueText, valueTextStyle]}>{valueDisplay}</Text>}
+    </View>);
 }
 const styles = StyleSheet.create({
     container: {

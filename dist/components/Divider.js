@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 export default function Divider({ title, titleStyle, color, textColor, width = "100%", height = StyleSheet.hairlineWidth, position = "center", textPosition = "center", style, }) {
@@ -9,7 +9,16 @@ export default function Divider({ title, titleStyle, color, textColor, width = "
     const alignSelf = position === "left" ? "flex-start" : position === "right" ? "flex-end" : "center";
     // justifyContent для текста
     const justifyContent = textPosition === "left" ? "flex-start" : textPosition === "right" ? "flex-end" : "center";
-    return (_jsx(View, { style: [styles.container, { alignSelf, width }, style], children: title ? (_jsxs(View, { style: [styles.content, { justifyContent }], children: [textPosition !== "left" && _jsx(View, { style: [styles.line, { backgroundColor: dividerColor, height }] }), _jsx(Text, { style: [styles.text, { color: dividerTextColor }, titleStyle], children: title }), textPosition !== "right" && _jsx(View, { style: [styles.line, { backgroundColor: dividerColor, height }] })] })) : (_jsx(View, { style: [styles.line, { backgroundColor: dividerColor, height, flex: 1 }] })) }));
+    return (<View style={[styles.container, { alignSelf, width }, style]}>
+      {title ? (<View style={[styles.content, { justifyContent }]}>
+          {/* Левая линия */}
+          {textPosition !== "left" && <View style={[styles.line, { backgroundColor: dividerColor, height }]}/>}
+          {/* Текст */}
+          <Text style={[styles.text, { color: dividerTextColor }, titleStyle]}>{title}</Text>
+          {/* Правая линия */}
+          {textPosition !== "right" && <View style={[styles.line, { backgroundColor: dividerColor, height }]}/>}
+        </View>) : (<View style={[styles.line, { backgroundColor: dividerColor, height, flex: 1 }]}/>)}
+    </View>);
 }
 const styles = StyleSheet.create({
     container: {

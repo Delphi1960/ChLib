@@ -1,9 +1,10 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Pressable, Text, StyleSheet } from "react-native";
+import React from "react";
+import { Pressable, Text, StyleSheet, Image, } from "react-native";
 import Icon from "./Icon";
 import { useTheme } from "../theme/chlibTheme";
-export default function Button({ title, onPress, buttonStyle, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, iconPosition = "left", disabled = false, styleDisabled, mode = "standart", // <-- по умолчанию
- }) {
+export default function Button({ title, onPress, buttonStyle, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, // <-- Новое свойство
+imageStyle, // <-- Новое свойство
+iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
     const { theme } = useTheme();
     const styles = StyleSheet.create({
         baseButton: {
@@ -38,13 +39,11 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
             paddingHorizontal: 0,
             minWidth: 10,
         },
-        // Для стандартных и обводных кнопок
         disabledButton: {
             backgroundColor: theme.colors.button.disabledBackground,
             borderColor: "white",
             borderWidth: 1,
         },
-        // Для текстовых и иконковых кнопок
         disabledButton1: {
             backgroundColor: "transparent",
         },
@@ -55,11 +54,13 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
             opacity: 0.7,
             transform: [{ scale: 0.98 }],
         },
-        iconMarginRight: {
-            marginRight: 4,
+        elementMarginRight: {
+            // Переименовали для универсальности, было iconMarginRight
+            marginRight: 8, // Чуть увеличил для эстетики, было 4
         },
-        iconMarginLeft: {
-            marginLeft: 4,
+        elementMarginLeft: {
+            // Переименовали для универсальности, было iconMarginLeft
+            marginLeft: 8,
         },
         buttonText: {
             fontSize: 16,
@@ -74,8 +75,13 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
         buttonActiveBackground: {
             backgroundColor: theme.colors.button.activeBackground,
         },
+        // Дефолтный стиль для картинки
+        defaultImage: {
+            resizeMode: "contain",
+        },
     });
-    const defaultIconSize = (() => {
+    // Вычисляем размер по умолчанию (для иконки и картинки)
+    const defaultSize = (() => {
         switch (mode) {
             case "text":
                 return 18;
@@ -86,11 +92,28 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
             case "icon":
                 return 40;
             default:
-                return 20; // любой другой неизвестный режим
+                return 20;
         }
     })();
-    const finalIconSize = iconSize ?? defaultIconSize;
-    return (_jsxs(Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
+    const finalSize = iconSize ?? defaultSize;
+    // Вспомогательная функция для рендера (Иконка или Картинка)
+    const renderVisualElement = (position) => {
+        // Стиль отступа зависит от позиции и наличия текста
+        const marginStyle = title ? (position === "left" ? styles.elementMarginRight : styles.elementMarginLeft) : null;
+        if (imageSource) {
+            return (<Image source={imageSource} style={[
+                    styles.defaultImage,
+                    { width: finalSize, height: finalSize }, // Применяем вычисленный размер
+                    marginStyle,
+                    imageStyle, // Пользовательские стили перекрывают дефолтные
+                ]}/>);
+        }
+        if (iconName) {
+            return (<Icon name={iconName} family={iconFamily} size={finalSize} color={disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor} style={marginStyle}/>);
+        }
+        return null;
+    };
+    return (<Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => {
             const combinedStyles = [
                 styles.baseButton,
                 mode === "standart" && styles.standartButton,
@@ -104,9 +127,19 @@ export default function Button({ title, onPress, buttonStyle, textStyle, isActiv
                     : null,
                 ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
                 isActive && styles.buttonActiveBackground,
-                iconName && title ? styles.buttonWithIconAndText : undefined,
+                // Если есть контент (иконка/картинка) и текст, добавляем padding
+                (iconName || imageSource) && title ? styles.buttonWithIconAndText : undefined,
                 !disabled && pressed ? styles.pressed : null,
             ];
             return combinedStyles;
-        }, children: [iconName && iconPosition === "left" && (_jsx(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginRight : null })), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconName && iconPosition === "right" && (_jsx(Icon, { name: iconName, family: iconFamily, size: finalIconSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: title ? styles.iconMarginLeft : null }))] }));
+        }}>
+      {/* Левый элемент */}
+      {iconPosition === "left" && renderVisualElement("left")}
+
+      {/* Текст кнопки */}
+      {title && <Text style={[styles.buttonText, textStyle]}>{title}</Text>}
+
+      {/* Правый элемент */}
+      {iconPosition === "right" && renderVisualElement("right")}
+    </Pressable>);
 }

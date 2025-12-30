@@ -1,5 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import Icon from "./Icon";
 export default function ButtonSwitch({ onPress, onLongPress, nameIconOff, colorIconOff = "#888", textIconOff = "", textOffStyle, nameIconOn, colorIconOn = "#2196f3", textIconOn = "", textOnStyle, sizeIcon = 40, pressed: pressedProp, buttonStyle, }) {
@@ -14,7 +13,14 @@ export default function ButtonSwitch({ onPress, onLongPress, nameIconOff, colorI
         }
         onPress();
     }, [onPress, pressedProp]);
-    return (_jsx(Pressable, { onPress: handlePress, onLongPress: onLongPress, style: ({ pressed }) => [styles.button, buttonStyle, pressed && styles.pressed], children: _jsxs(View, { style: styles.content, children: [_jsx(Icon, { name: isPressed ? nameIconOn : nameIconOff || nameIconOn, size: sizeIcon, color: isPressed ? colorIconOn : colorIconOff }), (textIconOff || textIconOn) && (_jsx(Text, { style: [styles.text, isPressed ? textOnStyle : textOffStyle], children: isPressed ? textIconOn : textIconOff || textIconOn }))] }) }));
+    return (<Pressable onPress={handlePress} onLongPress={onLongPress} style={({ pressed }) => [styles.button, buttonStyle, pressed && styles.pressed]}>
+      <View style={styles.content}>
+        <Icon name={isPressed ? nameIconOn : nameIconOff || nameIconOn} size={sizeIcon} color={isPressed ? colorIconOn : colorIconOff}/>
+        {(textIconOff || textIconOn) && (<Text style={[styles.text, isPressed ? textOnStyle : textOffStyle]}>
+            {isPressed ? textIconOn : textIconOff || textIconOn}
+          </Text>)}
+      </View>
+    </Pressable>);
 }
 const styles = StyleSheet.create({
     button: {

@@ -1,6 +1,5 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // TestTabScreen.tsx
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Tab from './Tab';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
@@ -9,7 +8,38 @@ export default function TestTabScreen() {
     const [activeTab, setActiveTab] = useState(0);
     const [activeScrollableTab, setActiveScrollableTab] = useState(0);
     const arIconName = ['album', 'book', 'book-refresh', 'book-dead'];
-    return (_jsxs(View, { style: styles.container, children: [_jsx(Text, { style: styles.header, children: "\u0421\u0442\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0432\u043A\u043B\u0430\u0434\u043A\u0438" }), _jsxs(Tab, { value: activeTab, onChange: setActiveTab, scrollable: false, children: [_jsx(Tab.Item, { title: "\u041F\u0435\u0440\u0432\u0430\u044F", activeItemStyle: { backgroundColor: 'yellow' }, itemTextStyle: { fontSize: 18, color: 'navy' }, children: _jsx(MaterialDesignIcons, { name: arIconName[0], size: 30, color: "red" }) }), _jsx(Tab.Item, { title: "\u0412\u0442\u043E\u0440\u0430\u044F" }), _jsx(Tab.Item, { title: "\u0422\u0440\u0435\u0442\u044C\u044F" })] }), _jsxs(TabView, { value: activeTab, children: [_jsx(TabView.Item, { children: _jsx(View, { style: styles.tabContent, children: _jsx(Text, { style: styles.textStyle, children: "\u042D\u0442\u043E \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u043F\u0435\u0440\u0432\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438!" }) }) }), _jsx(TabView.Item, { children: _jsx(View, { style: styles.tabContent, children: _jsx(Text, { children: "\u042D\u0442\u043E \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u0432\u0442\u043E\u0440\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438!" }) }) }), _jsx(TabView.Item, { children: _jsx(View, { style: styles.tabContent, children: _jsx(Text, { children: "\u042D\u0442\u043E \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u0442\u0440\u0435\u0442\u044C\u0435\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438!" }) }) })] })] }));
+    return (<View style={styles.container}>
+      <Text style={styles.header}>Статические вкладки</Text>
+      <Tab value={activeTab} onChange={setActiveTab} scrollable={false}>
+        <Tab.Item title="Первая" activeItemStyle={{ backgroundColor: 'yellow' }} itemTextStyle={{ fontSize: 18, color: 'navy' }}>
+          <MaterialDesignIcons name={arIconName[0]} // динамическая иконка
+     size={30} color="red"/>
+        </Tab.Item>
+        <Tab.Item title="Вторая"/>
+        <Tab.Item title="Третья"/>
+      </Tab>
+
+      {/* <Text style={styles.headerScrollable}>Прокручиваемые вкладки</Text>
+          value={activeScrollableTab} */}
+
+      <TabView value={activeTab}>
+        <TabView.Item>
+          <View style={styles.tabContent}>
+            <Text style={styles.textStyle}>Это содержимое первой вкладки!</Text>
+          </View>
+        </TabView.Item>
+        <TabView.Item>
+          <View style={styles.tabContent}>
+            <Text>Это содержимое второй вкладки!</Text>
+          </View>
+        </TabView.Item>
+        <TabView.Item>
+          <View style={styles.tabContent}>
+            <Text>Это содержимое третьей вкладки!</Text>
+          </View>
+        </TabView.Item>
+      </TabView>
+    </View>);
 }
 const styles = StyleSheet.create({
     container: {
