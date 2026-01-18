@@ -17,9 +17,7 @@ interface SliderProps {
   max?: number;
   step?: number;
   value?: number;
-  /** Форматтер значения */
   formatValue?: (progress: number) => string;
-  /** Форматтер шкалы */
   formatScale?: (progress: number) => string;
 
   onChange?: (val: number) => void;
@@ -27,20 +25,13 @@ interface SliderProps {
   onStart?: (val: number) => void;
   onFinish?: (val: number) => void;
   showCurrentValue?: boolean;
-  /** Показывать шкалу делений */
   showScale?: boolean;
-  /** Количество делений шкалы */
   tickCount?: number;
 
-  /** Стили контейнера */
   style?: StyleProp<ViewStyle>;
-  /** Стили текста значения */
   valueTextStyle?: StyleProp<TextStyle>;
-  /** Цвет активной части трека */
   activeColor?: string;
-  /** Цвет неактивной части трека */
   inactiveColor?: string;
-  /** Цвет ползунка */
   thumbColor?: string;
   thumbSize?: number;
   trackHeight?: number;
@@ -73,7 +64,6 @@ export default function Slider({
   const [internalValue, setInternalValue] = useState(value);
   const trackX = useRef(0);
 
-  // Синхронизация при изменении value извне
   useEffect(() => {
     if (Number.isFinite(value)) {
       setInternalValue(value);
@@ -84,7 +74,6 @@ export default function Slider({
   const sliderInactiveColor = inactiveColor || theme.colors.slider.inactiveColor;
   const sliderThumbColor = thumbColor || theme.colors.slider.thumbColor;
 
-  // Процент заполнения
   const percent = useMemo(() => {
     const range = max - min;
     if (range <= 0) {
@@ -93,13 +82,9 @@ export default function Slider({
     return Math.min(Math.max((internalValue - min) / range, 0), 1);
   }, [internalValue, min, max]);
 
-  // Центр ползунка (не зависит от его размера)
   const thumbCenter = sliderWidth > 0 && Number.isFinite(percent) ? percent * sliderWidth : 0;
-
-  // Сдвигаем ползунок так, чтобы центр совпадал с thumbCenter
   const thumbLeft = thumbCenter - thumbSize / 2;
 
-  // Обновляем ширину трека
   const handleLayout = (e: LayoutChangeEvent) => {
     setSliderWidth(e.nativeEvent.layout.width);
     e.target.measure?.((_x: number, _y: number, _w: number, _h: number, pageX: number) => {
@@ -107,7 +92,6 @@ export default function Slider({
     });
   };
 
-  // Обновляем значение из позиции (работаем через центр ползунка)
   const updateValueFromPosition = (pos: number) => {
     const clampedPos = Math.max(0, Math.min(pos, sliderWidth));
     const range = max - min;
@@ -135,13 +119,12 @@ export default function Slider({
         },
         onPanResponderRelease: () => {
           onFinish?.(internalValue);
-          onChangeEnd?.(internalValue);
+          onChangeEnd?.(internalValue); // Тут всё ок
         },
       }),
-    [internalValue, sliderWidth, min, max, step]
+    [internalValue, sliderWidth, min, max, step],
   );
 
-  // Формируем массив делений шкалы
   const ticks = useMemo(() => {
     const arr: number[] = [];
     const range = max - min;
@@ -223,15 +206,13 @@ export default function Slider({
           const newValue = updateValueFromPosition(pos);
           onStart?.(newValue);
           onFinish?.(newValue);
+          // ВОТ ЗДЕСЬ БЫЛО ПУСТО
+          onChangeEnd?.(newValue);
         }}
       >
-        {/* основной трек */}
         <View style={[styles.track, { width: sliderWidth, backgroundColor: sliderInactiveColor }]} />
-
-        {/* заполненная часть */}
         <View style={[styles.trackFill, { width: thumbCenter, backgroundColor: sliderActiveColor }]} />
 
-        {/* шкала делений */}
         {showScale && sliderWidth > 0 && (
           <View style={styles.scaleAbsoluteContainer}>
             {ticks.map((tick: number, i: number) => {
@@ -258,7 +239,6 @@ export default function Slider({
           </View>
         )}
 
-        {/* ползунок */}
         <View
           style={[
             styles.thumb,
@@ -274,7 +254,6 @@ export default function Slider({
         />
       </Pressable>
 
-      {/* отображение текущего значения */}
       {showCurrentValue && (
         <View style={styles.valueContainer}>
           <Text style={[styles.value, { color: theme.colors.text }, valueTextStyle]}>
