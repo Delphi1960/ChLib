@@ -3,7 +3,7 @@ import { Modal, View, Text, Pressable, StyleSheet, Dimensions, } from "react-nat
 import Button from "./Button";
 import { useTheme } from "../theme/chlibTheme";
 const { width } = Dimensions.get("window");
-export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", ignoreText = "Игнорировать", textStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }) {
+export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", ignoreText = "Игнорировать", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }) {
     const { theme } = useTheme();
     const styles = StyleSheet.create({
         overlay: {
@@ -119,10 +119,10 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
 
           {/* Кнопки рендерим только если есть хотя бы один обработчик */}
           {(onConfirm || onCancel) && (<View style={styles.buttonsContainer}>
-              {onConfirm && (<Button title={confirmText} buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]} textStyle={[styles.buttonText, textStyle ?? {}]} onPress={handleConfirm} iconName={iconCoonfirm || "check-all"} iconColor={iconColor} iconFamily="MaterialDesignIcons" iconSize={20}/>)}
-              {onCancel && (<Button title={cancelText} buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]} textStyle={[styles.buttonText, textStyle ?? {}]} onPress={handleCancel} iconFamily="MaterialDesignIcons" iconName={iconCancel || "cancel"} iconColor={iconColor} iconSize={20}/>)}
-              {onNo && (<Button title={noText} buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]} textStyle={[styles.buttonText, textStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
-              {onIgnore && (<Button title={noText} buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]} textStyle={[styles.buttonText, textStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
+              {onConfirm && (<Button title={confirmText} buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleConfirm} iconName={iconCoonfirm || "check-all"} iconColor={iconColor} iconFamily="MaterialDesignIcons" iconSize={20}/>)}
+              {onCancel && (<Button title={cancelText} buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleCancel} iconFamily="MaterialDesignIcons" iconName={iconCancel || "cancel"} iconColor={iconColor} iconSize={20}/>)}
+              {onNo && (<Button title={noText} buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
+              {onIgnore && (<Button title={noText} buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
             </View>)}
         </View>
       </View>

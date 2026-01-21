@@ -26,7 +26,7 @@ type Props = {
   cancelText?: string;
   noText?: string;
   ignoreText?: string;
-  textStyle?: TextStyle;
+  textButtonStyle?: TextStyle;
   buttonStyleConfirm?: ViewStyle;
   buttonStyleNo?: ViewStyle;
   buttonStyleCancel?: ViewStyle;
@@ -54,7 +54,7 @@ export default function ChModal({
   cancelText = "Отменить",
   noText = "Нет",
   ignoreText = "Игнорировать",
-  textStyle,
+  textButtonStyle,
   buttonStyleConfirm,
   buttonStyleNo,
   buttonStyleCancel,
@@ -200,7 +200,7 @@ export default function ChModal({
                 <Button
                   title={confirmText}
                   buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]}
-                  textStyle={[styles.buttonText, textStyle ?? {}]}
+                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleConfirm}
                   iconName={iconCoonfirm || "check-all"}
                   iconColor={iconColor}
@@ -212,7 +212,7 @@ export default function ChModal({
                 <Button
                   title={cancelText}
                   buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]}
-                  textStyle={[styles.buttonText, textStyle ?? {}]}
+                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleCancel}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconCancel || "cancel"}
@@ -224,7 +224,7 @@ export default function ChModal({
                 <Button
                   title={noText}
                   buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]}
-                  textStyle={[styles.buttonText, textStyle ?? {}]}
+                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconNo || "close-thick"}
@@ -236,7 +236,7 @@ export default function ChModal({
                 <Button
                   title={noText}
                   buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]}
-                  textStyle={[styles.buttonText, textStyle ?? {}]}
+                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconNo || "close-thick"}
