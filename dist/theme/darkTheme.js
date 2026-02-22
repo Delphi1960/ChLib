@@ -1,5 +1,8 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.darkTheme = void 0;
 // Темная тема
-export const darkTheme = {
+exports.darkTheme = {
     mode: "dark",
     colors: {
         // Основные цвета
@@ -12,7 +15,7 @@ export const darkTheme = {
         itemIcon: "#f7e707ff",
         secondaryText: "#BDBDBD", // Светло-серый
         icon: "#E0E0E0", // Светлые иконки
-        divider: "#424242", // Темный разделитель
+        divider: "#E0E0E0", // Яркий, контрастный светло-серый для темного фона
         // Кнопки ======================================================
         button: {
             primaryBackground: "#6cd9faff", // Синий, как в светлой теме

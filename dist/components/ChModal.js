@@ -1,11 +1,15 @@
-import React from "react";
-import { Modal, View, Text, Pressable, StyleSheet, Dimensions, } from "react-native";
-import Button from "./Button";
-import { useTheme } from "../theme/chlibTheme";
-const { width } = Dimensions.get("window");
-export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", ignoreText = "Игнорировать", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }) {
-    const { theme } = useTheme();
-    const styles = StyleSheet.create({
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = ChModal;
+const tslib_1 = require("tslib");
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_native_1 = require("react-native");
+const Button_1 = tslib_1.__importDefault(require("./Button"));
+const chlibTheme_1 = require("../theme/chlibTheme");
+const { width } = react_native_1.Dimensions.get("window");
+function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", ignoreText = "Игнорировать", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }) {
+    const { theme } = (0, chlibTheme_1.useTheme)();
+    const styles = react_native_1.StyleSheet.create({
         overlay: {
             flex: 1,
             justifyContent: "center",
@@ -23,8 +27,8 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
         },
         ignoreButton: {
             position: "absolute",
-            top: 10,
-            left: 10,
+            top: -10,
+            left: -10,
             width: 40,
             height: 40,
             justifyContent: "center",
@@ -35,15 +39,17 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
             elevation: 10,
         },
         ignoreText: {
-            fontSize: 38,
+            fontSize: 32,
             fontWeight: "bold",
             color: "red",
-            lineHeight: 20,
+            lineHeight: 32,
         },
         buttonsContainer: {
             flexDirection: "row",
-            justifyContent: "space-around",
-            marginTop: 16,
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: 10,
+            marginTop: 20,
         },
         buttonText: {
             color: theme.colors.button.textColor,
@@ -56,12 +62,14 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
         title: {
             fontSize: 20,
             textAlign: "center",
+            fontWeight: "bold",
             color: theme.colors.modal.button.text,
+            marginTop: onIgnore ? 10 : 0,
         },
         message: {
             fontSize: 16,
             textAlign: "center",
-            marginBottom: 20,
+            marginBottom: 10,
             paddingTop: 10,
             color: theme.colors.modal.button.text,
         },
@@ -102,29 +110,7 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
         if (onIgnore)
             onIgnore();
     };
-    return (<Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onCancel}>
-      <View style={styles.overlay}>
-        <View style={[styles.defaultModalStyle, modalStyle].filter(Boolean)}>
-          {onIgnore && (<Pressable onPress={onIgnore} style={({ pressed }) => [styles.ignoreButton, pressed && styles.pressed]}>
-              <Text style={styles.ignoreText}>×</Text>
-            </Pressable>)}
-
-          {(title || message) && (<View>
-              {title && <Text style={[styles.title, titleStyle]}>{title}</Text>}
-              {message && <Text style={[styles.message, messageStyle]}>{message}</Text>}
-            </View>)}
-
-          {/* Если передали children — показываем их */}
-          {children}
-
-          {/* Кнопки рендерим только если есть хотя бы один обработчик */}
-          {(onConfirm || onCancel) && (<View style={styles.buttonsContainer}>
-              {onConfirm && (<Button title={confirmText} buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleConfirm} iconName={iconCoonfirm || "check-all"} iconColor={iconColor} iconFamily="MaterialDesignIcons" iconSize={20}/>)}
-              {onCancel && (<Button title={cancelText} buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleCancel} iconFamily="MaterialDesignIcons" iconName={iconCancel || "cancel"} iconColor={iconColor} iconSize={20}/>)}
-              {onNo && (<Button title={noText} buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
-              {onIgnore && (<Button title={noText} buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]} textStyle={[styles.buttonText, textButtonStyle ?? {}]} onPress={handleNo} iconFamily="MaterialDesignIcons" iconName={iconNo || "close-thick"} iconColor={iconColor} iconSize={20}/>)}
-            </View>)}
-        </View>
-      </View>
-    </Modal>);
+    const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
+    const isStackedList = buttonCount >= 3;
+    return ((0, jsx_runtime_1.jsx)(react_native_1.Modal, { transparent: true, visible: visible, animationType: "slide", onRequestClose: onCancel, children: (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.overlay, children: (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.defaultModalStyle, modalStyle].filter(Boolean), children: [onIgnore && ((0, jsx_runtime_1.jsx)(react_native_1.Pressable, { onPress: onIgnore, style: ({ pressed }) => [styles.ignoreButton, pressed && styles.pressed], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.ignoreText, children: "\u00D7" }) })), (title || message) && ((0, jsx_runtime_1.jsxs)(react_native_1.View, { children: [title && (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, titleStyle], children: title }), message && (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.message, messageStyle], children: message })] })), children, buttonCount > 0 && ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.buttonsContainer, isStackedList && { flexDirection: "column", alignItems: "stretch" }], children: [onConfirm && ((0, jsx_runtime_1.jsx)(Button_1.default, { title: confirmText, buttonStyle: [styles.buttonStyleConfirm, isStackedList ? {} : { flex: 1 }, buttonStyleConfirm ?? {}], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })), onCancel && ((0, jsx_runtime_1.jsx)(Button_1.default, { title: cancelText, buttonStyle: [styles.buttonStyleCancel, isStackedList ? {} : { flex: 1 }, buttonStyleCancel ?? {}], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor, iconSize: 20 })), onNo && ((0, jsx_runtime_1.jsx)(Button_1.default, { title: noText, buttonStyle: [styles.buttonStyleNo, isStackedList ? {} : { flex: 1 }, buttonStyleNo ?? {}], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 }))] }))] }) }) }));
 }

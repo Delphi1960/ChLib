@@ -90,8 +90,8 @@ export default function ChModal({
     },
     ignoreButton: {
       position: "absolute",
-      top: 10,
-      left: 10,
+      top: -10,
+      left: -10,
       width: 40,
       height: 40,
       justifyContent: "center",
@@ -102,15 +102,17 @@ export default function ChModal({
       elevation: 10,
     },
     ignoreText: {
-      fontSize: 38,
+      fontSize: 32,
       fontWeight: "bold",
       color: "red",
-      lineHeight: 20,
+      lineHeight: 32,
     },
     buttonsContainer: {
       flexDirection: "row",
-      justifyContent: "space-around",
-      marginTop: 16,
+      flexWrap: "wrap",
+      justifyContent: "center",
+      gap: 10,
+      marginTop: 20,
     },
     buttonText: {
       color: theme.colors.button.textColor,
@@ -123,12 +125,14 @@ export default function ChModal({
     title: {
       fontSize: 20,
       textAlign: "center",
+      fontWeight: "bold",
       color: theme.colors.modal.button.text,
+      marginTop: onIgnore ? 10 : 0, 
     },
     message: {
       fontSize: 16,
       textAlign: "center",
-      marginBottom: 20,
+      marginBottom: 10,
       paddingTop: 10,
       color: theme.colors.modal.button.text,
     },
@@ -170,6 +174,9 @@ export default function ChModal({
     if (onIgnore) onIgnore();
   };
 
+  const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
+  const isStackedList = buttonCount >= 3;
+
   return (
     <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onCancel}>
       <View style={styles.overlay}>
@@ -194,12 +201,12 @@ export default function ChModal({
           {children}
 
           {/* Кнопки рендерим только если есть хотя бы один обработчик */}
-          {(onConfirm || onCancel) && (
-            <View style={styles.buttonsContainer}>
+          {buttonCount > 0 && (
+            <View style={[styles.buttonsContainer, isStackedList && { flexDirection: "column", alignItems: "stretch" }]}>
               {onConfirm && (
                 <Button
                   title={confirmText}
-                  buttonStyle={[styles.buttonStyleConfirm, buttonStyleConfirm ?? {}]}
+                  buttonStyle={[styles.buttonStyleConfirm, isStackedList ? {} : { flex: 1 }, buttonStyleConfirm ?? {}]}
                   textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleConfirm}
                   iconName={iconCoonfirm || "check-all"}
@@ -211,7 +218,7 @@ export default function ChModal({
               {onCancel && (
                 <Button
                   title={cancelText}
-                  buttonStyle={[styles.buttonStyleCancel, buttonStyleCancel ?? {}]}
+                  buttonStyle={[styles.buttonStyleCancel, isStackedList ? {} : { flex: 1 }, buttonStyleCancel ?? {}]}
                   textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleCancel}
                   iconFamily="MaterialDesignIcons"
@@ -223,7 +230,7 @@ export default function ChModal({
               {onNo && (
                 <Button
                   title={noText}
-                  buttonStyle={[styles.buttonStyleNo, buttonStyleNo ?? {}]}
+                  buttonStyle={[styles.buttonStyleNo, isStackedList ? {} : { flex: 1 }, buttonStyleNo ?? {}]}
                   textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"
@@ -232,18 +239,7 @@ export default function ChModal({
                   iconSize={20}
                 />
               )}
-              {onIgnore && (
-                <Button
-                  title={noText}
-                  buttonStyle={[styles.buttonStyleIgnore, buttonStyleIgnore ?? {}]}
-                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
-                  onPress={handleNo}
-                  iconFamily="MaterialDesignIcons"
-                  iconName={iconNo || "close-thick"}
-                  iconColor={iconColor}
-                  iconSize={20}
-                />
-              )}
+              {/* onIgnore кнопка ниже заменена на крестик, но если нужно выводить кнопку с текстом ignoreText, можно добавить */}
             </View>
           )}
         </View>

@@ -1,0 +1,15 @@
+export { default as Button } from './Button';
+export { default as ButtonSwitch } from './ButtonSwitch';
+export { default as CheckBox } from './CheckBox';
+export { default as ChModal } from './ChModal';
+export { default as Divider } from './Divider';
+export { default as Icon, registerIconFamily } from './Icon';
+export { default as Input } from './Input';
+export { default as ProgressBar } from './ProgressBar';
+export { default as Slider } from './Slider';
+
+// Tabs
+export { default as Tab } from './tab/Tab';
+export { default as TabItem } from './tab/TabItem';
+export { default as TabView } from './tab/TabView';
+export { default as TabViewItem } from './tab/TabViewItem';

@@ -1,4 +1,4 @@
-import React, { ReactElement } from "react";
+import { ReactElement } from "react";
 import { ViewStyle } from "react-native";
 import TabItem, { ChTabItemProps } from "./TabItem";
 export interface ChTabProps {
@@ -13,7 +13,7 @@ export interface ChTabProps {
     /** Горизонтальная прокрутка */
     scrollable?: boolean;
 }
-declare function Tab({ value, onChange, children, styleTabContainer, scrollable }: ChTabProps): React.JSX.Element;
+declare function Tab({ value, onChange, children, styleTabContainer, scrollable }: ChTabProps): import("react/jsx-runtime").JSX.Element;
 declare namespace Tab {
     var Item: typeof TabItem;
 }

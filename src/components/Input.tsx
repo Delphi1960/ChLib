@@ -199,14 +199,13 @@ const Input = forwardRef<TextInput, InputProps>(
           },
           inputContainer: {
             flexDirection: "row",
-            alignItems: multiline ? "flex-start" : "center", // Выравнивание для multiline
+            alignItems: multiline ? "flex-start" : "center",
             borderWidth: 1,
             borderRadius: 8,
             paddingHorizontal: 10,
             backgroundColor: theme.colors.input.background,
             borderColor: theme.colors.input.border,
-            minHeight: multiline ? 80 : 48, // Разная высота для разных типов
-            paddingVertical: multiline ? 8 : 0,
+            paddingVertical: multiline ? 12 : 12, // Дадим одинаковый паддинг, без фиксированной высоты
           },
           inputContainerFocused: {
             borderColor: theme.colors.primary || theme.colors.input.border,
@@ -219,8 +218,9 @@ const Input = forwardRef<TextInput, InputProps>(
             fontSize: 16,
             fontWeight: "bold",
             color: theme.colors.input.text,
-            textAlignVertical: multiline ? "top" : "center", // Важно для Android
-            paddingVertical: 0, // Убираем дефолтные отступы
+            textAlignVertical: multiline ? "top" : "center", 
+            paddingVertical: 0, 
+            minHeight: multiline ? 80 : undefined, // минимальная высота только для самого поля ввода в multiline
           },
           label: {
             fontSize: 14,
@@ -236,23 +236,21 @@ const Input = forwardRef<TextInput, InputProps>(
           leftIconContainer: {
             marginRight: 8,
             justifyContent: "center",
-            height: "100%",
           },
           rightIconContainer: {
             marginLeft: 8,
             justifyContent: "center",
-            height: "100%",
           },
         }),
       [theme, multiline]
     );
 
-    const handleFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    const handleFocus = (e: any) => {
       setIsFocused(true);
       onFocus?.(e);
     };
 
-    const handleBlur = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    const handleBlur = (e: any) => {
       setIsFocused(false);
       onBlur?.(e);
     };

@@ -350,7 +350,7 @@ export default function Slider({
     },
     tickCentered: {
       width: 2,
-      height: 15,
+      height: 18,
       marginBottom: 10,
       marginTop: 2,
     },

@@ -1,14 +1,16 @@
 import React, { useState, useCallback } from "react";
 import { Pressable, Text, View, ViewStyle, TextStyle, GestureResponderEvent, StyleSheet } from "react-native";
-import Icon from "./Icon";
+import Icon, { IconFamilyType } from "./Icon";
 
 export interface ButtonSwitchProps {
   onPress: () => void;
   onLongPress?: (event: GestureResponderEvent) => void;
+  iconOffFamily?: IconFamilyType;
   nameIconOff?: string; // теперь опционально
   colorIconOff?: string;
   textIconOff?: string;
   textOffStyle?: TextStyle;
+  iconOnFamily?: IconFamilyType;
   nameIconOn: string;
   colorIconOn?: string;
   textIconOn?: string;
@@ -21,10 +23,12 @@ export interface ButtonSwitchProps {
 export default function ButtonSwitch({
   onPress,
   onLongPress,
+  iconOffFamily,
   nameIconOff,
   colorIconOff = "#888",
   textIconOff = "",
   textOffStyle,
+  iconOnFamily,
   nameIconOn,
   colorIconOn = "#2196f3",
   textIconOn = "",
@@ -55,6 +59,7 @@ export default function ButtonSwitch({
     >
       <View style={styles.content}>
         <Icon
+          family={isPressed ? iconOnFamily : iconOffFamily || iconOnFamily}
           name={isPressed ? nameIconOn : nameIconOff || nameIconOn}
           size={sizeIcon}
           color={isPressed ? colorIconOn : colorIconOff}

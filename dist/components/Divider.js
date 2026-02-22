@@ -1,82 +1,16 @@
-// import React from "react";
-// import { View, Text, StyleSheet, StyleProp, ViewStyle, TextStyle, DimensionValue, FlexAlignType } from "react-native";
-// import { useTheme } from "../theme/chlibTheme";
-// interface DividerProps {
-//   title?: string; // Текст на разделителе
-//   titleStyle?: StyleProp<TextStyle>; // Стили для текста
-//   color?: string; // Цвет линии
-//   textColor?: string; // Цвет текста
-//   width?: DimensionValue; // Ширина линии
-//   height?: number; // Толщина линии
-//   position?: "left" | "center" | "right"; // Позиция всей линии
-//   textPosition?: "left" | "center" | "right"; // Позиция текста внутри линии
-//   style?: StyleProp<ViewStyle>; // Доп. стили контейнера
-// }
-// export default function Divider({
-//   title,
-//   titleStyle,
-//   color,
-//   textColor,
-//   width = "100%",
-//   height = StyleSheet.hairlineWidth,
-//   position = "center",
-//   textPosition = "center",
-//   style,
-// }: DividerProps) {
-//   const { theme } = useTheme();
-//   const dividerColor = color || theme.colors.divider || "#ccc";
-//   const dividerTextColor = textColor || theme.colors.text || "#000";
-//   // alignSelf должен быть строго типизирован
-//   const alignSelf: FlexAlignType | "auto" =
-//     position === "left" ? "flex-start" : position === "right" ? "flex-end" : "center";
-//   // justifyContent для текста
-//   const justifyContent: "flex-start" | "center" | "flex-end" =
-//     textPosition === "left" ? "flex-start" : textPosition === "right" ? "flex-end" : "center";
-//   return (
-//     <View style={[styles.container, { alignSelf, width }, style]}>
-//       {title ? (
-//         <View style={[styles.content, { justifyContent }]}>
-//           {/* Левая линия */}
-//           {textPosition !== "left" && <View style={[styles.line, { backgroundColor: dividerColor, height }]} />}
-//           {/* Текст */}
-//           <Text style={[styles.text, { color: dividerTextColor }, titleStyle]}>{title}</Text>
-//           {/* Правая линия */}
-//           {textPosition !== "right" && <View style={[styles.line, { backgroundColor: dividerColor, height }]} />}
-//         </View>
-//       ) : (
-//         <View style={[styles.line, { backgroundColor: dividerColor, height, flex: 1 }]} />
-//       )}
-//     </View>
-//   );
-// }
-// const styles = StyleSheet.create({
-//   container: {
-//     marginVertical: 8,
-//   },
-//   content: {
-//     flexDirection: "row",
-//     alignItems: "center",
-//     width: "100%",
-//   },
-//   line: {
-//     flex: 1,
-//   },
-//   text: {
-//     marginHorizontal: 8,
-//     fontSize: 14,
-//     fontWeight: "500",
-//   },
-// });
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "../theme/chlibTheme";
-export default function Divider({ title, titleStyle, color, textColor, width, height, position = "center", textPosition = "center", style, vertical = false, }) {
-    const { theme } = useTheme();
-    const dividerColor = color || theme.colors.divider || "#ccc";
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = Divider;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_native_1 = require("react-native");
+const chlibTheme_1 = require("../theme/chlibTheme");
+function Divider({ title, titleStyle, color, textColor, width, height, position = "center", textPosition = "center", style, vertical = false, }) {
+    const { theme } = (0, chlibTheme_1.useTheme)();
+    const dividerColor = color || theme.colors.divider || "#424242";
     const dividerTextColor = textColor || theme.colors.text || "#000";
     // Определяем дефолтные размеры в зависимости от ориентации
-    const effectiveWidth = width ?? (vertical ? StyleSheet.hairlineWidth : "100%");
-    const effectiveHeight = height ?? (vertical ? "100%" : StyleSheet.hairlineWidth);
+    const effectiveWidth = width ?? (vertical ? react_native_1.StyleSheet.hairlineWidth : "100%");
+    const effectiveHeight = height ?? (vertical ? "100%" : react_native_1.StyleSheet.hairlineWidth);
     // Выравнивание контейнера (alignSelf)
     // Для горизонтального: left=start, right=end
     // Для вертикального (внутри row): left(top)=start, right(bottom)=end
@@ -93,7 +27,7 @@ export default function Divider({ title, titleStyle, color, textColor, width, he
     const lineStyle = vertical
         ? { width: effectiveWidth, backgroundColor: dividerColor, flex: 1 }
         : { height: effectiveHeight, backgroundColor: dividerColor, flex: 1 };
-    return (<View style={[
+    return ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
             styles.container,
             {
                 alignSelf,
@@ -102,22 +36,11 @@ export default function Divider({ title, titleStyle, color, textColor, width, he
                 height: vertical ? effectiveHeight : undefined, // Высота контейнера важна для вертикального режима
             },
             style,
-        ]}>
-      {title ? (<View style={[styles.content, { flexDirection, justifyContent, flex: 1 }]}>
-          {/* Первая линия (левая или верхняя) */}
-          {textPosition !== "left" && <View style={lineStyle}/>}
-
-          {/* Текст */}
-          <Text style={[styles.text, textMarginStyle, { color: dividerTextColor }, titleStyle]}>{title}</Text>
-
-          {/* Вторая линия (правая или нижняя) */}
-          {textPosition !== "right" && <View style={lineStyle}/>}
-        </View>) : (
+        ], children: title ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.content, { flexDirection, justifyContent, flex: 1 }], children: [textPosition !== "left" && (0, jsx_runtime_1.jsx)(react_native_1.View, { style: lineStyle }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.text, textMarginStyle, { color: dividerTextColor }, titleStyle], children: title }), textPosition !== "right" && (0, jsx_runtime_1.jsx)(react_native_1.View, { style: lineStyle })] })) : (
         // Просто линия без текста
-        <View style={{ backgroundColor: dividerColor, width: effectiveWidth, height: effectiveHeight }}/>)}
-    </View>);
+        (0, jsx_runtime_1.jsx)(react_native_1.View, { style: { backgroundColor: dividerColor, width: effectiveWidth, height: effectiveHeight } })) }));
 }
-const styles = StyleSheet.create({
+const styles = react_native_1.StyleSheet.create({
     container: {
     // marginVertical удалил отсюда, так как для вертикального дивайдера может понадобиться marginHorizontal
     // Лучше управлять внешними отступами через props style

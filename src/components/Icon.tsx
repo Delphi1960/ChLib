@@ -1,37 +1,58 @@
-import React from "react";
+import React, { ComponentType } from "react";
 import { StyleProp, TextStyle } from "react-native";
 
-// Импорты из новых пакетов (package-per-icon-set)
+// В качестве дефолтного фоллбэка, если библиотека установлена. 
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
-// Если позже нужны будут другие наборы — просто раскомментируешь:
-// import { Ionicons } from "@react-native-vector-icons/ionicons";
-// import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 
-interface IconProps {
+export type IconFamilyType = 
+  | 'foundation'
+  | 'ionicon'
+  | 'material'
+  | 'material-community'
+  | (string & {});
+
+export interface IconProps {
   name: string;
-  family?: string;
+  family?: IconFamilyType;
   size?: number;
   color?: string;
   style?: StyleProp<TextStyle>;
+  /**
+   * Пользовательский компонент иконки для прямого рендера (переопределяет family)
+   */
+  IconComponent?: ComponentType<any>;
 }
 
-// Фабрика для разных семейств
-const getIconComponent = (family: string): React.ComponentType<any> => {
-  switch (family.toLowerCase()) {
-    case "material":
-    case "materialdesignicons":
-      return MaterialDesignIcons;
-    // case "ionicons":
-    //   return Ionicons;
-    // case "fontawesome":
-    //   return FontAwesome;
-    default:
-      console.warn(`⚠️ Icon family "${family}" не найден. Использую MaterialDesignIcons`);
-      return MaterialDesignIcons;
-  }
+// Глобальный реестр пользовательских семейств иконок
+const iconRegistry: Record<string, ComponentType<any>> = {
+  materialdesignicons: MaterialDesignIcons,
+  material: MaterialDesignIcons,
+  'material-community': MaterialDesignIcons, // Сделаем алиас из коробки
 };
 
-export default function Icon({ name, family = "MaterialDesignIcons", size = 20, color = "black", style }: IconProps) {
-  const IconComponent = getIconComponent(family);
-  return <IconComponent name={name} size={size} color={color} style={style} />;
+/**
+ * Глобальная конфигурация сторонней библиотеки иконок.
+ * @param family Имя семейства (например, "FontAwesome")
+ * @param Component Значение импорта (например, FontAwesome)
+ */
+export const registerIconFamily = (family: string, Component: ComponentType<any>) => {
+  iconRegistry[family.toLowerCase()] = Component;
+};
+
+const getIconComponent = (family?: string): ComponentType<any> => {
+  if (!family) return MaterialDesignIcons;
+  
+  const familyLower = family.toLowerCase();
+  if (iconRegistry[familyLower]) {
+    return iconRegistry[familyLower];
+  }
+  
+  console.warn(`⚠️ Icon family "${family}" не зарегистрирован. Используется MaterialDesignIcons в качестве фоллбэка.\nЗарегистрируйте библиотеку глобально через registerIconFamily("${family}", Component).`);
+  return MaterialDesignIcons;
+};
+
+export default function Icon({ name, family, size = 20, color = "black", style, IconComponent }: IconProps) {
+  // Выбираем: либо явно переданный компонент, либо через глобальный реестр семейств
+  const ResolvedIconComponent = IconComponent || getIconComponent(family);
+  return <ResolvedIconComponent name={name} size={size} color={color} style={style} />;
 }

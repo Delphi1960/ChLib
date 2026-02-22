@@ -61,10 +61,11 @@ export default function Button({
     baseButton: {
       margin: 5,
       borderRadius: 8,
-      paddingVertical: 12,
+      paddingVertical: 8,
       paddingHorizontal: 10,
       alignItems: "center",
       justifyContent: "center",
+      minHeight: 40,
       minWidth: 50,
       flexDirection: "row",
     },

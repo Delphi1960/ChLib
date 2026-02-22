@@ -1,17 +1,8 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from "react";
+import React, { createContext, useState, useEffect, useContext, ReactNode, useMemo } from "react";
 import { Appearance } from "react-native";
-import { MMKV } from "react-native-mmkv";
 import { ThemeName, Theme } from "./themes";
 import { lightTheme } from "./lightTheme";
 import { darkTheme } from "./darkTheme";
-
-// --- Хранилище MMKV ---
-const storage = new MMKV();
-const THEME_KEY = "@theme";
-
-// // --- Типы ---
-// type Theme = typeof lightTheme; // общая структура темы
-// export type ThemeName = "light" | "dark" | "green";
 
 // --- Словарь тем ---
 const themes: Record<ThemeName, Theme> = {
@@ -37,33 +28,69 @@ const ThemeContext = createContext<ThemeContextType>({
 export const useTheme = () => useContext(ThemeContext);
 
 // --- Провайдер ---
-export const ThemeProvider = ({ children }: { children: ReactNode }) => {
+export interface ThemeProviderProps {
+  children: ReactNode;
+  /**
+   * Тема, которая будет применена при первой загрузке (если передана строка).
+   * Если `null` или `undefined`, используется системная тема (Appearance).
+   */
+  initialTheme?: ThemeName | null;
+  /**
+   * Callback, который вызывается каждый раз, когда тема меняется через `setTheme`.
+   * Здесь конечное приложение должно сохранять новую тему в MMKV/AsyncStorage.
+   */
+  onThemeChange?: (newTheme: ThemeName) => void;
+}
+
+export const ThemeProvider = ({ children, initialTheme, onThemeChange }: ThemeProviderProps) => {
   const colorScheme = Appearance.getColorScheme();
 
-  // Получение стартовой темы
-  const getInitialTheme = (): ThemeName => {
-    const storedTheme = storage.getString(THEME_KEY);
-    if (storedTheme === "light" || storedTheme === "dark") {
-      return storedTheme;
+  const getStartingTheme = (): ThemeName => {
+    // В приоритете - тема, которую передало приложение снаружи (прочитанная ими из их storage)
+    if (initialTheme && (initialTheme === "light" || initialTheme === "dark")) {
+      return initialTheme;
     }
+    // Фолбэк на системную тему, если приложение ничего не передало или передало null (первый запуск)
     return colorScheme === "dark" ? "dark" : "light";
   };
 
-  const [themeName, setThemeName] = useState<ThemeName>(getInitialTheme);
+  const [themeName, setThemeName] = useState<ThemeName>(getStartingTheme);
 
-  // Сохраняем выбор в MMKV
+  // Если приложение снаружи вдруг изменило initialTheme (например, получило тему с сервака асинхронно)
   useEffect(() => {
-    storage.set(THEME_KEY, themeName);
-  }, [themeName]);
+    if (initialTheme && initialTheme !== themeName) {
+      setThemeName(initialTheme);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTheme]);
+
+  // Следим за системной темой, если initialTheme не задан
+  useEffect(() => {
+    if (!initialTheme) {
+      setThemeName(colorScheme === "dark" ? "dark" : "light");
+    }
+  }, [colorScheme, initialTheme]);
+
+  const handleSetTheme = (newTheme: ThemeName) => {
+    setThemeName(newTheme);
+    // Говорим приложению "я переключил тему, сохрани это у себя"
+    if (onThemeChange) {
+      onThemeChange(newTheme);
+    }
+  };
+
+  // Мемоизируем value, чтобы избежать лишних ререндеров
+  const contextValue = useMemo(
+    () => ({
+      theme: themes[themeName as ThemeName] || lightTheme, // Фолбэк на случай кривого themeName
+      themeName,
+      setTheme: handleSetTheme,
+    }),
+    [themeName]
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme: themes[themeName as ThemeName], // ✅ TS теперь доволен
-        themeName,
-        setTheme: setThemeName,
-      }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

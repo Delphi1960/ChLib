@@ -1,5 +1,8 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.lightTheme = void 0;
 // Светлая тема
-export const lightTheme = {
+exports.lightTheme = {
     mode: "light",
     colors: {
         // Основные цвета
@@ -12,7 +15,7 @@ export const lightTheme = {
         itemIcon: "#f7e707ff",
         secondaryText: "#757575", // Средний серый
         icon: "#616161",
-        divider: "#E0E0E0", // Светлый разделитель
+        divider: "#424242", // Очень контрастный темный серый для светлого фона
         // Кнопки ======================================================
         button: {
             primaryBackground: "#070bf1ff", // Активная кнопка: ЗЕЛЕНАЯ

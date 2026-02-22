@@ -1,10 +1,15 @@
-import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import TabItem from "./TabItem";
-import { useTheme } from "../../theme/chlibTheme";
-export default function Tab({ value, onChange, children, styleTabContainer, scrollable = false }) {
-    const { theme } = useTheme();
-    const styles = StyleSheet.create({
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = Tab;
+const tslib_1 = require("tslib");
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = tslib_1.__importDefault(require("react"));
+const react_native_1 = require("react-native");
+const TabItem_1 = tslib_1.__importDefault(require("./TabItem"));
+const chlibTheme_1 = require("../../theme/chlibTheme");
+function Tab({ value, onChange, children, styleTabContainer, scrollable = false }) {
+    const { theme } = (0, chlibTheme_1.useTheme)();
+    const styles = react_native_1.StyleSheet.create({
         container: {
             flexDirection: "row",
             alignItems: "center",
@@ -20,17 +25,14 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
             backgroundColor: theme.colors.tab.background,
         },
     });
-    const tabs = React.Children.map(children, (child, index) => React.cloneElement(child, {
+    const tabs = react_1.default.Children.map(children, (child, index) => react_1.default.cloneElement(child, {
         isActive: value === index,
         onPress: () => onChange(index),
     }));
     if (scrollable) {
-        return (<ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} // ⬅️ Фикс отступа
-         contentContainerStyle={[styles.scrollContainer, styleTabContainer]}>
-        {tabs}
-      </ScrollView>);
+        return ((0, jsx_runtime_1.jsx)(react_native_1.ScrollView, { horizontal: true, showsHorizontalScrollIndicator: false, style: styles.scroll, contentContainerStyle: [styles.scrollContainer, styleTabContainer], children: tabs }));
     }
-    return <View style={[styles.container, styleTabContainer]}>{tabs}</View>;
+    return (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.container, styleTabContainer], children: tabs });
 }
 // Прикрепляем сабкомпонент
-Tab.Item = TabItem;
+Tab.Item = TabItem_1.default;

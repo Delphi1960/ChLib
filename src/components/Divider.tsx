@@ -106,7 +106,7 @@ export default function Divider({
 }: DividerProps) {
   const { theme } = useTheme();
 
-  const dividerColor = color || theme.colors.divider || "#ccc";
+  const dividerColor = color || theme.colors.divider || "#424242";
   const dividerTextColor = textColor || theme.colors.text || "#000";
 
   // Определяем дефолтные размеры в зависимости от ориентации

@@ -1,28 +1,43 @@
 {
-  "name": "chlib",
-  "version": "1.0.0",
+  "name": "chlib-react-native",
+  "version": "1.0.2",
+  "description": "Rich React Native UI Components Library",
+  "author": "",
+  "license": "MIT",
   "main": "dist/index.js",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "private": false,
   "files": [
-    "dist"
+    "dist",
+    "src"
+  ],
+  "keywords": [
+    "react-native",
+    "ui",
+    "components",
+    "library",
+    "chlib"
   ],
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "rebuild": "rm -rf node_modules package-lock.json dist && npm install && npm run build && rm -rf node_modules package-lock.json"
   },
   "peerDependencies": {
+    "@react-native-vector-icons/material-design-icons": ">=12.3.0",
     "react": ">=18.2.0 <20",
-    "react-native": ">=0.78.0 <0.83.0",
-    "react-native-mmkv": ">=3.3.0",
-    "@react-native-vector-icons/material-design-icons": ">=12.3.0"
+    "react-native": "*"
   },
   "devDependencies": {
-    "@types/react": "^19.1.9",
-    "@types/react-native": "^0.71.8",
-    "react": "19.1.0",
-    "react-native": "0.78.2",
-    "react-native-mmkv": "^3.3.0",
-    "typescript": "^5.0.4"
+    "@types/react": "^19.2.13",
+    "@types/react-native": "^0.72.8",
+    "react": "19.2.0",
+    "react-native": "0.83.0",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.28.6",
+    "tslib": "^2.8.1"
   }
 }

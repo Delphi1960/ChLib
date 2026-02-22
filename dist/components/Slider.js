@@ -1,15 +1,19 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, PanResponder, Pressable, Image, } from "react-native";
-import { useTheme } from "../theme/chlibTheme";
-export default function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, // <--- Новый проп блокировки
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = Slider;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const react_native_1 = require("react-native");
+const chlibTheme_1 = require("../theme/chlibTheme");
+function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, // <--- Новый проп блокировки
 formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize = 25, trackHeight = 10, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showScale = false, tickCount = 5, valueTextStyle, style, }) {
-    const { theme } = useTheme();
-    const [sliderWidth, setSliderWidth] = useState(0);
-    const [internalValue, setInternalValue] = useState(value);
-    const trackX = useRef(0);
+    const { theme } = (0, chlibTheme_1.useTheme)();
+    const [sliderWidth, setSliderWidth] = (0, react_1.useState)(0);
+    const [internalValue, setInternalValue] = (0, react_1.useState)(value);
+    const trackX = (0, react_1.useRef)(0);
     // Синхронизация внутреннего значения с пропсом value (например, от плеера)
     // Работает ДАЖЕ если disabled=true
-    useEffect(() => {
+    (0, react_1.useEffect)(() => {
         if (Number.isFinite(value)) {
             setInternalValue(value);
         }
@@ -23,7 +27,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
     // --- GEOMETRY ---
     // Высота активной полосы (или равна треку, или кастомная)
     const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
-    const percent = useMemo(() => {
+    const percent = (0, react_1.useMemo)(() => {
         const range = max - min;
         if (range <= 0)
             return 0;
@@ -47,7 +51,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         onChange?.(clampedValue);
         return clampedValue;
     };
-    const panResponder = useMemo(() => PanResponder.create({
+    const panResponder = (0, react_1.useMemo)(() => react_native_1.PanResponder.create({
         // Разрешаем захват жеста, ТОЛЬКО если слайдер НЕ заблокирован
         onStartShouldSetPanResponder: () => !disabled,
         onPanResponderGrant: (e) => {
@@ -70,7 +74,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             onChangeEnd?.(internalValue);
         },
     }), [internalValue, sliderWidth, min, max, step, disabled]);
-    const ticks = useMemo(() => {
+    const ticks = (0, react_1.useMemo)(() => {
         const arr = [];
         const range = max - min;
         if (showScale && range > 0) {
@@ -85,7 +89,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         }
         return arr;
     }, [min, max, tickCount, showScale]);
-    const styles = StyleSheet.create({
+    const styles = react_native_1.StyleSheet.create({
         container: {
             flexDirection: "column",
             alignItems: "center",
@@ -159,123 +163,46 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         },
         tickCentered: {
             width: 2,
-            height: 15,
+            height: 18,
             marginBottom: 10,
             marginTop: 2,
         },
     });
-    return (<View style={[styles.container, style]}>
-      <Pressable style={styles.trackContainer} onLayout={handleLayout} disabled={disabled} // <--- Отключаем клики по треку
-     onPress={(e) => {
-            if (disabled)
-                return;
-            const pos = e.nativeEvent.locationX;
-            const newValue = updateValueFromPosition(pos);
-            onStart?.(newValue);
-            onFinish?.(newValue);
-            onChangeEnd?.(newValue);
-        }}>
-        {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
-        <View style={[styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }]}/>
-
-        {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ (Средний) --- */}
-        {/* Поддерживает fillHeight для тонкой линии внутри толстого трека */}
-        <View style={[
-            styles.trackLayer,
-            {
-                width: thumbCenter,
-                backgroundColor: finalActiveColor,
-                // Переопределяем высоту и центрирование для заливки
-                height: activeH,
-                borderRadius: activeH / 2,
-                marginTop: -activeH / 2,
-            },
-        ]}/>
-
-        {/* --- СЛОЙ 3: КАРТИНКА (Верхний, текстура/рамка) --- */}
-        {trackImage && (<Image source={trackImage} style={[styles.trackLayer, { width: sliderWidth }, trackImageStyle]} resizeMode="stretch"/>)}
-
-        {/* --- СЛОЙ 4: ВУАЛЬ (Поверх картинки) --- */}
-        {/* Рисуется только если задан overlayColor (по умолчанию прозрачный) */}
-        <View style={[
-            styles.overlayLayer,
-            {
-                left: thumbCenter,
-                backgroundColor: finalOverlayColor,
-            },
-        ]}/>
-
-        {/* --- ШКАЛА --- */}
-        {showScale && sliderWidth > 0 && (<View style={styles.scaleAbsoluteContainer}>
-            {ticks.map((tick, i) => {
-                const pos = ((tick - min) / (max - min)) * sliderWidth;
-                return (<View key={i} style={[styles.scaleItemAbsolute, { width: 50, left: pos - 25 }]}>
-                  <View style={[styles.tickCentered, { backgroundColor: theme.colors.text }]}/>
-                  <Text style={[styles.scaleText, { color: theme.colors.text }]}>
-                    {formatScale ? formatScale(tick) : tick.toFixed(1)}
-                  </Text>
-                </View>);
-            })}
-          </View>)}
-
-        {/* --- ПОЛЗУНОК --- */}
-        <View style={[
-            styles.thumb,
-            {
-                left: thumbLeft,
-                width: thumbSize,
-                height: thumbSize,
-                borderRadius: thumbSize / 2,
-                backgroundColor: sliderThumbColor,
-            },
-        ]} {...panResponder.panHandlers}>
-          {thumbImage && (<Image source={thumbImage} style={[styles.thumbImage, thumbImageStyle]} resizeMode="contain"/>)}
-        </View>
-      </Pressable>
-
-      {/* --- ТЕКУЩЕЕ ЗНАЧЕНИЕ --- */}
-      {showCurrentValue && (<View style={styles.valueContainer}>
-          <Text style={[styles.value, { color: theme.colors.text }, valueTextStyle]}>
-            {formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1)}
-          </Text>
-        </View>)}
-    </View>);
+    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.container, style], children: [(0, jsx_runtime_1.jsxs)(react_native_1.Pressable, { style: styles.trackContainer, onLayout: handleLayout, disabled: disabled, onPress: (e) => {
+                    if (disabled)
+                        return;
+                    const pos = e.nativeEvent.locationX;
+                    const newValue = updateValueFromPosition(pos);
+                    onStart?.(newValue);
+                    onFinish?.(newValue);
+                    onChangeEnd?.(newValue);
+                }, children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }] }), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                            styles.trackLayer,
+                            {
+                                width: thumbCenter,
+                                backgroundColor: finalActiveColor,
+                                // Переопределяем высоту и центрирование для заливки
+                                height: activeH,
+                                borderRadius: activeH / 2,
+                                marginTop: -activeH / 2,
+                            },
+                        ] }), trackImage && ((0, jsx_runtime_1.jsx)(react_native_1.Image, { source: trackImage, style: [styles.trackLayer, { width: sliderWidth }, trackImageStyle], resizeMode: "stretch" })), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                            styles.overlayLayer,
+                            {
+                                left: thumbCenter,
+                                backgroundColor: finalOverlayColor,
+                            },
+                        ] }), showScale && sliderWidth > 0 && ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.scaleAbsoluteContainer, children: ticks.map((tick, i) => {
+                            const pos = ((tick - min) / (max - min)) * sliderWidth;
+                            return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.scaleItemAbsolute, { width: 50, left: pos - 25 }], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
+                        }) })), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                            styles.thumb,
+                            {
+                                left: thumbLeft,
+                                width: thumbSize,
+                                height: thumbSize,
+                                borderRadius: thumbSize / 2,
+                                backgroundColor: sliderThumbColor,
+                            },
+                        ], ...panResponder.panHandlers, children: thumbImage && ((0, jsx_runtime_1.jsx)(react_native_1.Image, { source: thumbImage, style: [styles.thumbImage, thumbImageStyle], resizeMode: "contain" })) })] }), showCurrentValue && ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.valueContainer, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1) }) }))] }));
 }
-/* ===========================================================================
-   ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ
-===========================================================================
-
-1. ОБЫЧНЫЙ АУДИО СЛАЙДЕР С БЛОКИРОВКОЙ
-   <Slider
-      value={position}
-      max={duration}
-      disabled={isLocked} // Если true, слайдер двигается сам, но не реагирует на пальцы
-      onFinish={(val) => TrackPlayer.seekTo(val)}
-   />
-
-2. СЛАЙДЕР С КАРТИНКОЙ И ВУАЛЬЮ (Аудио волна)
-   <Slider
-      trackImage={require('./assets/sound-wave.png')}
-      trackHeight={30}
-      overlayColor="rgba(0,0,0, 0.6)" // Затемняем "будущее"
-      thumbImage={require('./assets/knob.png')}
-   />
-
-3. "ТЕРМОМЕТР" (Тонкая линия внутри стеклянной трубки)
-   <Slider
-      trackImage={require('./assets/glass-tube.png')}
-      trackHeight={24}
-      fillHeight={8}              // Жидкость тоньше трубки
-      activeColor="red"           // Цвет жидкости
-      inactiveColor="#eee"        // Цвет фона внутри трубки
-      thumbColor="red"
-   />
-
-4. ГРАДИЕНТНЫЙ ПОЛЗУНОК (Без оверлея)
-   <Slider
-      trackImage={require('./assets/rainbow-gradient.png')}
-      trackHeight={12}
-      activeColor="transparent"   // Убираем цвет, чтобы видеть градиент
-      overlayColor="rgba(255,255,255, 0.8)" // Белая шторка скрывает градиент справа
-   />
-*/
