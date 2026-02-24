@@ -6,10 +6,11 @@ interface DividerProps {
     textColor?: string;
     width?: DimensionValue;
     height?: DimensionValue;
+    thickness?: number;
     position?: "left" | "center" | "right";
     textPosition?: "left" | "center" | "right";
     style?: StyleProp<ViewStyle>;
     vertical?: boolean;
 }
-export default function Divider({ title, titleStyle, color, textColor, width, height, position, textPosition, style, vertical, }: DividerProps): import("react/jsx-runtime").JSX.Element;
+export default function Divider({ title, titleStyle, color, textColor, width, height, thickness, position, textPosition, style, vertical, }: DividerProps): import("react/jsx-runtime").JSX.Element;
 export {};
