@@ -10,10 +10,7 @@
     /* Настройки компиляции */
     "target": "esnext",
     "module": "commonjs",
-    "lib": [
-      "es2019",
-      "dom"
-    ],
+    "lib": ["es2019", "dom"],
     /* Генерация типов .d.ts */
     "declaration": true,
     /* Совместимость и модули */
@@ -23,14 +20,8 @@
     "importHelpers": true,
     /* Настройки разрешения модулей */
     "moduleResolution": "node",
-    "ignoreDeprecations": "5.0"
+    "ignoreDeprecations": "6.0"
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/__tests__/*"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/__tests__/*"]
 }
