@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const tslib_1 = require("tslib");
-tslib_1.__exportStar(require("./chlibTheme"), exports);
-tslib_1.__exportStar(require("./themes"), exports);
-tslib_1.__exportStar(require("./lightTheme"), exports);
-tslib_1.__exportStar(require("./darkTheme"), exports);
+export * from './chlibTheme';
+export * from './themes';
+export * from './lightTheme';
+export * from './darkTheme';

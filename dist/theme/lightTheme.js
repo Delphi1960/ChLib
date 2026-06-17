@@ -1,8 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.lightTheme = void 0;
 // Светлая тема
-exports.lightTheme = {
+export const lightTheme = {
     mode: "light",
     colors: {
         // Основные цвета

@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import React, { ReactNode } from "react";
 import { ThemeName, Theme } from "./themes";
 export type ThemeContextType = {
     theme: Theme;
@@ -19,4 +19,4 @@ export interface ThemeProviderProps {
      */
     onThemeChange?: (newTheme: ThemeName) => void;
 }
-export declare const ThemeProvider: ({ children, initialTheme, onThemeChange }: ThemeProviderProps) => import("react/jsx-runtime").JSX.Element;
+export declare const ThemeProvider: ({ children, initialTheme, onThemeChange }: ThemeProviderProps) => React.JSX.Element;

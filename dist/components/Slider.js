@@ -1,19 +1,16 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.default = Slider;
-const jsx_runtime_1 = require("react/jsx-runtime");
-const react_1 = require("react");
-const react_native_1 = require("react-native");
-const chlibTheme_1 = require("../theme/chlibTheme");
-function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, // <--- Новый проп блокировки
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, PanResponder, Pressable, Image, } from "react-native";
+import { useTheme } from "../theme/chlibTheme";
+export default function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, // <--- Новый проп блокировки
 formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize = 25, trackHeight = 10, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showScale = false, tickCount = 5, valueTextStyle, style, }) {
-    const { theme } = (0, chlibTheme_1.useTheme)();
-    const [sliderWidth, setSliderWidth] = (0, react_1.useState)(0);
-    const [internalValue, setInternalValue] = (0, react_1.useState)(value);
-    const trackX = (0, react_1.useRef)(0);
+    const { theme } = useTheme();
+    const [sliderWidth, setSliderWidth] = useState(0);
+    const [internalValue, setInternalValue] = useState(value);
+    const trackX = useRef(0);
     // Синхронизация внутреннего значения с пропсом value (например, от плеера)
     // Работает ДАЖЕ если disabled=true
-    (0, react_1.useEffect)(() => {
+    useEffect(() => {
         if (Number.isFinite(value)) {
             setInternalValue(value);
         }
@@ -27,7 +24,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
     // --- GEOMETRY ---
     // Высота активной полосы (или равна треку, или кастомная)
     const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
-    const percent = (0, react_1.useMemo)(() => {
+    const percent = useMemo(() => {
         const range = max - min;
         if (range <= 0)
             return 0;
@@ -51,7 +48,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         onChange?.(clampedValue);
         return clampedValue;
     };
-    const panResponder = (0, react_1.useMemo)(() => react_native_1.PanResponder.create({
+    const panResponder = useMemo(() => PanResponder.create({
         // Разрешаем захват жеста, ТОЛЬКО если слайдер НЕ заблокирован
         onStartShouldSetPanResponder: () => !disabled,
         onPanResponderGrant: (e) => {
@@ -74,7 +71,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             onChangeEnd?.(internalValue);
         },
     }), [internalValue, sliderWidth, min, max, step, disabled]);
-    const ticks = (0, react_1.useMemo)(() => {
+    const ticks = useMemo(() => {
         const arr = [];
         const range = max - min;
         if (showScale && range > 0) {
@@ -89,7 +86,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         }
         return arr;
     }, [min, max, tickCount, showScale]);
-    const styles = react_native_1.StyleSheet.create({
+    const styles = StyleSheet.create({
         container: {
             flexDirection: "column",
             alignItems: "center",
@@ -168,7 +165,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             marginTop: 2,
         },
     });
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.container, style], children: [(0, jsx_runtime_1.jsxs)(react_native_1.Pressable, { style: styles.trackContainer, onLayout: handleLayout, disabled: disabled, onPress: (e) => {
+    return (_jsxs(View, { style: [styles.container, style], children: [_jsxs(Pressable, { style: styles.trackContainer, onLayout: handleLayout, disabled: disabled, onPress: (e) => {
                     if (disabled)
                         return;
                     const pos = e.nativeEvent.locationX;
@@ -176,7 +173,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
                     onStart?.(newValue);
                     onFinish?.(newValue);
                     onChangeEnd?.(newValue);
-                }, children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }] }), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                }, children: [_jsx(View, { style: [styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }] }), _jsx(View, { style: [
                             styles.trackLayer,
                             {
                                 width: thumbCenter,
@@ -186,16 +183,16 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
                                 borderRadius: activeH / 2,
                                 marginTop: -activeH / 2,
                             },
-                        ] }), trackImage && ((0, jsx_runtime_1.jsx)(react_native_1.Image, { source: trackImage, style: [styles.trackLayer, { width: sliderWidth }, trackImageStyle], resizeMode: "stretch" })), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                        ] }), trackImage && (_jsx(Image, { source: trackImage, style: [styles.trackLayer, { width: sliderWidth }, trackImageStyle], resizeMode: "stretch" })), _jsx(View, { style: [
                             styles.overlayLayer,
                             {
                                 left: thumbCenter,
                                 backgroundColor: finalOverlayColor,
                             },
-                        ] }), showScale && sliderWidth > 0 && ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.scaleAbsoluteContainer, children: ticks.map((tick, i) => {
+                        ] }), showScale && sliderWidth > 0 && (_jsx(View, { style: styles.scaleAbsoluteContainer, children: ticks.map((tick, i) => {
                             const pos = ((tick - min) / (max - min)) * sliderWidth;
-                            return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.scaleItemAbsolute, { width: 50, left: pos - 25 }], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
-                        }) })), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                            return (_jsxs(View, { style: [styles.scaleItemAbsolute, { width: 50, left: pos - 25 }], children: [_jsx(View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }), _jsx(Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
+                        }) })), _jsx(View, { style: [
                             styles.thumb,
                             {
                                 left: thumbLeft,
@@ -204,5 +201,5 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
                                 borderRadius: thumbSize / 2,
                                 backgroundColor: sliderThumbColor,
                             },
-                        ], ...panResponder.panHandlers, children: thumbImage && ((0, jsx_runtime_1.jsx)(react_native_1.Image, { source: thumbImage, style: [styles.thumbImage, thumbImageStyle], resizeMode: "contain" })) })] }), showCurrentValue && ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.valueContainer, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1) }) }))] }));
+                        ], ...panResponder.panHandlers, children: thumbImage && (_jsx(Image, { source: thumbImage, style: [styles.thumbImage, thumbImageStyle], resizeMode: "contain" })) })] }), showCurrentValue && (_jsx(View, { style: styles.valueContainer, children: _jsx(Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1) }) }))] }));
 }

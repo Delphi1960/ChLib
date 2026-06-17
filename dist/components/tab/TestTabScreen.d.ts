@@ -1,1 +1,2 @@
-export default function TestTabScreen(): import("react/jsx-runtime").JSX.Element;
+import React from 'react';
+export default function TestTabScreen(): React.JSX.Element;

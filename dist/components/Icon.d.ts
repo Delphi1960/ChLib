@@ -1,4 +1,4 @@
-import { ComponentType } from "react";
+import React, { ComponentType } from "react";
 import { StyleProp, TextStyle } from "react-native";
 export type IconFamilyType = 'foundation' | 'ionicon' | 'material' | 'material-community' | (string & {});
 export interface IconProps {
@@ -37,4 +37,4 @@ export interface IconProps {
  * @param Component Значение импорта (например, FontAwesome)
  */
 export declare const registerIconFamily: (family: string, Component: ComponentType<any>) => void;
-export default function Icon({ name, family, size, color, style, IconComponent }: IconProps): import("react/jsx-runtime").JSX.Element;
+export default function Icon({ name, family, size, color, style, IconComponent }: IconProps): React.JSX.Element;

@@ -1,3 +1,4 @@
+import React from "react";
 import { StyleProp, ViewStyle, TextStyle, ImageSourcePropType, ImageStyle } from "react-native";
 interface SliderProps {
     /**
@@ -110,5 +111,5 @@ interface SliderProps {
     valueTextStyle?: StyleProp<TextStyle>;
 }
 export default function Slider({ min, max, step, value, disabled, // <--- Новый проп блокировки
-formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, }: SliderProps): import("react/jsx-runtime").JSX.Element;
+formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, }: SliderProps): React.JSX.Element;
 export {};

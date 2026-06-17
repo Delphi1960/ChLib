@@ -1,16 +1,12 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.default = Button;
-const tslib_1 = require("tslib");
-const jsx_runtime_1 = require("react/jsx-runtime");
-const react_native_1 = require("react-native");
-const Icon_1 = tslib_1.__importDefault(require("./Icon"));
-const chlibTheme_1 = require("../theme/chlibTheme");
-function Button({ title, onPress, buttonStyle, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, // <-- Новое свойство
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Pressable, Text, StyleSheet, Image, } from "react-native";
+import Icon from "./Icon";
+import { useTheme } from "../theme/chlibTheme";
+export default function Button({ title, onPress, buttonStyle, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, // <-- Новое свойство
 imageStyle, // <-- Новое свойство
 iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
-    const { theme } = (0, chlibTheme_1.useTheme)();
-    const styles = react_native_1.StyleSheet.create({
+    const { theme } = useTheme();
+    const styles = StyleSheet.create({
         baseButton: {
             margin: 5,
             borderRadius: 8,
@@ -106,7 +102,7 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
         // Стиль отступа зависит от позиции и наличия текста
         const marginStyle = title ? (position === "left" ? styles.elementMarginRight : styles.elementMarginLeft) : null;
         if (imageSource) {
-            return ((0, jsx_runtime_1.jsx)(react_native_1.Image, { source: imageSource, style: [
+            return (_jsx(Image, { source: imageSource, style: [
                     styles.defaultImage,
                     { width: finalSize, height: finalSize }, // Применяем вычисленный размер
                     marginStyle,
@@ -114,11 +110,11 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 ] }));
         }
         if (iconName) {
-            return ((0, jsx_runtime_1.jsx)(Icon_1.default, { name: iconName, family: iconFamily, size: finalSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: marginStyle }));
+            return (_jsx(Icon, { name: iconName, family: iconFamily, size: finalSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: marginStyle }));
         }
         return null;
     };
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
+    return (_jsxs(Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
             const combinedStyles = [
                 styles.baseButton,
                 mode === "standart" && styles.standartButton,
@@ -137,5 +133,5 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 !disabled && pressed ? styles.pressed : null,
             ];
             return combinedStyles;
-        }, children: [iconPosition === "left" && renderVisualElement("left"), title && (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.buttonText, textStyle], children: title }), iconPosition === "right" && renderVisualElement("right")] }));
+        }, children: [iconPosition === "left" && renderVisualElement("left"), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconPosition === "right" && renderVisualElement("right")] }));
 }

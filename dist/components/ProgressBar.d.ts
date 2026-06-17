@@ -1,3 +1,4 @@
+import React from "react";
 import { ViewStyle, TextStyle, ImageSourcePropType, ImageStyle, StyleProp } from "react-native";
 interface ProgressBarProps {
     /**
@@ -73,5 +74,5 @@ interface ProgressBarProps {
     /** Общие стили для изображений (resizeMode и т.д.). */
     imageStyle?: StyleProp<ImageStyle>;
 }
-export default function ProgressBar({ value, height, fillHeight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, trackImage, fillImage, imageStyle, }: ProgressBarProps): import("react/jsx-runtime").JSX.Element;
+export default function ProgressBar({ value, height, fillHeight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, trackImage, fillImage, imageStyle, }: ProgressBarProps): React.JSX.Element;
 export {};

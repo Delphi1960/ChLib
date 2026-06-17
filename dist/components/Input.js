@@ -1,148 +1,11 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const jsx_runtime_1 = require("react/jsx-runtime");
-// import React, { useMemo, useState, forwardRef } from "react";
-// import {
-//   View,
-//   TextInput,
-//   StyleSheet,
-//   ViewStyle,
-//   TextStyle,
-//   TextInputProps,
-//   Text,
-//   StyleProp,
-//   NativeSyntheticEvent,
-//   TextInputFocusEventData,
-// } from "react-native";
-// import { useTheme } from "../theme/chlibTheme";
-// interface InputProps extends TextInputProps {
-//   containerStyle?: StyleProp<ViewStyle>;
-//   inputContainerStyle?: StyleProp<ViewStyle>;
-//   inputStyle?: StyleProp<TextStyle>;
-//   label?: string;
-//   errorText?: string;
-//   leftIcon?: React.ReactNode;
-//   rightIcon?: React.ReactNode;
-// }
-// const Input = forwardRef<TextInput, InputProps>(
-//   (
-//     {
-//       containerStyle,
-//       inputContainerStyle,
-//       inputStyle,
-//       label,
-//       errorText,
-//       onFocus,
-//       onBlur,
-//       leftIcon,
-//       rightIcon,
-//       multiline,
-//       ...rest
-//     },
-//     ref
-//   ) => {
-//     const { theme } = useTheme();
-//     const [isFocused, setIsFocused] = useState(false);
-//     const styles = useMemo(
-//       () =>
-//         StyleSheet.create({
-//           container: {
-//             width: "100%",
-//             marginBottom: 15,
-//           },
-//           inputContainer: {
-//             flexDirection: "row",
-//             alignItems: multiline ? "flex-start" : "center", // Выравнивание для multiline
-//             borderWidth: 1,
-//             borderRadius: 8,
-//             paddingHorizontal: 10,
-//             backgroundColor: theme.colors.input.background,
-//             borderColor: theme.colors.input.border,
-//             minHeight: multiline ? 80 : 48, // Разная высота для разных типов
-//             paddingVertical: multiline ? 8 : 0,
-//           },
-//           inputContainerFocused: {
-//             borderColor: theme.colors.primary || theme.colors.input.border,
-//           },
-//           inputContainerError: {
-//             borderColor: theme.colors.button?.error || "red",
-//           },
-//           input: {
-//             flex: 1,
-//             fontSize: 16,
-//             fontWeight: "bold",
-//             color: theme.colors.input.text,
-//             textAlignVertical: multiline ? "top" : "center", // Важно для Android
-//             paddingVertical: 0, // Убираем дефолтные отступы
-//           },
-//           label: {
-//             fontSize: 14,
-//             color: theme.colors.text,
-//             marginBottom: 6,
-//             fontWeight: "500",
-//           },
-//           errorText: {
-//             fontSize: 12,
-//             color: theme.colors.button?.error || "red",
-//             marginTop: 4,
-//           },
-//           leftIconContainer: {
-//             marginRight: 8,
-//             justifyContent: "center",
-//             height: "100%",
-//           },
-//           rightIconContainer: {
-//             marginLeft: 8,
-//             justifyContent: "center",
-//             height: "100%",
-//           },
-//         }),
-//       [theme, multiline]
-//     );
-//     const handleFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
-//       setIsFocused(true);
-//       onFocus?.(e);
-//     };
-//     const handleBlur = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
-//       setIsFocused(false);
-//       onBlur?.(e);
-//     };
-//     return (
-//       <View style={[styles.container, containerStyle]}>
-//         {label && <Text style={styles.label}>{label}</Text>}
-//         <View
-//           style={[
-//             styles.inputContainer,
-//             isFocused && styles.inputContainerFocused,
-//             !!errorText && styles.inputContainerError,
-//             inputContainerStyle,
-//           ]}
-//         >
-//           {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
-//           <TextInput
-//             ref={ref}
-//             style={[styles.input, inputStyle]}
-//             placeholderTextColor={theme.colors.input.placeholder}
-//             onFocus={handleFocus}
-//             onBlur={handleBlur}
-//             multiline={multiline}
-//             {...rest}
-//           />
-//           {rightIcon && <View style={styles.rightIconContainer}>{rightIcon}</View>}
-//         </View>
-//         {errorText && <Text style={styles.errorText}>{errorText}</Text>}
-//       </View>
-//     );
-//   }
-// );
-// export default Input;
-const react_1 = require("react");
-const react_native_1 = require("react-native");
-const chlibTheme_1 = require("../theme/chlibTheme");
-const Input = (0, react_1.forwardRef)(({ containerStyle, inputContainerStyle, inputStyle, label, errorText, onFocus, onBlur, leftIcon, rightIcon, multiline, ...rest }, ref) => {
-    const { theme } = (0, chlibTheme_1.useTheme)();
-    const [isFocused, setIsFocused] = (0, react_1.useState)(false);
-    const styles = (0, react_1.useMemo)(() => react_native_1.StyleSheet.create({
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useMemo, useState, forwardRef } from "react";
+import { View, TextInput, StyleSheet, Text, } from "react-native";
+import { useTheme } from "../theme/chlibTheme";
+const Input = forwardRef(({ containerStyle, inputContainerStyle, inputStyle, label, errorText, onFocus, onBlur, leftIcon, rightIcon, multiline, ...rest }, ref) => {
+    const { theme } = useTheme();
+    const [isFocused, setIsFocused] = useState(false);
+    const styles = useMemo(() => StyleSheet.create({
         container: {
             width: "100%",
             marginBottom: 15,
@@ -200,11 +63,11 @@ const Input = (0, react_1.forwardRef)(({ containerStyle, inputContainerStyle, in
         setIsFocused(false);
         onBlur?.(e);
     };
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.container, containerStyle], children: [label && (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.label, children: label }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [
+    return (_jsxs(View, { style: [styles.container, containerStyle], children: [label && _jsx(Text, { style: styles.label, children: label }), _jsxs(View, { style: [
                     styles.inputContainer,
                     isFocused && styles.inputContainerFocused,
                     !!errorText && styles.inputContainerError,
                     inputContainerStyle,
-                ], children: [leftIcon && (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.leftIconContainer, children: leftIcon }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { ref: ref, style: [styles.input, inputStyle], placeholderTextColor: theme.colors.input.placeholder, onFocus: handleFocus, onBlur: handleBlur, multiline: multiline, ...rest }), rightIcon && (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.rightIconContainer, children: rightIcon })] }), errorText && (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.errorText, children: errorText })] }));
+                ], children: [leftIcon && _jsx(View, { style: styles.leftIconContainer, children: leftIcon }), _jsx(TextInput, { ref: ref, style: [styles.input, inputStyle], placeholderTextColor: theme.colors.input.placeholder, onFocus: handleFocus, onBlur: handleBlur, multiline: multiline, ...rest }), rightIcon && _jsx(View, { style: styles.rightIconContainer, children: rightIcon })] }), errorText && _jsx(Text, { style: styles.errorText, children: errorText })] }));
 });
-exports.default = Input;
+export default Input;

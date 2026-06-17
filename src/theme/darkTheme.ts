@@ -19,11 +19,11 @@ export const darkTheme: ThemeStyle = {
     // Кнопки ======================================================
     button: {
       primaryBackground: "#6cd9faff", // Синий, как в светлой теме
-      disabledBackground: "#212121",
+      disabledBackground: "#615f5f",
       activeBackground: "#4CAF50", // Темнее при нажатии
       normalBackground: "#424242", // Средний серый
       borderColor: "#66BB6A",
-      textColor: "#FFFFFF", // Белый текст на синей кнопке
+      textColor: "#131212", // Белый текст на синей кнопке
       disabledBorderColor: "#616161",
       disabledTextColor: "#757575",
       iconColor: "#66BB6A",

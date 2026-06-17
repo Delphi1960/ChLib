@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import React, { ReactNode } from "react";
 import { ViewStyle, TextStyle } from "react-native";
 export interface ChTabItemProps {
     /** Текст вкладки */
@@ -15,4 +15,4 @@ export interface ChTabItemProps {
     activeItemTextStyle?: TextStyle;
     children?: ReactNode;
 }
-export default function ChTabItem({ title, isActive, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }: ChTabItemProps): import("react/jsx-runtime").JSX.Element;
+export default function ChTabItem({ title, isActive, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }: ChTabItemProps): React.JSX.Element;

@@ -127,7 +127,7 @@ export default function ChModal({
       textAlign: "center",
       fontWeight: "bold",
       color: theme.colors.modal.button.text,
-      marginTop: onIgnore ? 10 : 0, 
+      marginTop: onIgnore ? 10 : 0,
     },
     message: {
       fontSize: 16,
@@ -176,15 +176,25 @@ export default function ChModal({
 
   const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
   const isStackedList = buttonCount >= 3;
+  const isParallelList = buttonCount === 2; // Настоящее условие для flex: 1
 
   return (
-    <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onCancel}>
+    <Modal
+      transparent={true}
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onCancel}
+    >
       <View style={styles.overlay}>
         <View style={[styles.defaultModalStyle, modalStyle].filter(Boolean)}>
           {onIgnore && (
             <Pressable
               onPress={onIgnore}
-              style={({ pressed }: { pressed: boolean }) => [styles.ignoreButton, pressed && styles.pressed]}
+              style={({ pressed }: { pressed: boolean }) => [
+                styles.ignoreButton,
+                buttonStyleIgnore,
+                pressed && styles.pressed,
+              ]}
             >
               <Text style={styles.ignoreText}>×</Text>
             </Pressable>
@@ -193,7 +203,9 @@ export default function ChModal({
           {(title || message) && (
             <View>
               {title && <Text style={[styles.title, titleStyle]}>{title}</Text>}
-              {message && <Text style={[styles.message, messageStyle]}>{message}</Text>}
+              {message && (
+                <Text style={[styles.message, messageStyle]}>{message}</Text>
+              )}
             </View>
           )}
 
@@ -202,12 +214,24 @@ export default function ChModal({
 
           {/* Кнопки рендерим только если есть хотя бы один обработчик */}
           {buttonCount > 0 && (
-            <View style={[styles.buttonsContainer, isStackedList && { flexDirection: "column", alignItems: "stretch" }]}>
+            <View
+              style={[
+                styles.buttonsContainer,
+                isStackedList && {
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                },
+              ]}
+            >
               {onConfirm && (
                 <Button
                   title={confirmText}
-                  buttonStyle={[styles.buttonStyleConfirm, isStackedList ? {} : { flex: 1 }, buttonStyleConfirm ?? {}]}
-                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
+                  buttonStyle={[
+                    styles.buttonStyleConfirm,
+                    buttonStyleConfirm,
+                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
+                  ]}
+                  textStyle={[styles.buttonText, textButtonStyle]}
                   onPress={handleConfirm}
                   iconName={iconCoonfirm || "check-all"}
                   iconColor={iconColor}
@@ -218,7 +242,11 @@ export default function ChModal({
               {onCancel && (
                 <Button
                   title={cancelText}
-                  buttonStyle={[styles.buttonStyleCancel, isStackedList ? {} : { flex: 1 }, buttonStyleCancel ?? {}]}
+                  buttonStyle={[
+                    styles.buttonStyleCancel,
+                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
+                    buttonStyleCancel ?? {},
+                  ]}
                   textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleCancel}
                   iconFamily="MaterialDesignIcons"
@@ -230,7 +258,11 @@ export default function ChModal({
               {onNo && (
                 <Button
                   title={noText}
-                  buttonStyle={[styles.buttonStyleNo, isStackedList ? {} : { flex: 1 }, buttonStyleNo ?? {}]}
+                  buttonStyle={[
+                    styles.buttonStyleNo,
+                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
+                    buttonStyleNo ?? {},
+                  ]}
                   textStyle={[styles.buttonText, textButtonStyle ?? {}]}
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"
@@ -239,7 +271,6 @@ export default function ChModal({
                   iconSize={20}
                 />
               )}
-              {/* onIgnore кнопка ниже заменена на крестик, но если нужно выводить кнопку с текстом ignoreText, можно добавить */}
             </View>
           )}
         </View>

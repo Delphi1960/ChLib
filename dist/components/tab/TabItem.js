@@ -1,12 +1,9 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.default = ChTabItem;
-const jsx_runtime_1 = require("react/jsx-runtime");
-const react_native_1 = require("react-native");
-const chlibTheme_1 = require("../../theme/chlibTheme");
-function ChTabItem({ title, isActive = false, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }) {
-    const { theme } = (0, chlibTheme_1.useTheme)();
-    const styles = react_native_1.StyleSheet.create({
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { View, Pressable, Text, StyleSheet } from "react-native";
+import { useTheme } from "../../theme/chlibTheme";
+export default function ChTabItem({ title, isActive = false, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }) {
+    const { theme } = useTheme();
+    const styles = StyleSheet.create({
         container: {
             paddingVertical: 8,
             paddingHorizontal: 16,
@@ -28,11 +25,11 @@ function ChTabItem({ title, isActive = false, onPress, itemStyle, activeItemStyl
             fontWeight: "bold",
         },
     });
-    return ((0, jsx_runtime_1.jsx)(react_native_1.Pressable, { onPress: onPress, style: [
+    return (_jsx(Pressable, { onPress: onPress, style: [
             styles.container,
             itemStyle, // Поменял местами
             isActive ? [styles.activeItemStyle, activeItemStyle] : null, // Поменял местами
-        ], children: (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.itemContainer, children: [children && (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.marginBottom, children: children }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [
+        ], children: _jsxs(View, { style: styles.itemContainer, children: [children && _jsx(View, { style: styles.marginBottom, children: children }), _jsx(Text, { style: [
                         styles.itemTextStyle,
                         itemTextStyle, // Поменял местами
                         isActive ? [styles.activeItemTextStyle, activeItemTextStyle] : null, // Поменял местами
