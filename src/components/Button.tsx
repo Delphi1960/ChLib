@@ -84,7 +84,8 @@ export default function Button({
     outlinedButton: {
       backgroundColor: "transparent",
       borderWidth: 1,
-      borderColor: theme.colors.button.outlinedBorderColor || theme.colors.primary,
+      borderColor:
+        theme.colors.button.outlinedBorderColor || theme.colors.primary,
     },
 
     iconButton: {
@@ -98,11 +99,17 @@ export default function Button({
 
     disabledButton: {
       backgroundColor: theme.colors.button.disabledBackground,
-      borderColor: "white",
+      borderColor: "transparent",
       borderWidth: 1,
     },
 
-    disabledButton1: {
+    disabledButtonOutlined: {
+      backgroundColor: "transparent",
+      borderColor: theme.colors.button.disabledBackground,
+      borderWidth: 1,
+    },
+
+    disabledButtonText: {
       backgroundColor: "transparent",
     },
 
@@ -129,12 +136,13 @@ export default function Button({
       fontSize: 16,
       fontWeight: "600",
       textAlign: "center",
-      color:
-        mode === "text"
+      color: disabled
+        ? theme.colors.button.iconDisabledColor
+        : mode === "text"
           ? theme.colors.button.textModeTextColor
           : mode === "outlined"
-          ? theme.colors.button.outlinedTextColor
-          : theme.colors.button.containedTextColor,
+            ? theme.colors.button.outlinedTextColor
+            : theme.colors.button.containedTextColor,
     },
 
     buttonActiveBackground: {
@@ -168,7 +176,11 @@ export default function Button({
   // Вспомогательная функция для рендера (Иконка или Картинка)
   const renderVisualElement = (position: "left" | "right") => {
     // Стиль отступа зависит от позиции и наличия текста
-    const marginStyle = title ? (position === "left" ? styles.elementMarginRight : styles.elementMarginLeft) : null;
+    const marginStyle = title
+      ? position === "left"
+        ? styles.elementMarginRight
+        : styles.elementMarginLeft
+      : null;
 
     if (imageSource) {
       return (
@@ -190,7 +202,11 @@ export default function Button({
           name={iconName}
           family={iconFamily}
           size={finalSize}
-          color={disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor}
+          color={
+            disabled
+              ? theme.colors.button.iconDisabledColor
+              : iconColor || theme.colors.button.iconColor
+          }
           style={marginStyle}
         />
       );
@@ -211,14 +227,20 @@ export default function Button({
           mode === "outlined" && styles.outlinedButton,
           mode === "icon" && styles.iconButton,
           disabled
-            ? mode === "standart" || mode === "outlined"
+            ? mode === "standart"
               ? styles.disabledButton
-              : styles.disabledButton1
+              : mode === "outlined"
+                ? styles.disabledButtonOutlined
+                : styles.disabledButtonText
             : null,
-          ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
+          ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(
+            Boolean,
+          ),
           isActive && styles.buttonActiveBackground,
           // Если есть контент (иконка/картинка) и текст, добавляем padding
-          (iconName || imageSource) && title ? styles.buttonWithIconAndText : undefined,
+          (iconName || imageSource) && title
+            ? styles.buttonWithIconAndText
+            : undefined,
           !disabled && pressed ? styles.pressed : null,
         ];
         return combinedStyles;

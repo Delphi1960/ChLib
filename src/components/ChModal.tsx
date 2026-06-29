@@ -234,7 +234,7 @@ export default function ChModal({
                   textStyle={[styles.buttonText, textButtonStyle]}
                   onPress={handleConfirm}
                   iconName={iconCoonfirm || "check-all"}
-                  iconColor={iconColor}
+                  iconColor={iconColor || theme.colors.button.textColor}
                   iconFamily="MaterialDesignIcons"
                   iconSize={20}
                 />
@@ -251,7 +251,7 @@ export default function ChModal({
                   onPress={handleCancel}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconCancel || "cancel"}
-                  iconColor={iconColor}
+                  iconColor={iconColor || theme.colors.button.textColor}
                   iconSize={20}
                 />
               )}
@@ -267,7 +267,7 @@ export default function ChModal({
                   onPress={handleNo}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconNo || "close-thick"}
-                  iconColor={iconColor}
+                  iconColor={iconColor || theme.colors.button.textColor}
                   iconSize={20}
                 />
               )}

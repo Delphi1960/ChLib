@@ -123,13 +123,13 @@ export default function ChModal({ visible, modalStyle, title, message, titleStyl
                                     styles.buttonStyleConfirm,
                                     buttonStyleConfirm,
                                     isParallelList ? { flex: 1 } : {}, // Изменено здесь
-                                ], textStyle: [styles.buttonText, textButtonStyle], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })), onCancel && (_jsx(Button, { title: cancelText, buttonStyle: [
+                                ], textStyle: [styles.buttonText, textButtonStyle], onPress: handleConfirm, iconName: iconCoonfirm || "check-all", iconColor: iconColor || theme.colors.button.textColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })), onCancel && (_jsx(Button, { title: cancelText, buttonStyle: [
                                     styles.buttonStyleCancel,
                                     isParallelList ? { flex: 1 } : {}, // Изменено здесь
                                     buttonStyleCancel ?? {},
-                                ], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor, iconSize: 20 })), onNo && (_jsx(Button, { title: noText, buttonStyle: [
+                                ], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: iconColor || theme.colors.button.textColor, iconSize: 20 })), onNo && (_jsx(Button, { title: noText, buttonStyle: [
                                     styles.buttonStyleNo,
                                     isParallelList ? { flex: 1 } : {}, // Изменено здесь
                                     buttonStyleNo ?? {},
-                                ], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor, iconSize: 20 }))] }))] }) }) }));
+                                ], textStyle: [styles.buttonText, textButtonStyle ?? {}], onPress: handleNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: iconColor || theme.colors.button.textColor, iconSize: 20 }))] }))] }) }) }));
 }

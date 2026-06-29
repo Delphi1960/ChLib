@@ -42,10 +42,15 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
         },
         disabledButton: {
             backgroundColor: theme.colors.button.disabledBackground,
-            borderColor: "white",
+            borderColor: "transparent",
             borderWidth: 1,
         },
-        disabledButton1: {
+        disabledButtonOutlined: {
+            backgroundColor: "transparent",
+            borderColor: theme.colors.button.disabledBackground,
+            borderWidth: 1,
+        },
+        disabledButtonText: {
             backgroundColor: "transparent",
         },
         buttonWithIconAndText: {
@@ -67,11 +72,13 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
             fontSize: 16,
             fontWeight: "600",
             textAlign: "center",
-            color: mode === "text"
-                ? theme.colors.button.textModeTextColor
-                : mode === "outlined"
-                    ? theme.colors.button.outlinedTextColor
-                    : theme.colors.button.containedTextColor,
+            color: disabled
+                ? theme.colors.button.iconDisabledColor
+                : mode === "text"
+                    ? theme.colors.button.textModeTextColor
+                    : mode === "outlined"
+                        ? theme.colors.button.outlinedTextColor
+                        : theme.colors.button.containedTextColor,
         },
         buttonActiveBackground: {
             backgroundColor: theme.colors.button.activeBackground,
@@ -100,7 +107,11 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
     // Вспомогательная функция для рендера (Иконка или Картинка)
     const renderVisualElement = (position) => {
         // Стиль отступа зависит от позиции и наличия текста
-        const marginStyle = title ? (position === "left" ? styles.elementMarginRight : styles.elementMarginLeft) : null;
+        const marginStyle = title
+            ? position === "left"
+                ? styles.elementMarginRight
+                : styles.elementMarginLeft
+            : null;
         if (imageSource) {
             return (_jsx(Image, { source: imageSource, style: [
                     styles.defaultImage,
@@ -110,7 +121,9 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 ] }));
         }
         if (iconName) {
-            return (_jsx(Icon, { name: iconName, family: iconFamily, size: finalSize, color: disabled ? theme.colors.button.iconDisabledColor : iconColor || theme.colors.button.iconColor, style: marginStyle }));
+            return (_jsx(Icon, { name: iconName, family: iconFamily, size: finalSize, color: disabled
+                    ? theme.colors.button.iconDisabledColor
+                    : iconColor || theme.colors.button.iconColor, style: marginStyle }));
         }
         return null;
     };
@@ -122,14 +135,18 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 mode === "outlined" && styles.outlinedButton,
                 mode === "icon" && styles.iconButton,
                 disabled
-                    ? mode === "standart" || mode === "outlined"
+                    ? mode === "standart"
                         ? styles.disabledButton
-                        : styles.disabledButton1
+                        : mode === "outlined"
+                            ? styles.disabledButtonOutlined
+                            : styles.disabledButtonText
                     : null,
                 ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
                 isActive && styles.buttonActiveBackground,
                 // Если есть контент (иконка/картинка) и текст, добавляем padding
-                (iconName || imageSource) && title ? styles.buttonWithIconAndText : undefined,
+                (iconName || imageSource) && title
+                    ? styles.buttonWithIconAndText
+                    : undefined,
                 !disabled && pressed ? styles.pressed : null,
             ];
             return combinedStyles;
