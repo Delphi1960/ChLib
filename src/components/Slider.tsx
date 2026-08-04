@@ -78,6 +78,12 @@ interface SliderProps {
   /** Вызывается при завершении перетаскивания (аналог onChangeEnd). */
   onFinish?: (val: number) => void;
 
+  /** Отступ слева для трека (полезно если trackImage имеет рамку) */
+  trackPaddingLeft?: number;
+
+  /** Отступ справа для трека (полезно если trackImage имеет рамку) */
+  trackPaddingRight?: number;
+
   // --- ЦВЕТА ---
 
   /**
@@ -151,6 +157,15 @@ interface SliderProps {
   /** Количество делений на шкале. */
   tickCount?: number;
 
+  /** Стиль для активной части трека (заливки) */
+  fillStyle?: StyleProp<ViewStyle>;
+
+  /** Стиль для фона трека (неактивной части) */
+  trackStyle?: StyleProp<ViewStyle>;
+
+  /** Стиль для ползунка */
+  thumbStyle?: StyleProp<ViewStyle>;
+
   style?: StyleProp<ViewStyle>;
   valueTextStyle?: StyleProp<TextStyle>;
 }
@@ -183,6 +198,11 @@ export default function Slider({
   tickCount = 5,
   valueTextStyle,
   style,
+  fillStyle,
+  trackStyle,
+  thumbStyle,
+  trackPaddingLeft = 0,
+  trackPaddingRight = 0,
 }: SliderProps) {
   const { theme } = useTheme();
   const [sliderWidth, setSliderWidth] = useState(0);
@@ -202,11 +222,19 @@ export default function Slider({
   const finalInactiveColor = inactiveColor || theme.colors.slider.inactiveColor;
   // Overlay прозрачный по умолчанию, чтобы не скрывать картинку, если не просят
   const finalOverlayColor = overlayColor || "transparent";
-  const sliderThumbColor = thumbColor || (thumbImage ? "transparent" : theme.colors.slider.thumbColor);
+  const sliderThumbColor =
+    thumbColor || (thumbImage ? "transparent" : theme.colors.slider.thumbColor);
 
   // --- GEOMETRY ---
   // Высота активной полосы (или равна треку, или кастомная)
   const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
+
+  const flatThumbStyle = StyleSheet.flatten(thumbStyle || {}) as ViewStyle;
+  const tWidth = (flatThumbStyle.width as number) ?? thumbSize;
+  const tHeight = (flatThumbStyle.height as number) ?? thumbSize;
+
+  const flatFillStyle = StyleSheet.flatten(fillStyle || {}) as ViewStyle;
+  const fHeight = (flatFillStyle.height as number) ?? activeH;
 
   const percent = useMemo(() => {
     const range = max - min;
@@ -214,8 +242,13 @@ export default function Slider({
     return Math.min(Math.max((internalValue - min) / range, 0), 1);
   }, [internalValue, min, max]);
 
-  const thumbCenter = sliderWidth > 0 && Number.isFinite(percent) ? percent * sliderWidth : 0;
-  const thumbLeft = thumbCenter - thumbSize / 2;
+  const effectiveWidth = Math.max(0, sliderWidth - trackPaddingLeft - trackPaddingRight);
+
+  const thumbCenter =
+    sliderWidth > 0 && Number.isFinite(percent)
+      ? trackPaddingLeft + percent * effectiveWidth
+      : trackPaddingLeft;
+  const thumbLeft = thumbCenter - tWidth / 2;
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setSliderWidth(e.nativeEvent.layout.width);
@@ -225,9 +258,9 @@ export default function Slider({
   };
 
   const updateValueFromPosition = (pos: number) => {
-    const clampedPos = Math.max(0, Math.min(pos, sliderWidth));
+    const clampedPos = Math.max(0, Math.min(pos - trackPaddingLeft, effectiveWidth));
     const range = max - min;
-    const raw = ((clampedPos / sliderWidth) * range) / step;
+    const raw = effectiveWidth > 0 ? ((clampedPos / effectiveWidth) * range) / step : 0;
     const newValue = Math.round(raw) * step + min;
     const clampedValue = Math.max(min, Math.min(newValue, max));
     setInternalValue(clampedValue);
@@ -258,7 +291,7 @@ export default function Slider({
           onChangeEnd?.(internalValue);
         },
       }),
-    [internalValue, sliderWidth, min, max, step, disabled], // Добавляем disabled в зависимости
+    [internalValue, sliderWidth, min, max, step, disabled, trackPaddingLeft, effectiveWidth], // Добавляем disabled в зависимости
   );
 
   const ticks = useMemo(() => {
@@ -295,7 +328,7 @@ export default function Slider({
       position: "absolute",
       left: 0,
       height: trackHeight,
-      borderRadius: trackHeight / 2,
+      // borderRadius: trackHeight / 2,
       top: "50%",
       marginTop: -trackHeight / 2,
     },
@@ -320,7 +353,6 @@ export default function Slider({
       shadowOpacity: thumbImage ? 0 : 0.25,
       shadowRadius: thumbImage ? 0 : 3.84,
       top: "50%",
-      marginTop: -thumbSize / 2,
     },
     thumbImage: {
       width: "100%",
@@ -372,7 +404,13 @@ export default function Slider({
         }}
       >
         {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
-        <View style={[styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }]} />
+        <View
+          style={[
+            styles.trackLayer,
+            { left: trackPaddingLeft, width: effectiveWidth, backgroundColor: finalInactiveColor },
+            trackStyle,
+          ]}
+        />
 
         {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ (Средний) --- */}
         {/* Поддерживает fillHeight для тонкой линии внутри толстого трека */}
@@ -380,13 +418,15 @@ export default function Slider({
           style={[
             styles.trackLayer,
             {
-              width: thumbCenter,
+              left: trackPaddingLeft,
+              width: Math.max(0, thumbCenter - trackPaddingLeft),
               backgroundColor: finalActiveColor,
               // Переопределяем высоту и центрирование для заливки
-              height: activeH,
-              borderRadius: activeH / 2,
-              marginTop: -activeH / 2,
+              height: fHeight,
+              borderRadius: fHeight / 2,
+              marginTop: -fHeight / 2,
             },
+            fillStyle,
           ]}
         />
 
@@ -406,6 +446,7 @@ export default function Slider({
             styles.overlayLayer,
             {
               left: thumbCenter,
+              right: trackPaddingRight,
               backgroundColor: finalOverlayColor,
             },
           ]}
@@ -415,11 +456,24 @@ export default function Slider({
         {showScale && sliderWidth > 0 && (
           <View style={styles.scaleAbsoluteContainer}>
             {ticks.map((tick, i) => {
-              const pos = ((tick - min) / (max - min)) * sliderWidth;
+              const pos = trackPaddingLeft + ((tick - min) / (max - min)) * effectiveWidth;
               return (
-                <View key={i} style={[styles.scaleItemAbsolute, { width: 50, left: pos - 25 }]}>
-                  <View style={[styles.tickCentered, { backgroundColor: theme.colors.text }]} />
-                  <Text style={[styles.scaleText, { color: theme.colors.text }]}>
+                <View
+                  key={i}
+                  style={[
+                    styles.scaleItemAbsolute,
+                    { width: 50, left: pos - 25 },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.tickCentered,
+                      { backgroundColor: theme.colors.text },
+                    ]}
+                  />
+                  <Text
+                    style={[styles.scaleText, { color: theme.colors.text }]}
+                  >
                     {formatScale ? formatScale(tick) : tick.toFixed(1)}
                   </Text>
                 </View>
@@ -434,16 +488,22 @@ export default function Slider({
             styles.thumb,
             {
               left: thumbLeft,
-              width: thumbSize,
-              height: thumbSize,
-              borderRadius: thumbSize / 2,
+              width: tWidth,
+              height: tHeight,
+              borderRadius: tWidth / 2,
               backgroundColor: sliderThumbColor,
+              marginTop: -tHeight / 2,
             },
+            thumbStyle,
           ]}
           {...panResponder.panHandlers}
         >
           {thumbImage && (
-            <Image source={thumbImage} style={[styles.thumbImage, thumbImageStyle]} resizeMode="contain" />
+            <Image
+              source={thumbImage}
+              style={[styles.thumbImage, thumbImageStyle]}
+              resizeMode="contain"
+            />
           )}
         </View>
       </Pressable>
@@ -451,8 +511,12 @@ export default function Slider({
       {/* --- ТЕКУЩЕЕ ЗНАЧЕНИЕ --- */}
       {showCurrentValue && (
         <View style={styles.valueContainer}>
-          <Text style={[styles.value, { color: theme.colors.text }, valueTextStyle]}>
-            {formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1)}
+          <Text
+            style={[styles.value, { color: theme.colors.text }, valueTextStyle]}
+          >
+            {formatValue
+              ? `${formatValue(internalValue)}`
+              : internalValue.toFixed(1)}
           </Text>
         </View>
       )}

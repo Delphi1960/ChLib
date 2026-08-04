@@ -2,8 +2,23 @@ import React from "react";
 import { ViewStyle, TextStyle, ImageSourcePropType, ImageStyle, StyleProp } from "react-native";
 interface ProgressBarProps {
     /**
+     * Режим отображения прогресса.
+     * @default 'bar'
+     */
+    mode?: "bar" | "circle";
+    /**
+     * Минимальное значение диапазона.
+     * @default 0
+     */
+    min?: number;
+    /**
+     * Максимальное значение диапазона.
+     * @default 1
+     */
+    max?: number;
+    /**
      * Текущее значение прогресса.
-     * Должно быть в диапазоне от 0 до 1.
+     * Если min и max не заданы, должно быть в диапазоне от 0 до 1.
      */
     value: number;
     /**
@@ -18,6 +33,14 @@ interface ProgressBarProps {
      * Полезно для эффекта "жидкости внутри трубки".
      */
     fillHeight?: number;
+    /**
+     * Отступ слева для трека (полезно если trackImage имеет рамку)
+     */
+    trackPaddingLeft?: number;
+    /**
+     * Отступ справа для трека (полезно если trackImage имеет рамку)
+     */
+    trackPaddingRight?: number;
     /**
      * Цвет активной полосы (прогресса).
      * Отрисовывается на САМОМ НИЖНЕМ слое (Слой 1).
@@ -51,7 +74,7 @@ interface ProgressBarProps {
      * Функция для форматирования текста значения.
      * Пример: `(val) => val.toFixed(1)`
      */
-    formatValue?: (progress: number) => string;
+    formatValue?: (value: number) => string;
     /** Стили внешнего контейнера. */
     style?: StyleProp<ViewStyle>;
     /** Стили текста значения. */
@@ -60,19 +83,25 @@ interface ProgressBarProps {
     trackStyle?: StyleProp<ViewStyle>;
     /** Стили контейнера заливки. */
     progressStyle?: StyleProp<ViewStyle>;
+    /** Аналог progressStyle (для совместимости со Slider). */
+    fillStyle?: StyleProp<ViewStyle>;
     /**
      * Изображение рамки/трека.
      * Отрисовывается на САМОМ ВЕРХНЕМ слое (Слой 3).
      * Должно быть PNG с прозрачностью, чтобы сквозь него была видна заливка.
      */
     trackImage?: ImageSourcePropType;
+    /** Стили изображения рамки/трека. */
+    trackImageStyle?: StyleProp<ImageStyle>;
     /**
      * Изображение текстуры заливки.
      * Отрисовывается внутри контейнера прогресса (Слой 1).
      */
     fillImage?: ImageSourcePropType;
+    /** Стили изображения текстуры заливки. */
+    fillImageStyle?: StyleProp<ImageStyle>;
     /** Общие стили для изображений (resizeMode и т.д.). */
     imageStyle?: StyleProp<ImageStyle>;
 }
-export default function ProgressBar({ value, height, fillHeight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, trackImage, fillImage, imageStyle, }: ProgressBarProps): React.JSX.Element;
+export default function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, }: ProgressBarProps): React.JSX.Element;
 export {};

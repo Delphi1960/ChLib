@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, PanResponder, Pressable, Image, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 export default function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, // <--- Новый проп блокировки
-formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize = 25, trackHeight = 10, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showScale = false, tickCount = 5, valueTextStyle, style, }) {
+formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize = 25, trackHeight = 10, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showScale = false, tickCount = 5, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft = 0, trackPaddingRight = 0, }) {
     const { theme } = useTheme();
     const [sliderWidth, setSliderWidth] = useState(0);
     const [internalValue, setInternalValue] = useState(value);
@@ -24,14 +24,22 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
     // --- GEOMETRY ---
     // Высота активной полосы (или равна треку, или кастомная)
     const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
+    const flatThumbStyle = StyleSheet.flatten(thumbStyle || {});
+    const tWidth = flatThumbStyle.width ?? thumbSize;
+    const tHeight = flatThumbStyle.height ?? thumbSize;
+    const flatFillStyle = StyleSheet.flatten(fillStyle || {});
+    const fHeight = flatFillStyle.height ?? activeH;
     const percent = useMemo(() => {
         const range = max - min;
         if (range <= 0)
             return 0;
         return Math.min(Math.max((internalValue - min) / range, 0), 1);
     }, [internalValue, min, max]);
-    const thumbCenter = sliderWidth > 0 && Number.isFinite(percent) ? percent * sliderWidth : 0;
-    const thumbLeft = thumbCenter - thumbSize / 2;
+    const effectiveWidth = Math.max(0, sliderWidth - trackPaddingLeft - trackPaddingRight);
+    const thumbCenter = sliderWidth > 0 && Number.isFinite(percent)
+        ? trackPaddingLeft + percent * effectiveWidth
+        : trackPaddingLeft;
+    const thumbLeft = thumbCenter - tWidth / 2;
     const handleLayout = (e) => {
         setSliderWidth(e.nativeEvent.layout.width);
         e.target.measure?.((_x, _y, _w, _h, pageX) => {
@@ -39,9 +47,9 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
         });
     };
     const updateValueFromPosition = (pos) => {
-        const clampedPos = Math.max(0, Math.min(pos, sliderWidth));
+        const clampedPos = Math.max(0, Math.min(pos - trackPaddingLeft, effectiveWidth));
         const range = max - min;
-        const raw = ((clampedPos / sliderWidth) * range) / step;
+        const raw = effectiveWidth > 0 ? ((clampedPos / effectiveWidth) * range) / step : 0;
         const newValue = Math.round(raw) * step + min;
         const clampedValue = Math.max(min, Math.min(newValue, max));
         setInternalValue(clampedValue);
@@ -70,7 +78,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             onFinish?.(internalValue);
             onChangeEnd?.(internalValue);
         },
-    }), [internalValue, sliderWidth, min, max, step, disabled]);
+    }), [internalValue, sliderWidth, min, max, step, disabled, trackPaddingLeft, effectiveWidth]);
     const ticks = useMemo(() => {
         const arr = [];
         const range = max - min;
@@ -105,7 +113,7 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             position: "absolute",
             left: 0,
             height: trackHeight,
-            borderRadius: trackHeight / 2,
+            // borderRadius: trackHeight / 2,
             top: "50%",
             marginTop: -trackHeight / 2,
         },
@@ -130,7 +138,6 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
             shadowOpacity: thumbImage ? 0 : 0.25,
             shadowRadius: thumbImage ? 0 : 3.84,
             top: "50%",
-            marginTop: -thumbSize / 2,
         },
         thumbImage: {
             width: "100%",
@@ -173,33 +180,50 @@ formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor,
                     onStart?.(newValue);
                     onFinish?.(newValue);
                     onChangeEnd?.(newValue);
-                }, children: [_jsx(View, { style: [styles.trackLayer, { width: sliderWidth, backgroundColor: finalInactiveColor }] }), _jsx(View, { style: [
+                }, children: [_jsx(View, { style: [
+                            styles.trackLayer,
+                            { left: trackPaddingLeft, width: effectiveWidth, backgroundColor: finalInactiveColor },
+                            trackStyle,
+                        ] }), _jsx(View, { style: [
                             styles.trackLayer,
                             {
-                                width: thumbCenter,
+                                left: trackPaddingLeft,
+                                width: Math.max(0, thumbCenter - trackPaddingLeft),
                                 backgroundColor: finalActiveColor,
                                 // Переопределяем высоту и центрирование для заливки
-                                height: activeH,
-                                borderRadius: activeH / 2,
-                                marginTop: -activeH / 2,
+                                height: fHeight,
+                                borderRadius: fHeight / 2,
+                                marginTop: -fHeight / 2,
                             },
+                            fillStyle,
                         ] }), trackImage && (_jsx(Image, { source: trackImage, style: [styles.trackLayer, { width: sliderWidth }, trackImageStyle], resizeMode: "stretch" })), _jsx(View, { style: [
                             styles.overlayLayer,
                             {
                                 left: thumbCenter,
+                                right: trackPaddingRight,
                                 backgroundColor: finalOverlayColor,
                             },
                         ] }), showScale && sliderWidth > 0 && (_jsx(View, { style: styles.scaleAbsoluteContainer, children: ticks.map((tick, i) => {
-                            const pos = ((tick - min) / (max - min)) * sliderWidth;
-                            return (_jsxs(View, { style: [styles.scaleItemAbsolute, { width: 50, left: pos - 25 }], children: [_jsx(View, { style: [styles.tickCentered, { backgroundColor: theme.colors.text }] }), _jsx(Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
+                            const pos = trackPaddingLeft + ((tick - min) / (max - min)) * effectiveWidth;
+                            return (_jsxs(View, { style: [
+                                    styles.scaleItemAbsolute,
+                                    { width: 50, left: pos - 25 },
+                                ], children: [_jsx(View, { style: [
+                                            styles.tickCentered,
+                                            { backgroundColor: theme.colors.text },
+                                        ] }), _jsx(Text, { style: [styles.scaleText, { color: theme.colors.text }], children: formatScale ? formatScale(tick) : tick.toFixed(1) })] }, i));
                         }) })), _jsx(View, { style: [
                             styles.thumb,
                             {
                                 left: thumbLeft,
-                                width: thumbSize,
-                                height: thumbSize,
-                                borderRadius: thumbSize / 2,
+                                width: tWidth,
+                                height: tHeight,
+                                borderRadius: tWidth / 2,
                                 backgroundColor: sliderThumbColor,
+                                marginTop: -tHeight / 2,
                             },
-                        ], ...panResponder.panHandlers, children: thumbImage && (_jsx(Image, { source: thumbImage, style: [styles.thumbImage, thumbImageStyle], resizeMode: "contain" })) })] }), showCurrentValue && (_jsx(View, { style: styles.valueContainer, children: _jsx(Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue ? `${formatValue(internalValue)}` : internalValue.toFixed(1) }) }))] }));
+                            thumbStyle,
+                        ], ...panResponder.panHandlers, children: thumbImage && (_jsx(Image, { source: thumbImage, style: [styles.thumbImage, thumbImageStyle], resizeMode: "contain" })) })] }), showCurrentValue && (_jsx(View, { style: styles.valueContainer, children: _jsx(Text, { style: [styles.value, { color: theme.colors.text }, valueTextStyle], children: formatValue
+                        ? `${formatValue(internalValue)}`
+                        : internalValue.toFixed(1) }) }))] }));
 }

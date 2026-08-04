@@ -41,7 +41,7 @@ export const lightTheme: ThemeStyle = {
       checkedColor: "#388E3C", // Активный: ЗЕЛЕНЫЙ
       disabledColor: "#9E9E9E",
       labelColor: "#212121",
-      borderColor: "#BDBDBD",
+      borderColor: "#0c0c0cff",
     },
 
     // Modal ======================================================

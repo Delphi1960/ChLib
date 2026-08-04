@@ -52,6 +52,10 @@ interface SliderProps {
     onStart?: (val: number) => void;
     /** Вызывается при завершении перетаскивания (аналог onChangeEnd). */
     onFinish?: (val: number) => void;
+    /** Отступ слева для трека (полезно если trackImage имеет рамку) */
+    trackPaddingLeft?: number;
+    /** Отступ справа для трека (полезно если trackImage имеет рамку) */
+    trackPaddingRight?: number;
     /**
      * Цвет активной части трека (СЛЕВА от ползунка).
      * Отрисовывается на Слое 2 (под картинкой, но поверх фона).
@@ -107,9 +111,15 @@ interface SliderProps {
     showScale?: boolean;
     /** Количество делений на шкале. */
     tickCount?: number;
+    /** Стиль для активной части трека (заливки) */
+    fillStyle?: StyleProp<ViewStyle>;
+    /** Стиль для фона трека (неактивной части) */
+    trackStyle?: StyleProp<ViewStyle>;
+    /** Стиль для ползунка */
+    thumbStyle?: StyleProp<ViewStyle>;
     style?: StyleProp<ViewStyle>;
     valueTextStyle?: StyleProp<TextStyle>;
 }
 export default function Slider({ min, max, step, value, disabled, // <--- Новый проп блокировки
-formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, }: SliderProps): React.JSX.Element;
+formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, }: SliderProps): React.JSX.Element;
 export {};

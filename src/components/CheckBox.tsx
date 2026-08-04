@@ -1,6 +1,14 @@
 // CheckBox.tsx
 import React from "react";
-import { View, Text, Pressable, StyleSheet, ViewStyle, TextStyle, GestureResponderEvent } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ViewStyle,
+  TextStyle,
+  GestureResponderEvent,
+} from "react-native";
 import Icon from "./Icon";
 import { useTheme } from "../theme/chlibTheme";
 
@@ -9,6 +17,7 @@ interface CheckBoxProps {
   onPress: (event: GestureResponderEvent) => void;
   label?: string;
   containerStyle?: ViewStyle | ViewStyle[];
+  type?: "radio" | "checkbox";
   boxStyle?: ViewStyle | ViewStyle[];
   labelStyle?: TextStyle | TextStyle[];
   checkedIconName?: string;
@@ -26,10 +35,13 @@ export default function CheckBox({
   onPress,
   label,
   containerStyle,
+  type = "checkbox",
   boxStyle,
   labelStyle,
-  checkedIconName = "check-circle",
-  uncheckedIconName = "radiobox-blank",
+  checkedIconName = type === "radio" ? "radiobox-marked" : "checkbox-marked",
+  uncheckedIconName = type === "radio"
+    ? "radiobox-blank"
+    : "checkbox-blank-outline",
   iconFamily = "MaterialDesignIcons",
   iconSize = 24,
   iconColor,
@@ -46,7 +58,10 @@ export default function CheckBox({
   const currentIconName = checked ? checkedIconName : uncheckedIconName;
   const currentIconColor = disabled
     ? theme.colors.checkbox.disabledColor
-    : iconColor || (checked ? theme.colors.checkbox.checkedColor : theme.colors.checkbox.uncheckedColor);
+    : iconColor ||
+      (checked
+        ? theme.colors.checkbox.checkedColor
+        : theme.colors.checkbox.uncheckedColor);
 
   return (
     <Pressable
@@ -68,13 +83,22 @@ export default function CheckBox({
           boxStyle,
         ]}
       >
-        <Icon name={currentIconName} family={iconFamily} size={iconSize} color={currentIconColor} />
+        <Icon
+          name={currentIconName}
+          family={iconFamily}
+          size={iconSize}
+          color={currentIconColor}
+        />
       </View>
       {label && (
         <Text
           style={[
             styles.label,
-            { color: disabled ? theme.colors.checkbox.disabledColor : theme.colors.checkbox.labelColor },
+            {
+              color: disabled
+                ? theme.colors.checkbox.disabledColor
+                : theme.colors.checkbox.labelColor,
+            },
             labelStyle,
             disabled && disabledLabelStyle,
           ]}

@@ -40,6 +40,11 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
             paddingHorizontal: 0,
             minWidth: 10,
         },
+        imageModeButton: {
+            backgroundColor: "transparent",
+            borderWidth: 0,
+            overflow: "hidden",
+        },
         disabledButton: {
             backgroundColor: theme.colors.button.disabledBackground,
             borderColor: "transparent",
@@ -112,7 +117,7 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 ? styles.elementMarginRight
                 : styles.elementMarginLeft
             : null;
-        if (imageSource) {
+        if (imageSource && mode !== "image") {
             return (_jsx(Image, { source: imageSource, style: [
                     styles.defaultImage,
                     { width: finalSize, height: finalSize }, // Применяем вычисленный размер
@@ -134,6 +139,7 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 mode === "text" && styles.textButton,
                 mode === "outlined" && styles.outlinedButton,
                 mode === "icon" && styles.iconButton,
+                mode === "image" && styles.imageModeButton,
                 disabled
                     ? mode === "standart"
                         ? styles.disabledButton
@@ -150,5 +156,9 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 !disabled && pressed ? styles.pressed : null,
             ];
             return combinedStyles;
-        }, children: [iconPosition === "left" && renderVisualElement("left"), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconPosition === "right" && renderVisualElement("right")] }));
+        }, children: [mode === "image" && imageSource && (_jsx(Image, { source: imageSource, style: [
+                    StyleSheet.absoluteFill,
+                    { width: "100%", height: "100%", resizeMode: "stretch" },
+                    imageStyle,
+                ] })), iconPosition === "left" && renderVisualElement("left"), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconPosition === "right" && renderVisualElement("right")] }));
 }

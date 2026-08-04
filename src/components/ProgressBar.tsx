@@ -15,8 +15,26 @@ import { useTheme } from "../theme/chlibTheme";
 
 interface ProgressBarProps {
   /**
+   * Режим отображения прогресса.
+   * @default 'bar'
+   */
+  mode?: "bar" | "circle";
+
+  /**
+   * Минимальное значение диапазона.
+   * @default 0
+   */
+  min?: number;
+
+  /**
+   * Максимальное значение диапазона.
+   * @default 1
+   */
+  max?: number;
+
+  /**
    * Текущее значение прогресса.
-   * Должно быть в диапазоне от 0 до 1.
+   * Если min и max не заданы, должно быть в диапазоне от 0 до 1.
    */
   value: number;
 
@@ -33,6 +51,16 @@ interface ProgressBarProps {
    * Полезно для эффекта "жидкости внутри трубки".
    */
   fillHeight?: number;
+
+  /**
+   * Отступ слева для трека (полезно если trackImage имеет рамку)
+   */
+  trackPaddingLeft?: number;
+
+  /**
+   * Отступ справа для трека (полезно если trackImage имеет рамку)
+   */
+  trackPaddingRight?: number;
 
   /**
    * Цвет активной полосы (прогресса).
@@ -72,7 +100,7 @@ interface ProgressBarProps {
    * Функция для форматирования текста значения.
    * Пример: `(val) => val.toFixed(1)`
    */
-  formatValue?: (progress: number) => string;
+  formatValue?: (value: number) => string;
 
   /** Стили внешнего контейнера. */
   style?: StyleProp<ViewStyle>;
@@ -82,6 +110,8 @@ interface ProgressBarProps {
   trackStyle?: StyleProp<ViewStyle>;
   /** Стили контейнера заливки. */
   progressStyle?: StyleProp<ViewStyle>;
+  /** Аналог progressStyle (для совместимости со Slider). */
+  fillStyle?: StyleProp<ViewStyle>;
 
   /**
    * Изображение рамки/трека.
@@ -89,21 +119,30 @@ interface ProgressBarProps {
    * Должно быть PNG с прозрачностью, чтобы сквозь него была видна заливка.
    */
   trackImage?: ImageSourcePropType;
+  /** Стили изображения рамки/трека. */
+  trackImageStyle?: StyleProp<ImageStyle>;
 
   /**
    * Изображение текстуры заливки.
    * Отрисовывается внутри контейнера прогресса (Слой 1).
    */
   fillImage?: ImageSourcePropType;
+  /** Стили изображения текстуры заливки. */
+  fillImageStyle?: StyleProp<ImageStyle>;
 
   /** Общие стили для изображений (resizeMode и т.д.). */
   imageStyle?: StyleProp<ImageStyle>;
 }
 
 export default function ProgressBar({
+  mode = "bar",
+  min = 0,
+  max = 1,
   value,
   height = 8,
   fillHeight,
+  trackPaddingLeft = 0,
+  trackPaddingRight = 0,
   activeColor,
   inactiveColor,
   overlayColor,
@@ -114,8 +153,11 @@ export default function ProgressBar({
   valueTextStyle,
   trackStyle,
   progressStyle,
+  fillStyle,
   trackImage,
+  trackImageStyle,
   fillImage,
+  fillImageStyle,
   imageStyle,
 }: ProgressBarProps) {
   const { theme } = useTheme();
@@ -123,53 +165,194 @@ export default function ProgressBar({
 
   // Определение цветов с фоллбэком на тему
   const finalActiveColor = activeColor || theme.colors.progress.activeColor;
-  const finalInactiveColor = inactiveColor || theme.colors.progress.inactiveColor;
+  const finalInactiveColor =
+    inactiveColor || theme.colors.progress.inactiveColor;
 
-  // Примечание: finalOverlayColor убрали, используем overlayColor напрямую в рендере
+  // Нормализация значения
+  const clampedValue = useMemo(() => {
+    return Math.min(Math.max(value, min), max);
+  }, [value, min, max]);
 
-  // Нормализация значения 0..1
-  const progress = useMemo(() => {
-    return Math.min(Math.max(value, 0), 1);
-  }, [value]);
+  const percent = useMemo(() => {
+    const range = max - min;
+    if (range <= 0) return 0;
+    return (clampedValue - min) / range;
+  }, [clampedValue, min, max]);
 
   // Форматирование текста
   const valueDisplay = useMemo(() => {
     if (formatValue) {
-      return formatValue(progress);
+      return formatValue(clampedValue);
     }
-    return `${Math.round(progress * 100)}%`;
-  }, [progress, formatValue]);
+    return `${Math.round(percent * 100)}%`;
+  }, [percent, clampedValue, formatValue]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setBarWidth(e.nativeEvent.layout.width);
   };
 
-  return (
-    <View style={[styles.container, style]}>
+  if (mode === "circle") {
+    const size = height;
+    const strokeWidth =
+      fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
+    const radius = size / 2;
+
+    const rightRotation = Math.min(percent * 360, 180);
+    const leftRotation = Math.max(0, percent * 360 - 180);
+
+    return (
       <View
-        onLayout={handleLayout}
         style={[
-          styles.track,
-          {
-            backgroundColor: finalInactiveColor, // Базовый фон
-            height,
-            borderRadius,
-          },
-          trackStyle,
+          styles.circleContainer,
+          { width: size, height: size },
+          style,
         ]}
       >
-        {/* --- СЛОЙ 1: АКТИВНАЯ ЗАЛИВКА (Bottom) --- */}
-        {/* Находится в потоке (не absolute), чтобы работать с justifyContent родителя */}
         <View
           style={[
-            styles.progressContainer,
+            styles.circleBase,
             {
-              width: `${progress * 100}%`,
-              height: fillHeight ?? "100%", // Если fillHeight не задан, занимаем всю высоту
+              width: size,
+              height: size,
+              borderRadius: radius,
+              borderWidth: strokeWidth,
+              borderColor: finalInactiveColor,
+            },
+            trackStyle,
+          ]}
+        />
+        <View
+          style={[
+            styles.halfMask,
+            { left: size / 2, width: size / 2, height: size },
+          ]}
+        >
+          <View
+            style={[
+              styles.circleRotator,
+              {
+                left: -size / 2,
+                width: size,
+                height: size,
+                transform: [{ rotate: `${rightRotation}deg` }],
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.halfMask,
+                { left: 0, width: size / 2, height: size },
+              ]}
+            >
+              <View
+                style={[
+                  styles.circleRing,
+                  {
+                    left: 0,
+                    width: size,
+                    height: size,
+                    borderRadius: radius,
+                    borderWidth: strokeWidth,
+                    borderColor: finalActiveColor,
+                  },
+                  progressStyle,
+                  fillStyle,
+                ]}
+              />
+            </View>
+          </View>
+        </View>
+        <View
+          style={[
+            styles.halfMask,
+            { left: 0, width: size / 2, height: size },
+          ]}
+        >
+          <View
+            style={[
+              styles.circleRotator,
+              {
+                left: 0,
+                width: size,
+                height: size,
+                transform: [{ rotate: `${leftRotation}deg` }],
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.halfMask,
+                { left: size / 2, width: size / 2, height: size },
+              ]}
+            >
+              <View
+                style={[
+                  styles.circleRing,
+                  {
+                    left: -size / 2,
+                    width: size,
+                    height: size,
+                    borderRadius: radius,
+                    borderWidth: strokeWidth,
+                    borderColor: finalActiveColor,
+                  },
+                  progressStyle,
+                  fillStyle,
+                ]}
+              />
+            </View>
+          </View>
+        </View>
+        {showValue && (
+          <Text style={[styles.circleValueText, valueTextStyle]}>
+            {valueDisplay}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
+  const effectiveWidth = Math.max(
+    0,
+    barWidth - trackPaddingLeft - trackPaddingRight
+  );
+  const activeH = fillHeight !== undefined ? fillHeight : height;
+
+  return (
+    <View style={[styles.container, style]}>
+      <View onLayout={handleLayout} style={[styles.trackContainer, { height }]}>
+        {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
+        <View
+          style={[
+            styles.layer,
+            {
+              left: trackPaddingLeft,
+              width: effectiveWidth,
+              backgroundColor: finalInactiveColor,
+              height,
+              borderRadius,
+              top: "50%",
+              marginTop: -height / 2,
+            },
+            trackStyle,
+          ]}
+        />
+
+        {/* --- СЛОЙ 2: АКТИВНАЯ ЗАЛИВКА --- */}
+        <View
+          style={[
+            styles.layer,
+            {
+              left: trackPaddingLeft,
+              width: percent * effectiveWidth,
+              height: activeH,
               backgroundColor: finalActiveColor,
               borderRadius,
+              top: "50%",
+              marginTop: -activeH / 2,
             },
             progressStyle,
+            fillStyle,
           ]}
         >
           {fillImage && barWidth > 0 && (
@@ -177,31 +360,46 @@ export default function ProgressBar({
               source={fillImage}
               style={[
                 styles.imageFull,
-                { width: barWidth, height: "100%" }, // Растягиваем текстуру на полную ширину трека
+                { width: effectiveWidth }, // Растягиваем текстуру на полную ширину эффективного трека
                 imageStyle,
+                fillImageStyle,
               ]}
               resizeMode="stretch"
             />
           )}
         </View>
 
-        {/* --- СЛОЙ 2: ВУАЛЬ (Middle) --- */}
-        {/* Накрывает заливку, создавая эффект "стекла" или затемнения. */}
-        {/* Рендерится ТОЛЬКО если задан overlayColor */}
-        {overlayColor && <View style={[StyleSheet.absoluteFill, { backgroundColor: overlayColor, borderRadius }]} />}
+        {/* --- СЛОЙ 3: ВУАЛЬ (Middle) --- */}
+        {overlayColor && (
+          <View
+            style={[
+              styles.layer,
+              {
+                left: trackPaddingLeft,
+                width: effectiveWidth,
+                backgroundColor: overlayColor,
+                height,
+                borderRadius,
+                top: "50%",
+                marginTop: -height / 2,
+              },
+            ]}
+          />
+        )}
 
-        {/* --- СЛОЙ 3: РАМКА/ТРЕК (Top) --- */}
-        {/* Рамка лежит поверх всего. Прозрачные области покажут заливку под ней */}
+        {/* --- СЛОЙ 4: РАМКА/ТРЕК (Top) --- */}
         {trackImage && (
           <Image
             source={trackImage}
-            style={[StyleSheet.absoluteFill, styles.imageFull, imageStyle]}
+            style={[styles.imageFull, imageStyle, trackImageStyle]}
             resizeMode="stretch"
           />
         )}
       </View>
 
-      {showValue && <Text style={[styles.valueText, valueTextStyle]}>{valueDisplay}</Text>}
+      {showValue && (
+        <Text style={[styles.valueText, valueTextStyle]}>{valueDisplay}</Text>
+      )}
     </View>
   );
 }
@@ -212,13 +410,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 5,
   },
-  track: {
+  trackContainer: {
     width: "100%",
-    overflow: "hidden", // Обрезаем контент по границам скругления
-    justifyContent: "center", // Центрируем полосу заливки по вертикали (если fillHeight < height)
+    justifyContent: "center",
   },
-  progressContainer: {
-    overflow: "hidden", // Маска для текстуры внутри заливки
+  layer: {
+    position: "absolute",
+    overflow: "hidden",
   },
   imageFull: {
     position: "absolute",
@@ -232,5 +430,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "#333",
+  },
+  circleContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  circleBase: {
+    position: "absolute",
+  },
+  halfMask: {
+    position: "absolute",
+    overflow: "hidden",
+  },
+  circleRotator: {
+    position: "absolute",
+  },
+  circleRing: {
+    position: "absolute",
+  },
+  circleValueText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333",
+    position: "absolute",
   },
 });

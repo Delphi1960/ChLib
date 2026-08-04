@@ -35,7 +35,7 @@ type Props = {
   iconPosition?: "left" | "right"; // Работает и для иконки, и для картинки
   disabled?: boolean;
   styleDisabled?: ViewStyle | ViewStyle[];
-  mode?: "text" | "outlined" | "standart" | "icon";
+  mode?: "text" | "outlined" | "standart" | "icon" | "image";
 };
 
 export default function Button({
@@ -95,6 +95,12 @@ export default function Button({
       paddingVertical: 0,
       paddingHorizontal: 0,
       minWidth: 10,
+    },
+
+    imageModeButton: {
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      overflow: "hidden",
     },
 
     disabledButton: {
@@ -182,7 +188,7 @@ export default function Button({
         : styles.elementMarginLeft
       : null;
 
-    if (imageSource) {
+    if (imageSource && mode !== "image") {
       return (
         <Image
           source={imageSource}
@@ -226,6 +232,7 @@ export default function Button({
           mode === "text" && styles.textButton,
           mode === "outlined" && styles.outlinedButton,
           mode === "icon" && styles.iconButton,
+          mode === "image" && styles.imageModeButton,
           disabled
             ? mode === "standart"
               ? styles.disabledButton
@@ -246,6 +253,18 @@ export default function Button({
         return combinedStyles;
       }}
     >
+      {/* Фоновая картинка для режима image */}
+      {mode === "image" && imageSource && (
+        <Image
+          source={imageSource}
+          style={[
+            StyleSheet.absoluteFill,
+            { width: "100%", height: "100%", resizeMode: "stretch" },
+            imageStyle,
+          ]}
+        />
+      )}
+
       {/* Левый элемент */}
       {iconPosition === "left" && renderVisualElement("left")}
 

@@ -2,49 +2,150 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Image, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
-export default function ProgressBar({ value, height = 8, fillHeight, activeColor, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, trackImage, fillImage, imageStyle, }) {
+export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, }) {
     const { theme } = useTheme();
     const [barWidth, setBarWidth] = useState(0);
     // Определение цветов с фоллбэком на тему
     const finalActiveColor = activeColor || theme.colors.progress.activeColor;
     const finalInactiveColor = inactiveColor || theme.colors.progress.inactiveColor;
-    // Примечание: finalOverlayColor убрали, используем overlayColor напрямую в рендере
-    // Нормализация значения 0..1
-    const progress = useMemo(() => {
-        return Math.min(Math.max(value, 0), 1);
-    }, [value]);
+    // Нормализация значения
+    const clampedValue = useMemo(() => {
+        return Math.min(Math.max(value, min), max);
+    }, [value, min, max]);
+    const percent = useMemo(() => {
+        const range = max - min;
+        if (range <= 0)
+            return 0;
+        return (clampedValue - min) / range;
+    }, [clampedValue, min, max]);
     // Форматирование текста
     const valueDisplay = useMemo(() => {
         if (formatValue) {
-            return formatValue(progress);
+            return formatValue(clampedValue);
         }
-        return `${Math.round(progress * 100)}%`;
-    }, [progress, formatValue]);
+        return `${Math.round(percent * 100)}%`;
+    }, [percent, clampedValue, formatValue]);
     const handleLayout = (e) => {
         setBarWidth(e.nativeEvent.layout.width);
     };
-    return (_jsxs(View, { style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [
-                    styles.track,
-                    {
-                        backgroundColor: finalInactiveColor, // Базовый фон
-                        height,
-                        borderRadius,
-                    },
-                    trackStyle,
-                ], children: [_jsx(View, { style: [
-                            styles.progressContainer,
+    if (mode === "circle") {
+        const size = height;
+        const strokeWidth = fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
+        const radius = size / 2;
+        const rightRotation = Math.min(percent * 360, 180);
+        const leftRotation = Math.max(0, percent * 360 - 180);
+        return (_jsxs(View, { style: [
+                styles.circleContainer,
+                { width: size, height: size },
+                style,
+            ], children: [_jsx(View, { style: [
+                        styles.circleBase,
+                        {
+                            width: size,
+                            height: size,
+                            borderRadius: radius,
+                            borderWidth: strokeWidth,
+                            borderColor: finalInactiveColor,
+                        },
+                        trackStyle,
+                    ] }), _jsx(View, { style: [
+                        styles.halfMask,
+                        { left: size / 2, width: size / 2, height: size },
+                    ], children: _jsx(View, { style: [
+                            styles.circleRotator,
                             {
-                                width: `${progress * 100}%`,
-                                height: fillHeight ?? "100%", // Если fillHeight не задан, занимаем всю высоту
+                                left: -size / 2,
+                                width: size,
+                                height: size,
+                                transform: [{ rotate: `${rightRotation}deg` }],
+                            },
+                        ], children: _jsx(View, { style: [
+                                styles.halfMask,
+                                { left: 0, width: size / 2, height: size },
+                            ], children: _jsx(View, { style: [
+                                    styles.circleRing,
+                                    {
+                                        left: 0,
+                                        width: size,
+                                        height: size,
+                                        borderRadius: radius,
+                                        borderWidth: strokeWidth,
+                                        borderColor: finalActiveColor,
+                                    },
+                                    progressStyle,
+                                    fillStyle,
+                                ] }) }) }) }), _jsx(View, { style: [
+                        styles.halfMask,
+                        { left: 0, width: size / 2, height: size },
+                    ], children: _jsx(View, { style: [
+                            styles.circleRotator,
+                            {
+                                left: 0,
+                                width: size,
+                                height: size,
+                                transform: [{ rotate: `${leftRotation}deg` }],
+                            },
+                        ], children: _jsx(View, { style: [
+                                styles.halfMask,
+                                { left: size / 2, width: size / 2, height: size },
+                            ], children: _jsx(View, { style: [
+                                    styles.circleRing,
+                                    {
+                                        left: -size / 2,
+                                        width: size,
+                                        height: size,
+                                        borderRadius: radius,
+                                        borderWidth: strokeWidth,
+                                        borderColor: finalActiveColor,
+                                    },
+                                    progressStyle,
+                                    fillStyle,
+                                ] }) }) }) }), showValue && (_jsx(Text, { style: [styles.circleValueText, valueTextStyle], children: valueDisplay }))] }));
+    }
+    const effectiveWidth = Math.max(0, barWidth - trackPaddingLeft - trackPaddingRight);
+    const activeH = fillHeight !== undefined ? fillHeight : height;
+    return (_jsxs(View, { style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
+                            styles.layer,
+                            {
+                                left: trackPaddingLeft,
+                                width: effectiveWidth,
+                                backgroundColor: finalInactiveColor,
+                                height,
+                                borderRadius,
+                                top: "50%",
+                                marginTop: -height / 2,
+                            },
+                            trackStyle,
+                        ] }), _jsx(View, { style: [
+                            styles.layer,
+                            {
+                                left: trackPaddingLeft,
+                                width: percent * effectiveWidth,
+                                height: activeH,
                                 backgroundColor: finalActiveColor,
                                 borderRadius,
+                                top: "50%",
+                                marginTop: -activeH / 2,
                             },
                             progressStyle,
+                            fillStyle,
                         ], children: fillImage && barWidth > 0 && (_jsx(Image, { source: fillImage, style: [
                                 styles.imageFull,
-                                { width: barWidth, height: "100%" }, // Растягиваем текстуру на полную ширину трека
+                                { width: effectiveWidth }, // Растягиваем текстуру на полную ширину эффективного трека
                                 imageStyle,
-                            ], resizeMode: "stretch" })) }), overlayColor && _jsx(View, { style: [StyleSheet.absoluteFill, { backgroundColor: overlayColor, borderRadius }] }), trackImage && (_jsx(Image, { source: trackImage, style: [StyleSheet.absoluteFill, styles.imageFull, imageStyle], resizeMode: "stretch" }))] }), showValue && _jsx(Text, { style: [styles.valueText, valueTextStyle], children: valueDisplay })] }));
+                                fillImageStyle,
+                            ], resizeMode: "stretch" })) }), overlayColor && (_jsx(View, { style: [
+                            styles.layer,
+                            {
+                                left: trackPaddingLeft,
+                                width: effectiveWidth,
+                                backgroundColor: overlayColor,
+                                height,
+                                borderRadius,
+                                top: "50%",
+                                marginTop: -height / 2,
+                            },
+                        ] })), trackImage && (_jsx(Image, { source: trackImage, style: [styles.imageFull, imageStyle, trackImageStyle], resizeMode: "stretch" }))] }), showValue && (_jsx(Text, { style: [styles.valueText, valueTextStyle], children: valueDisplay }))] }));
 }
 const styles = StyleSheet.create({
     container: {
@@ -52,13 +153,13 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingVertical: 5,
     },
-    track: {
+    trackContainer: {
         width: "100%",
-        overflow: "hidden", // Обрезаем контент по границам скругления
-        justifyContent: "center", // Центрируем полосу заливки по вертикали (если fillHeight < height)
+        justifyContent: "center",
     },
-    progressContainer: {
-        overflow: "hidden", // Маска для текстуры внутри заливки
+    layer: {
+        position: "absolute",
+        overflow: "hidden",
     },
     imageFull: {
         position: "absolute",
@@ -72,5 +173,28 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: "600",
         color: "#333",
+    },
+    circleContainer: {
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    circleBase: {
+        position: "absolute",
+    },
+    halfMask: {
+        position: "absolute",
+        overflow: "hidden",
+    },
+    circleRotator: {
+        position: "absolute",
+    },
+    circleRing: {
+        position: "absolute",
+    },
+    circleValueText: {
+        fontSize: 14,
+        fontWeight: "600",
+        color: "#333",
+        position: "absolute",
     },
 });

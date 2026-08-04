@@ -5,6 +5,7 @@ interface CheckBoxProps {
     onPress: (event: GestureResponderEvent) => void;
     label?: string;
     containerStyle?: ViewStyle | ViewStyle[];
+    type?: "radio" | "checkbox";
     boxStyle?: ViewStyle | ViewStyle[];
     labelStyle?: TextStyle | TextStyle[];
     checkedIconName?: string;
@@ -16,5 +17,5 @@ interface CheckBoxProps {
     styleDisabled?: ViewStyle | ViewStyle[];
     disabledLabelStyle?: TextStyle | TextStyle[];
 }
-export default function CheckBox({ checked, onPress, label, containerStyle, boxStyle, labelStyle, checkedIconName, uncheckedIconName, iconFamily, iconSize, iconColor, disabled, styleDisabled, disabledLabelStyle, }: CheckBoxProps): React.JSX.Element;
+export default function CheckBox({ checked, onPress, label, containerStyle, type, boxStyle, labelStyle, checkedIconName, uncheckedIconName, iconFamily, iconSize, iconColor, disabled, styleDisabled, disabledLabelStyle, }: CheckBoxProps): React.JSX.Element;
 export {};

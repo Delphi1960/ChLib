@@ -15,7 +15,7 @@ type Props = {
     iconPosition?: "left" | "right";
     disabled?: boolean;
     styleDisabled?: ViewStyle | ViewStyle[];
-    mode?: "text" | "outlined" | "standart" | "icon";
+    mode?: "text" | "outlined" | "standart" | "icon" | "image";
 };
 export default function Button({ title, onPress, buttonStyle, textStyle, isActive, iconName, iconFamily, iconSize, iconColor, imageSource, // <-- Новое свойство
 imageStyle, // <-- Новое свойство
