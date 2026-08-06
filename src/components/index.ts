@@ -7,6 +7,7 @@ export { default as Icon, registerIconFamily } from './Icon';
 export { default as Input } from './Input';
 export { default as ProgressBar } from './ProgressBar';
 export { default as Slider } from './Slider';
+export { default as Badge } from './Badge';
 
 // Tabs
 export { default as Tab } from './tab/Tab';
