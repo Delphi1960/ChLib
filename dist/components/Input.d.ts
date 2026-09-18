@@ -1,5 +1,5 @@
 import React from "react";
-import { TextInput, ViewStyle, TextStyle, TextInputProps, StyleProp } from "react-native";
+import { ViewStyle, TextStyle, TextInputProps, StyleProp } from "react-native";
 interface InputProps extends TextInputProps {
     containerStyle?: StyleProp<ViewStyle>;
     inputContainerStyle?: StyleProp<ViewStyle>;
@@ -9,5 +9,5 @@ interface InputProps extends TextInputProps {
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
 }
-declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<TextInput>>;
+declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<any>>;
 export default Input;

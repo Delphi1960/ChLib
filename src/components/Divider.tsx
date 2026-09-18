@@ -7,7 +7,6 @@ import {
   ViewStyle,
   TextStyle,
   DimensionValue,
-  FlexAlignType,
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 
@@ -51,7 +50,7 @@ export default function Divider({
   // Выравнивание контейнера (alignSelf)
   // Для горизонтального: left=start, right=end
   // Для вертикального (внутри row): left(top)=start, right(bottom)=end
-  const alignSelf: FlexAlignType | "auto" =
+  const alignSelf: "auto" | "flex-start" | "flex-end" | "center" | "stretch" | "baseline" =
     position === "left"
       ? "flex-start"
       : position === "right"

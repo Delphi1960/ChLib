@@ -10,8 +10,6 @@ import {
   TextInputProps,
   Text,
   StyleProp,
-  NativeSyntheticEvent,
-  TextInputFocusEventData,
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 
@@ -25,7 +23,7 @@ interface InputProps extends TextInputProps {
   rightIcon?: React.ReactNode;
 }
 
-const Input = forwardRef<TextInput, InputProps>(
+const Input = forwardRef<any, InputProps>(
   (
     {
       containerStyle,

@@ -252,7 +252,7 @@ export default function Slider({
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setSliderWidth(e.nativeEvent.layout.width);
-    e.target.measure?.((_x, _y, _w, _h, pageX) => {
+    (e.target as any).measure?.((_x: number, _y: number, _w: number, _h: number, pageX: number) => {
       trackX.current = pageX;
     });
   };
