@@ -1,53 +1,29 @@
-// {
-//   "compilerOptions": {
-//     /* Основные настройки путей */
-//     "outDir": "./dist",
-//     "rootDir": "./src",
-//     "jsx": "react-jsx",
-//     /* ВАЖНО: Разрешить создание файлов */
-//     "noEmit": false,
-//     "emitDeclarationOnly": false,
-//     /* Настройки компиляции */
-//     "target": "esnext",
-//     "module": "commonjs",
-//     "lib": ["es2019", "dom"],
-//     /* Генерация типов .d.ts */
-//     "declaration": true,
-//     /* Совместимость и модули */
-//     "esModuleInterop": true,
-//     "skipLibCheck": true,
-//     "resolveJsonModule": true,
-//     "importHelpers": true,
-//     /* Настройки разрешения модулей */
-//     "moduleResolution": "bundler",
-//   },
-//   "include": ["src/**/*"],
-//   "exclude": ["node_modules", "dist", "**/__tests__/*"]
-// }
 {
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
-
     "jsx": "react-jsx",
-
     "noEmit": false,
     "emitDeclarationOnly": false,
-
     "target": "esnext",
     "module": "esnext",
-
-    "lib": ["es2019", "dom"],
-
+    "lib": [
+      "es2019",
+      "dom"
+    ],
     "declaration": true,
-
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "importHelpers": true,
-
     "moduleResolution": "bundler"
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "**/__tests__/*"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/__tests__/*"
+  ]
 }

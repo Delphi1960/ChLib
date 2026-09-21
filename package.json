@@ -2,7 +2,11 @@
   "name": "chlib-react-native",
   "version": "1.0.2",
   "description": "Rich React Native UI Components Library",
-  "author": "",
+  "author": "Cherry [EMAIL_ADDRESS]",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Delphi1960/ChLib.git"
+  },
   "license": "MIT",
   "main": "dist/index.js",
   "module": "dist/index.js",
