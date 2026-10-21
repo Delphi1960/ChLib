@@ -4,6 +4,7 @@ export { default as CheckBox } from './CheckBox';
 export { default as ChModal } from './ChModal';
 export { default as Divider } from './Divider';
 export { default as Icon, registerIconFamily } from './Icon';
+export { default as ImageBackground } from './ImageBackground';
 export { default as Input } from './Input';
 export { default as ProgressBar } from './ProgressBar';
 export { default as Slider } from './Slider';
