@@ -1,6 +1,6 @@
 {
-  "name": "chlib-react-native",
-  "version": "1.0.2",
+  "name": "cherrylib-react-native",
+  "version": "1.0.4",
   "description": "Rich React Native UI Components Library",
   "author": "Cherry [EMAIL_ADDRESS]",
   "repository": {
@@ -32,7 +32,7 @@
   "peerDependencies": {
     "@react-native-vector-icons/material-design-icons": ">=12.3.0",
     "react": ">=18.2.0 <20",
-    "react-native": ">=0.87.0" 
+    "react-native": ">=0.87.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.13",

@@ -4,7 +4,7 @@ import { StyleProp, TextStyle } from "react-native";
 // В качестве дефолтного фоллбэка, если библиотека установлена. 
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
 
-export type IconFamilyType = 
+export type IconFamilyType =
   | 'foundation'
   | 'ionicon'
   | 'material'
@@ -60,12 +60,12 @@ export const registerIconFamily = (family: string, Component: ComponentType<any>
 
 const getIconComponent = (family?: string): ComponentType<any> => {
   if (!family) return MaterialDesignIcons;
-  
+
   const familyLower = family.toLowerCase();
   if (iconRegistry[familyLower]) {
     return iconRegistry[familyLower];
   }
-  
+
   console.warn(`⚠️ Icon family "${family}" не зарегистрирован. Используется MaterialDesignIcons в качестве фоллбэка.\nЗарегистрируйте библиотеку глобально через registerIconFamily("${family}", Component).`);
   return MaterialDesignIcons;
 };
