@@ -1,8 +1,10 @@
 import React from 'react';
+import { StyleProp, ViewStyle } from 'react-native';
 type Props = {
     children: React.ReactNode;
     color: string;
-    stroke: number;
+    stroke?: number;
+    style?: StyleProp<ViewStyle>;
 };
-export declare const TextStroke: React.FC<Props>;
-export default TextStroke;
+export default function TextStroke({ children, color, stroke, style, }: Props): React.JSX.Element;
+export {};

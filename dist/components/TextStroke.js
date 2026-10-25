@@ -1,33 +1,87 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Children, isValidElement } from 'react';
-import { StyleSheet, View } from 'react-native';
-// Используем именованные импорты, чтобы избежать проблем с default-экспортами
-import { Svg, Text as SvgText } from 'react-native-svg';
-export const TextStroke = ({ children, color, stroke }) => {
+import { Children, cloneElement, isValidElement, useMemo, } from 'react';
+import { StyleSheet, View, } from 'react-native';
+export default function TextStroke({ children, color, stroke = 2, style, }) {
     const child = Children.only(children);
-    if (!isValidElement(child))
+    if (!isValidElement(child)) {
         return _jsx(_Fragment, { children: children });
+    }
     const element = child;
-    const style = StyleSheet.flatten(element.props.style) || {};
-    // Обрабатываем children, если это массив (например, когда передается "- " и время)
-    const textContent = Array.isArray(element.props.children)
-        ? element.props.children.join('')
-        : element.props.children;
-    const fontSize = style.fontSize || 14;
-    const fontFamily = style.fontFamily;
-    const fontWeight = style.fontWeight;
-    const textColor = style.color || 'black';
-    return (_jsxs(View, { style: styles.container, children: [_jsx(View, { style: styles.invisibleLayout, pointerEvents: "none", children: children }), _jsx(View, { style: StyleSheet.absoluteFill, pointerEvents: "none", children: _jsxs(Svg, { height: "100%", width: "100%", children: [_jsx(SvgText, { stroke: color, strokeWidth: stroke * 2, strokeLinejoin: "round", fill: "none", fontSize: fontSize, fontFamily: fontFamily, fontWeight: fontWeight, x: "50%", y: "50%", textAnchor: "middle", alignmentBaseline: "central", children: textContent }), _jsx(SvgText, { fill: textColor, fontSize: fontSize, fontFamily: fontFamily, fontWeight: fontWeight, x: "50%", y: "50%", textAnchor: "middle", alignmentBaseline: "central", children: textContent })] }) })] }));
-};
-// Добавлен дефолтный экспорт, если в PlayerScreen используется `import TextStroke from ...`
-export default TextStroke;
+    /*
+     * Этот невидимый Text определяет реальные размеры компонента.
+     * Он единственный участвует в layout.
+     */
+    const offsets = useMemo(() => {
+        const result = [];
+        const radius = Math.max(1, Math.round(stroke));
+        for (let y = -radius; y <= radius; y++) {
+            for (let x = -radius; x <= radius; x++) {
+                if (x === 0 && y === 0) {
+                    continue;
+                }
+                // Берём только точки, находящиеся примерно на окружности.
+                // Это уменьшает количество копий текста.
+                if (x * x + y * y <= radius * radius + radius) {
+                    result.push({ x, y });
+                }
+            }
+        }
+        return result;
+    }, [stroke]);
+    /*
+     * Стиль исходного Text.
+     */
+    const originalStyle = StyleSheet.flatten(element.props.style);
+    /*
+     * Базовый стиль для копий.
+     *
+     * ВАЖНО:
+     * position:absolute означает, что копии НЕ увеличивают
+     * размеры TextStroke и НЕ участвуют в layout.
+     */
+    const strokeStyle = {
+        ...originalStyle,
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        right: 0,
+        color,
+    };
+    return (_jsxs(View, { style: [styles.container, style], children: [_jsx(View, { style: styles.layout, children: children }), _jsxs(View, { pointerEvents: "none", style: StyleSheet.absoluteFill, children: [offsets.map(({ x, y }, index) => cloneElement(element, {
+                        key: `stroke-${index}`,
+                        style: [
+                            strokeStyle,
+                            {
+                                transform: [
+                                    ...(Array.isArray(originalStyle.transform)
+                                        ? originalStyle.transform
+                                        : []),
+                                    {
+                                        translateX: x,
+                                    },
+                                    {
+                                        translateY: y,
+                                    },
+                                ],
+                            },
+                        ],
+                    })), cloneElement(element, {
+                        style: [
+                            originalStyle,
+                            {
+                                position: 'absolute',
+                                left: 0,
+                                top: 0,
+                                right: 0,
+                            },
+                        ],
+                    })] })] }));
+}
 const styles = StyleSheet.create({
     container: {
         alignSelf: 'flex-start',
-        justifyContent: 'center',
-        alignItems: 'center',
     },
-    invisibleLayout: {
+    layout: {
         opacity: 0,
     },
 });

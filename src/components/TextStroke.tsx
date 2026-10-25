@@ -1,87 +1,150 @@
-import React, { Children, isValidElement, ReactElement } from 'react';
-import { StyleSheet, View, TextStyle } from 'react-native';
-// Используем именованные импорты, чтобы избежать проблем с default-экспортами
-import { Svg, Text as SvgText } from 'react-native-svg';
+import React, {
+  Children,
+  cloneElement,
+  isValidElement,
+  ReactElement,
+  useMemo,
+} from 'react';
+import {
+  StyleSheet,
+  View,
+  TextStyle,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 
 type Props = {
   children: React.ReactNode;
   color: string;
-  stroke: number;
+  stroke?: number;
+  style?: StyleProp<ViewStyle>;
 };
 
-export const TextStroke: React.FC<Props> = ({ children, color, stroke }) => {
+type TextElementProps = {
+  style?: TextStyle | TextStyle[];
+  children?: React.ReactNode;
+};
+
+export default function TextStroke({
+  children,
+  color,
+  stroke = 2,
+  style,
+}: Props) {
   const child = Children.only(children);
 
-  if (!isValidElement(child)) return <>{children}</>;
+  if (!isValidElement(child)) {
+    return <>{children}</>;
+  }
 
-  const element = child as ReactElement<{ style?: any; children?: any }>;
-  const style = (StyleSheet.flatten(element.props.style) as TextStyle) || {};
+  const element = child as ReactElement<TextElementProps>;
 
-  // Обрабатываем children, если это массив (например, когда передается "- " и время)
-  const textContent = Array.isArray(element.props.children)
-    ? element.props.children.join('')
-    : element.props.children;
+  /*
+   * Этот невидимый Text определяет реальные размеры компонента.
+   * Он единственный участвует в layout.
+   */
+  const offsets = useMemo(() => {
+    const result: { x: number; y: number }[] = [];
 
-  const fontSize = style.fontSize || 14;
-  const fontFamily = style.fontFamily;
-  const fontWeight = style.fontWeight as any;
-  const textColor = style.color || 'black';
+    const radius = Math.max(1, Math.round(stroke));
+
+    for (let y = -radius; y <= radius; y++) {
+      for (let x = -radius; x <= radius; x++) {
+        if (x === 0 && y === 0) {
+          continue;
+        }
+
+        // Берём только точки, находящиеся примерно на окружности.
+        // Это уменьшает количество копий текста.
+        if (x * x + y * y <= radius * radius + radius) {
+          result.push({ x, y });
+        }
+      }
+    }
+
+    return result;
+  }, [stroke]);
+
+  /*
+   * Стиль исходного Text.
+   */
+  const originalStyle = StyleSheet.flatten(
+    element.props.style,
+  ) as TextStyle;
+
+  /*
+   * Базовый стиль для копий.
+   *
+   * ВАЖНО:
+   * position:absolute означает, что копии НЕ увеличивают
+   * размеры TextStroke и НЕ участвуют в layout.
+   */
+  const strokeStyle: TextStyle = {
+    ...originalStyle,
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    right: 0,
+    color,
+  };
 
   return (
-    <View style={styles.container}>
-      {/* Невидимый слой для сохранения оригинальных размеров */}
-      <View style={styles.invisibleLayout} pointerEvents="none">
+    <View style={[styles.container, style]}>
+      {/* Обеспечивает реальные размеры компонента */}
+      <View style={styles.layout}>
         {children}
       </View>
 
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg height="100%" width="100%">
-          {/* Слой 1: Толстая обводка на заднем плане */}
-          <SvgText
-            stroke={color}
-            strokeWidth={stroke * 2}
-            strokeLinejoin="round"
-            fill="none"
-            fontSize={fontSize}
-            fontFamily={fontFamily}
-            fontWeight={fontWeight}
-            x="50%"
-            y="50%"
-            textAnchor="middle"
-            alignmentBaseline="central"
-          >
-            {textContent}
-          </SvgText>
+      {/* Обводка */}
+      <View
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      >
+        {offsets.map(({ x, y }, index) =>
+          cloneElement(element, {
+            key: `stroke-${index}`,
+            style: [
+              strokeStyle,
+              {
+                transform: [
+                  ...(Array.isArray(originalStyle.transform)
+                    ? originalStyle.transform
+                    : []),
+                  {
+                    translateX: x,
+                  },
+                  {
+                    translateY: y,
+                  },
+                ],
+              },
+            ],
+          }),
+        )}
 
-          {/* Слой 2: Оригинальный текст без обводки поверх */}
-          <SvgText
-            fill={textColor}
-            fontSize={fontSize}
-            fontFamily={fontFamily}
-            fontWeight={fontWeight}
-            x="50%"
-            y="50%"
-            textAnchor="middle"
-            alignmentBaseline="central"
-          >
-            {textContent}
-          </SvgText>
-        </Svg>
+        {/* Оригинальный текст поверх обводки */}
+        {cloneElement(element, {
+          style: [
+            originalStyle,
+            {
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              right: 0,
+            },
+          ],
+        })}
       </View>
     </View>
   );
-};
-
-// Добавлен дефолтный экспорт, если в PlayerScreen используется `import TextStroke from ...`
-export default TextStroke;
+}
 
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'flex-start',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
-  invisibleLayout: {
+
+  layout: {
     opacity: 0,
   },
 });

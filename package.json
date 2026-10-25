@@ -1,6 +1,6 @@
 {
   "name": "cherrylib-react-native",
-  "version": "1.0.6",
+  "version": "1.0.12",
   "description": "Rich React Native UI Components Library",
   "author": "Cherry [EMAIL_ADDRESS]",
   "repository": {
@@ -42,7 +42,6 @@
   },
   "dependencies": {
     "@babel/runtime": "^7.28.6",
-    "react-native-svg": "^15.16.0",
     "tslib": "^2.8.1"
   }
 }
