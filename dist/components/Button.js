@@ -8,7 +8,7 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
     const { theme } = useTheme();
     const styles = StyleSheet.create({
         baseButton: {
-            margin: 5,
+            // margin: 5,
             borderRadius: 8,
             paddingVertical: 8,
             paddingHorizontal: 10,
@@ -52,11 +52,16 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
         },
         disabledButtonOutlined: {
             backgroundColor: "transparent",
-            borderColor: theme.colors.button.disabledBackground,
+            borderColor: theme.colors.button.disabledBorderColor ||
+                theme.colors.button.disabledBackground,
             borderWidth: 1,
         },
         disabledButtonText: {
             backgroundColor: "transparent",
+        },
+        disabledText: {
+            color: theme.colors.button.disabledTextColor ||
+                theme.colors.button.iconDisabledColor,
         },
         buttonWithIconAndText: {
             paddingHorizontal: 5,
@@ -140,15 +145,19 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                 mode === "outlined" && styles.outlinedButton,
                 mode === "icon" && styles.iconButton,
                 mode === "image" && styles.imageModeButton,
-                disabled
-                    ? mode === "standart"
+                isActive && styles.buttonActiveBackground,
+                ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
+                disabled &&
+                    (mode === "standart"
                         ? styles.disabledButton
                         : mode === "outlined"
                             ? styles.disabledButtonOutlined
-                            : styles.disabledButtonText
-                    : null,
-                ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
-                isActive && styles.buttonActiveBackground,
+                            : styles.disabledButtonText),
+                disabled && { opacity: 0.8 },
+                disabled &&
+                    (Array.isArray(styleDisabled)
+                        ? styleDisabled
+                        : [styleDisabled]).filter(Boolean),
                 // Если есть контент (иконка/картинка) и текст, добавляем padding
                 (iconName || imageSource) && title
                     ? styles.buttonWithIconAndText
@@ -160,5 +169,5 @@ iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
                     StyleSheet.absoluteFill,
                     { width: "100%", height: "100%", resizeMode: "stretch" },
                     imageStyle,
-                ] })), iconPosition === "left" && renderVisualElement("left"), title && _jsx(Text, { style: [styles.buttonText, textStyle], children: title }), iconPosition === "right" && renderVisualElement("right")] }));
+                ] })), iconPosition === "left" && renderVisualElement("left"), title && (_jsx(Text, { style: [styles.buttonText, textStyle, disabled && styles.disabledText], children: title })), iconPosition === "right" && renderVisualElement("right")] }));
 }

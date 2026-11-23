@@ -1,4 +1,9 @@
 export { default as Button } from './Button';
+export type { ButtonProps } from './Button';
+export { default as ActivityIndicator } from './ActivityIndicator';
+export type { ActivityIndicatorProps, ActivityIndicatorSize } from './ActivityIndicator';
+export { default as ButtonGroup } from './ButtonGroup';
+export type { ButtonGroupProps, ButtonGroupItem } from './ButtonGroup';
 export { default as ButtonSwitch } from './ButtonSwitch';
 export { default as CheckBox } from './CheckBox';
 export { default as ChModal } from './ChModal';

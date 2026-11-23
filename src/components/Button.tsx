@@ -14,7 +14,7 @@ import {
 import Icon from "./Icon";
 import { useTheme } from "../theme/chlibTheme";
 
-type Props = {
+export type ButtonProps = {
   title?: string;
   onPress: (event: GestureResponderEvent) => void;
   buttonStyle?: ViewStyle | ViewStyle[];
@@ -54,12 +54,12 @@ export default function Button({
   disabled = false,
   styleDisabled,
   mode = "standart",
-}: Props) {
+}: ButtonProps) {
   const { theme } = useTheme();
 
   const styles = StyleSheet.create({
     baseButton: {
-      margin: 5,
+      // margin: 5,
       borderRadius: 8,
       paddingVertical: 8,
       paddingHorizontal: 10,
@@ -111,12 +111,20 @@ export default function Button({
 
     disabledButtonOutlined: {
       backgroundColor: "transparent",
-      borderColor: theme.colors.button.disabledBackground,
+      borderColor:
+        theme.colors.button.disabledBorderColor ||
+        theme.colors.button.disabledBackground,
       borderWidth: 1,
     },
 
     disabledButtonText: {
       backgroundColor: "transparent",
+    },
+
+    disabledText: {
+      color:
+        theme.colors.button.disabledTextColor ||
+        theme.colors.button.iconDisabledColor,
     },
 
     buttonWithIconAndText: {
@@ -233,17 +241,22 @@ export default function Button({
           mode === "outlined" && styles.outlinedButton,
           mode === "icon" && styles.iconButton,
           mode === "image" && styles.imageModeButton,
-          disabled
-            ? mode === "standart"
-              ? styles.disabledButton
-              : mode === "outlined"
-                ? styles.disabledButtonOutlined
-                : styles.disabledButtonText
-            : null,
+          isActive && styles.buttonActiveBackground,
           ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(
             Boolean,
           ),
-          isActive && styles.buttonActiveBackground,
+          disabled &&
+          (mode === "standart"
+            ? styles.disabledButton
+            : mode === "outlined"
+              ? styles.disabledButtonOutlined
+              : styles.disabledButtonText),
+          disabled && { opacity: 0.8 },
+          disabled &&
+          (Array.isArray(styleDisabled)
+            ? styleDisabled
+            : [styleDisabled]
+          ).filter(Boolean),
           // Если есть контент (иконка/картинка) и текст, добавляем padding
           (iconName || imageSource) && title
             ? styles.buttonWithIconAndText
@@ -269,7 +282,13 @@ export default function Button({
       {iconPosition === "left" && renderVisualElement("left")}
 
       {/* Текст кнопки */}
-      {title && <Text style={[styles.buttonText, textStyle]}>{title}</Text>}
+      {title && (
+        <Text
+          style={[styles.buttonText, textStyle, disabled && styles.disabledText]}
+        >
+          {title}
+        </Text>
+      )}
 
       {/* Правый элемент */}
       {iconPosition === "right" && renderVisualElement("right")}

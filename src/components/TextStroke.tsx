@@ -28,7 +28,7 @@ type TextElementProps = {
 export default function TextStroke({
   children,
   color,
-  stroke = 2,
+  stroke = 1,
   style,
 }: Props) {
   const child = Children.only(children);
@@ -46,20 +46,31 @@ export default function TextStroke({
   const offsets = useMemo(() => {
     const result: { x: number; y: number }[] = [];
 
-    const radius = Math.max(1, Math.round(stroke));
+    // const radius = Math.max(1, Math.round(stroke));
 
-    for (let y = -radius; y <= radius; y++) {
-      for (let x = -radius; x <= radius; x++) {
-        if (x === 0 && y === 0) {
-          continue;
-        }
+    // for (let y = -radius; y <= radius; y++) {
+    //   for (let x = -radius; x <= radius; x++) {
+    //     if (x === 0 && y === 0) {
+    //       continue;
+    //     }
 
-        // Берём только точки, находящиеся примерно на окружности.
-        // Это уменьшает количество копий текста.
-        if (x * x + y * y <= radius * radius + radius) {
-          result.push({ x, y });
-        }
-      }
+    //     // Берём только точки, находящиеся примерно на окружности.
+    //     // Это уменьшает количество копий текста.
+    //     if (x * x + y * y <= radius * radius + radius) {
+    //       result.push({ x, y });
+    //     }
+    //   }
+    // }
+    const radius = Math.max(0.1, stroke);
+    const count = 8;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (2 * Math.PI * i) / count;
+
+      result.push({
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius,
+      });
     }
 
     return result;

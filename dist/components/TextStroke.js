@@ -1,7 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Children, cloneElement, isValidElement, useMemo, } from 'react';
 import { StyleSheet, View, } from 'react-native';
-export default function TextStroke({ children, color, stroke = 2, style, }) {
+export default function TextStroke({ children, color, stroke = 1, style, }) {
     const child = Children.only(children);
     if (!isValidElement(child)) {
         return _jsx(_Fragment, { children: children });
@@ -13,18 +13,27 @@ export default function TextStroke({ children, color, stroke = 2, style, }) {
      */
     const offsets = useMemo(() => {
         const result = [];
-        const radius = Math.max(1, Math.round(stroke));
-        for (let y = -radius; y <= radius; y++) {
-            for (let x = -radius; x <= radius; x++) {
-                if (x === 0 && y === 0) {
-                    continue;
-                }
-                // Берём только точки, находящиеся примерно на окружности.
-                // Это уменьшает количество копий текста.
-                if (x * x + y * y <= radius * radius + radius) {
-                    result.push({ x, y });
-                }
-            }
+        // const radius = Math.max(1, Math.round(stroke));
+        // for (let y = -radius; y <= radius; y++) {
+        //   for (let x = -radius; x <= radius; x++) {
+        //     if (x === 0 && y === 0) {
+        //       continue;
+        //     }
+        //     // Берём только точки, находящиеся примерно на окружности.
+        //     // Это уменьшает количество копий текста.
+        //     if (x * x + y * y <= radius * radius + radius) {
+        //       result.push({ x, y });
+        //     }
+        //   }
+        // }
+        const radius = Math.max(0.1, stroke);
+        const count = 8;
+        for (let i = 0; i < count; i++) {
+            const angle = (2 * Math.PI * i) / count;
+            result.push({
+                x: Math.cos(angle) * radius,
+                y: Math.sin(angle) * radius,
+            });
         }
         return result;
     }, [stroke]);
