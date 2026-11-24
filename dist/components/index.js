@@ -13,7 +13,6 @@ export { default as Slider } from './Slider';
 export { default as Badge } from './Badge';
 export { default as TextStroke } from './TextStroke';
 // Tabs
-export { default as Tab } from './tab/Tab';
-export { default as TabItem } from './tab/TabItem';
-export { default as TabView } from './tab/TabView';
-export { default as TabViewItem } from './tab/TabViewItem';
+export { default as Tabs } from './Tabs';
+// List
+export { default as List } from './List';

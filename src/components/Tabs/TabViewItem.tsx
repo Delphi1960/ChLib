@@ -1,6 +1,6 @@
 // TabView.Item.tsx
-import React, {ReactNode} from 'react';
-import {View, StyleSheet, ViewStyle} from 'react-native';
+import React, { ReactNode } from 'react';
+import { View, StyleSheet, ViewStyle } from 'react-native';
 
 export interface TabViewItemProps {
   tabViewContainer?: ViewStyle;
