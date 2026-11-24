@@ -1,87 +1,150 @@
 import React, { ReactNode } from 'react';
 import { TextStyle, ViewStyle, StyleProp } from 'react-native';
+/**
+ * Тип функции рендера для кастомных слотов (left, right, title, description).
+ * Принимает текущее состояние раскрытия аккордеона `isExpanded`.
+ */
+export type ListAccordionRenderProp = (props: {
+    isExpanded: boolean;
+}) => ReactNode;
+/**
+ * Пропсы компонента ListAccordion.
+ */
 export interface ListAccordionProps {
     /**
      * Заголовок аккордеона.
+     * Может быть строкой, готовым React-элементом или функцией рендера:
+     * ({ isExpanded }) => ReactNode
      */
-    title: string;
+    title: ReactNode | ListAccordionRenderProp;
     /**
-     * Стили текста заголовка.
+     * Стили текста заголовка (применяются, если title передан строкой).
      */
     titleStyle?: StyleProp<TextStyle>;
     /**
-     * Иконка (например, 'folder', 'account', 'file').
+     * Описание / подзаголовок под заголовком.
+     * Может быть строкой, React-элементом или функцией рендера:
+     * ({ isExpanded }) => ReactNode
+     */
+    description?: ReactNode | ListAccordionRenderProp;
+    /**
+     * Стили текста описания (применяются, если description передан строкой).
+     */
+    descriptionStyle?: StyleProp<TextStyle>;
+    /**
+     * Имя векторной иконки (например, 'folder', 'account', 'file').
+     * Используется, если не задан кастомный слот `left` или `right`.
      */
     icon?: string;
     /**
-     * Размер иконки.
+     * Размер векторной иконки в пикселях.
      * @default 24
      */
     iconSize?: number;
     /**
-     * Цвет иконки.
+     * Цвет векторной иконки.
+     * @default '#333'
      */
     iconColor?: string;
     /**
-     * Стили иконки.
+     * Дополнительные стили векторной иконки.
      */
     iconStyle?: StyleProp<TextStyle>;
     /**
-     * Расположение иконки: слева от текста или справа.
+     * Расположение векторной иконки:
+     * - 'left': слева от заголовка
+     * - 'right': справа перед шевроном
      * @default 'left'
      */
     iconPosition?: 'left' | 'right';
     /**
-     * Показывать ли шеврон (стрелку раскрытия) справа в конце.
+     * Кастомный слот слева от заголовка (например: аватар, локальная картинка Image, бейдж).
+     * Принимает ReactNode или функцию рендера ({ isExpanded }).
+     * Имеет приоритет над пропом `icon` (если задан, то `icon` слева не рендерится).
+     */
+    left?: ReactNode | ListAccordionRenderProp;
+    /**
+     * Кастомный слот справа (например: бейдж со значением, индикатор, переключатель Switch).
+     * Принимает ReactNode или функцию рендера ({ isExpanded }).
+     * Отображается перед шевроном (или вместо него при `showChevron={false}`).
+     */
+    right?: ReactNode | ListAccordionRenderProp;
+    /**
+     * Показывать ли стрелку раскрытия (шеврон) в правом краю.
      * @default true
      */
     showChevron?: boolean;
     /**
-     * Алиас для showChevron (для обратной совместимости).
+     * Алиас для `showChevron` (сохранен для обратной совместимости).
      */
     showShewron?: boolean;
     /**
-     * Иконка шеврона в закрытом состоянии.
+     * Имя иконки шеврона в закрытом состоянии.
      * @default 'chevron-down'
      */
     chevronIcon?: string;
     /**
-     * Иконка шеврона в раскрытом состоянии.
+     * Имя иконки шеврона в раскрытом состоянии.
      * @default 'chevron-up'
      */
     chevronIconExpanded?: string;
     /**
-     * Цвет шеврона. По умолчанию совпадает с iconColor или #666.
+     * Цвет иконки шеврона.
+     * По умолчанию равен `iconColor` или '#333'.
      */
     chevronColor?: string;
     /**
-     * Размер шеврона.
+     * Размер иконки шеврона в пикселях.
      * @default 24
      */
     chevronSize?: number;
     /**
-     * Контролируемое состояние раскрытия.
+     * Показывать ли горизонтальный разделитель (Divider) под аккордеоном.
+     * @default false
+     */
+    showDivider?: boolean;
+    /**
+     * Цвет линии разделителя.
+     */
+    dividerColor?: string;
+    /**
+     * Толщина (высота) линии разделителя в пикселях.
+     * @default 1
+     */
+    dividerHeight?: number;
+    /**
+     * Внешнее (контролируемое) состояние раскрытия списка.
+     * Если не передано, аккордеон управляет состоянием сам (неконтролируемый режим).
      */
     expanded?: boolean;
     /**
-     * Коллбек при нажатии на заголовок аккордеона.
+     * Коллбек при нажатии на заголовок (шапку) аккордеона.
      */
     onPress?: () => void;
     /**
-     * Стили контейнера всего компонента.
+     * Стили внешнего контейнера всего компонента.
      */
     style?: StyleProp<ViewStyle>;
     /**
-     * Стили строки заголовка (кнопки).
+     * Стили кнопки-шапки (Pressable).
      */
     headerStyle?: StyleProp<ViewStyle>;
     /**
-     * Стили контейнера дочерних элементов.
+     * Стили внутреннего контейнера заголовка и подзаголовка.
+     */
+    titleContainerStyle?: StyleProp<ViewStyle>;
+    /**
+     * Стили контейнера дочерних элементов (раскрытого содержимого).
      */
     childrenContainerStyle?: StyleProp<ViewStyle>;
     /**
-     * Дочерние элементы (например, List.Item).
+     * Дочерние элементы списка (например, List.Item или любые другие компоненты).
      */
     children?: ReactNode;
 }
-export default function ListAccordion({ title, titleStyle, icon, iconSize, iconColor, iconStyle, iconPosition, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, expanded: expandedProp, onPress, style, headerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;
+/**
+ * Компонент раскрывающегося списка (аккордеона).
+ * Поддерживает кастомные заголовки, описания, слоты слева/справа,
+ * гибкую настройку шеврона и встроенный разделитель.
+ */
+export default function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize, iconColor, iconStyle, iconPosition, left, right, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, showDivider, dividerColor, dividerHeight, expanded: expandedProp, onPress, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;

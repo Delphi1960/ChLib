@@ -1,6 +1,20 @@
 import React, { ReactNode } from 'react';
-import { ViewProps } from 'react-native';
+import { ViewProps, StyleProp, ViewStyle } from 'react-native';
+/**
+ * Пропсы компонента List.
+ */
 export interface ListProps extends ViewProps {
+    /**
+     * Дочерние элементы списка (List.Item, List.Accordion, Divider и т.д.).
+     */
     children?: ReactNode;
+    /**
+     * Стили контейнера списка.
+     */
+    style?: StyleProp<ViewStyle>;
 }
-export default function List({ children, ...props }: ListProps): React.JSX.Element;
+/**
+ * Базовый компонент-контейнер списка.
+ * Объединяет элементы списка в единый визуальный блок.
+ */
+export default function List({ children, style, ...props }: ListProps): React.JSX.Element;

@@ -9,134 +9,222 @@ import {
   StyleProp,
 } from 'react-native';
 import Icon from '../Icon';
+import Divider from '../Divider';
 
+/**
+ * Тип функции рендера для кастомных слотов (left, right, title, description).
+ * Принимает текущее состояние раскрытия аккордеона `isExpanded`.
+ */
+export type ListAccordionRenderProp = (props: {
+  isExpanded: boolean;
+}) => ReactNode;
+
+/**
+ * Пропсы компонента ListAccordion.
+ */
 export interface ListAccordionProps {
   /**
    * Заголовок аккордеона.
+   * Может быть строкой, готовым React-элементом или функцией рендера:
+   * ({ isExpanded }) => ReactNode
    */
-  title: string;
+  title: ReactNode | ListAccordionRenderProp;
 
   /**
-   * Стили текста заголовка.
+   * Стили текста заголовка (применяются, если title передан строкой).
    */
   titleStyle?: StyleProp<TextStyle>;
 
   /**
-   * Иконка (например, 'folder', 'account', 'file').
+   * Описание / подзаголовок под заголовком.
+   * Может быть строкой, React-элементом или функцией рендера:
+   * ({ isExpanded }) => ReactNode
+   */
+  description?: ReactNode | ListAccordionRenderProp;
+
+  /**
+   * Стили текста описания (применяются, если description передан строкой).
+   */
+  descriptionStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Имя векторной иконки (например, 'folder', 'account', 'file').
+   * Используется, если не задан кастомный слот `left` или `right`.
    */
   icon?: string;
 
   /**
-   * Размер иконки.
+   * Размер векторной иконки в пикселях.
    * @default 24
    */
   iconSize?: number;
 
   /**
-   * Цвет иконки.
+   * Цвет векторной иконки.
+   * @default '#333'
    */
   iconColor?: string;
 
   /**
-   * Стили иконки.
+   * Дополнительные стили векторной иконки.
    */
   iconStyle?: StyleProp<TextStyle>;
 
   /**
-   * Расположение иконки: слева от текста или справа.
+   * Расположение векторной иконки:
+   * - 'left': слева от заголовка
+   * - 'right': справа перед шевроном
    * @default 'left'
    */
   iconPosition?: 'left' | 'right';
 
   /**
-   * Показывать ли шеврон (стрелку раскрытия) справа в конце.
+   * Кастомный слот слева от заголовка (например: аватар, локальная картинка Image, бейдж).
+   * Принимает ReactNode или функцию рендера ({ isExpanded }).
+   * Имеет приоритет над пропом `icon` (если задан, то `icon` слева не рендерится).
+   */
+  left?: ReactNode | ListAccordionRenderProp;
+
+  /**
+   * Кастомный слот справа (например: бейдж со значением, индикатор, переключатель Switch).
+   * Принимает ReactNode или функцию рендера ({ isExpanded }).
+   * Отображается перед шевроном (или вместо него при `showChevron={false}`).
+   */
+  right?: ReactNode | ListAccordionRenderProp;
+
+  /**
+   * Показывать ли стрелку раскрытия (шеврон) в правом краю.
    * @default true
    */
   showChevron?: boolean;
 
   /**
-   * Алиас для showChevron (для обратной совместимости).
+   * Алиас для `showChevron` (сохранен для обратной совместимости).
    */
   showShewron?: boolean;
 
   /**
-   * Иконка шеврона в закрытом состоянии.
+   * Имя иконки шеврона в закрытом состоянии.
    * @default 'chevron-down'
    */
   chevronIcon?: string;
 
   /**
-   * Иконка шеврона в раскрытом состоянии.
+   * Имя иконки шеврона в раскрытом состоянии.
    * @default 'chevron-up'
    */
   chevronIconExpanded?: string;
 
   /**
-   * Цвет шеврона. По умолчанию совпадает с iconColor или #666.
+   * Цвет иконки шеврона.
+   * По умолчанию равен `iconColor` или '#333'.
    */
   chevronColor?: string;
 
   /**
-   * Размер шеврона.
+   * Размер иконки шеврона в пикселях.
    * @default 24
    */
   chevronSize?: number;
 
   /**
-   * Контролируемое состояние раскрытия.
+   * Показывать ли горизонтальный разделитель (Divider) под аккордеоном.
+   * @default false
+   */
+  showDivider?: boolean;
+
+  /**
+   * Цвет линии разделителя.
+   */
+  dividerColor?: string;
+
+  /**
+   * Толщина (высота) линии разделителя в пикселях.
+   * @default 1
+   */
+  dividerHeight?: number;
+
+  /**
+   * Внешнее (контролируемое) состояние раскрытия списка.
+   * Если не передано, аккордеон управляет состоянием сам (неконтролируемый режим).
    */
   expanded?: boolean;
 
   /**
-   * Коллбек при нажатии на заголовок аккордеона.
+   * Коллбек при нажатии на заголовок (шапку) аккордеона.
    */
   onPress?: () => void;
 
   /**
-   * Стили контейнера всего компонента.
+   * Стили внешнего контейнера всего компонента.
    */
   style?: StyleProp<ViewStyle>;
 
   /**
-   * Стили строки заголовка (кнопки).
+   * Стили кнопки-шапки (Pressable).
    */
   headerStyle?: StyleProp<ViewStyle>;
 
   /**
-   * Стили контейнера дочерних элементов.
+   * Стили внутреннего контейнера заголовка и подзаголовка.
+   */
+  titleContainerStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили контейнера дочерних элементов (раскрытого содержимого).
    */
   childrenContainerStyle?: StyleProp<ViewStyle>;
 
   /**
-   * Дочерние элементы (например, List.Item).
+   * Дочерние элементы списка (например, List.Item или любые другие компоненты).
    */
   children?: ReactNode;
 }
 
+/**
+ * Компонент раскрывающегося списка (аккордеона).
+ * Поддерживает кастомные заголовки, описания, слоты слева/справа,
+ * гибкую настройку шеврона и встроенный разделитель.
+ */
 export default function ListAccordion({
   title,
   titleStyle,
+  description,
+  descriptionStyle,
   icon,
   iconSize = 24,
   iconColor = '#333',
   iconStyle,
   iconPosition = 'left',
+  left,
+  right,
   showChevron,
   showShewron,
   chevronIcon = 'chevron-down',
   chevronIconExpanded = 'chevron-up',
   chevronColor,
   chevronSize = 24,
+  showDivider = false,
+  dividerColor,
+  dividerHeight,
   expanded: expandedProp,
   onPress,
   style,
   headerStyle,
+  titleContainerStyle,
   childrenContainerStyle,
   children,
 }: ListAccordionProps) {
+  // Внутреннее состояние раскрытия (для неконтролируемого режима)
   const [internalExpanded, setInternalExpanded] = useState(false);
+
+  // Определяем итоговое состояние: если передан expanded снаружи — используем его, иначе внутреннее
   const isExpanded = expandedProp !== undefined ? expandedProp : internalExpanded;
 
+  /**
+   * Обработчик нажатия на шапку аккордеона:
+   * Вызывает внешний коллбек onPress (если передан) и переключает внутреннее состояние (если не контролируется извне).
+   */
   const handlePress = () => {
     onPress?.();
     if (expandedProp === undefined) {
@@ -144,41 +232,118 @@ export default function ListAccordion({
     }
   };
 
-  // По умолчанию шеврон отображается, если явно не отключен
+  // Флаг видимости шеврона: включен по умолчанию, если явно не выключен через showChevron/showShewron
   const isChevronVisible = showChevron ?? showShewron ?? true;
+
+  // Имя иконки шеврона в зависимости от того, раскрыт ли аккордеон
   const currentChevronName = isExpanded ? chevronIconExpanded : chevronIcon;
+
+  /**
+   * Рендер левой части шапки:
+   * 1. Если передан кастомный слот `left` — рендерим его (поддерживает функцию рендера).
+   * 2. Иначе, если задан `icon` и `iconPosition === 'left'`, выводим стандартную иконку.
+   */
+  const renderLeft = () => {
+    if (left) {
+      return typeof left === 'function' ? left({ isExpanded }) : left;
+    }
+
+    if (icon && iconPosition === 'left') {
+      return (
+        <View style={styles.iconWrapper}>
+          <Icon
+            name={icon}
+            size={iconSize}
+            color={iconColor}
+            style={iconStyle}
+          />
+        </View>
+      );
+    }
+
+    return null;
+  };
+
+  /**
+   * Рендер заголовка:
+   * 1. Функция рендера ({ isExpanded }) => ReactNode
+   * 2. Строка => компонент <Text> со стилями
+   * 3. Готовый ReactNode
+   */
+  const renderTitle = () => {
+    if (typeof title === 'function') {
+      return title({ isExpanded });
+    }
+    if (typeof title === 'string') {
+      return <Text style={[styles.title, titleStyle]}>{title}</Text>;
+    }
+    return title;
+  };
+
+  /**
+   * Рендер подзаголовка/описания (если передан):
+   * 1. Функция рендера ({ isExpanded }) => ReactNode
+   * 2. Строка => компонент <Text> со стилями
+   * 3. Готовый ReactNode
+   */
+  const renderDescription = () => {
+    if (!description) return null;
+    if (typeof description === 'function') {
+      return description({ isExpanded });
+    }
+    if (typeof description === 'string') {
+      return (
+        <Text style={[styles.description, descriptionStyle]}>
+          {description}
+        </Text>
+      );
+    }
+    return description;
+  };
+
+  /**
+   * Рендер правой части шапки (перед шевроном):
+   * 1. Если передан кастомный слот `right` — рендерим его (поддерживает функцию рендера).
+   * 2. Иначе, если задан `icon` и `iconPosition === 'right'`, выводим стандартную иконку.
+   */
+  const renderRightContent = () => {
+    if (right) {
+      return typeof right === 'function' ? right({ isExpanded }) : right;
+    }
+
+    if (icon && iconPosition === 'right') {
+      return (
+        <View style={styles.iconWrapper}>
+          <Icon
+            name={icon}
+            size={iconSize}
+            color={iconColor}
+            style={iconStyle}
+          />
+        </View>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <View style={[styles.container, style]}>
+      {/* Кликабельная область шапки аккордеона */}
       <Pressable onPress={handlePress} style={[styles.button, headerStyle]}>
         <View style={styles.headerRow}>
-          {/* Левая часть: иконка слева + текст заголовка */}
+          {/* Левая сторона: иконка/кастомный left + контейнер текстов (title и description) */}
           <View style={styles.leftContent}>
-            {icon && iconPosition === 'left' && (
-              <View style={styles.iconWrapper}>
-                <Icon
-                  name={icon}
-                  size={iconSize}
-                  color={iconColor}
-                  style={iconStyle}
-                />
-              </View>
-            )}
-            <Text style={[styles.title, titleStyle]}>{title}</Text>
+            {renderLeft()}
+            <View style={[styles.titleContainer, titleContainerStyle]}>
+              {renderTitle()}
+              {renderDescription()}
+            </View>
           </View>
 
-          {/* Правая часть: иконка справа (если iconPosition="right") + шеврон в самом конце */}
+          {/* Правая сторона: кастомный right/иконка + шеврон в крайнем правом положении */}
           <View style={styles.rightContent}>
-            {icon && iconPosition === 'right' && (
-              <View style={styles.iconWrapper}>
-                <Icon
-                  name={icon}
-                  size={iconSize}
-                  color={iconColor}
-                  style={iconStyle}
-                />
-              </View>
-            )}
+            {renderRightContent()}
             {isChevronVisible && (
               <View style={styles.chevronWrapper}>
                 <Icon
@@ -192,22 +357,34 @@ export default function ListAccordion({
         </View>
       </Pressable>
 
+      {/* Раскрывающийся блок с дочерними элементами */}
       {isExpanded && (
         <View style={[styles.childrenContainer, childrenContainerStyle]}>
           {children}
         </View>
+      )}
+
+      {/* Опциональный нижний разделитель */}
+      {showDivider && (
+        <Divider
+          color={dividerColor}
+          height={dividerHeight ?? 1}
+        />
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // Главный контейнер аккордеона
   container: {
     width: '100%',
   },
+  // Область нажатия шапки
   button: {
     width: '100%',
   },
+  // Строка шапки с распределением левой и правой части по краям
   headerRow: {
     width: '100%',
     flexDirection: 'row',
@@ -216,27 +393,44 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 12,
   },
+  // Левая область (иконка + текст), занимает всё доступное свободное место
   leftContent: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
     marginRight: 10,
   },
+  // Контейнер для центрирования заголовка и подзаголовка
+  titleContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  // Правая область (кастомный правый слот + шеврон), прижата к правому краю
   rightContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
+  // Отступ для левой иконки
   iconWrapper: {
     marginRight: 10,
   },
+  // Отступ для шеврона
   chevronWrapper: {
     marginLeft: 6,
   },
+  // Стандартный стиль текста заголовка
   title: {
     fontSize: 16,
     color: '#212121',
   },
+  // Стандартный стиль текста описания/подзаголовка
+  description: {
+    fontSize: 13,
+    color: '#757575',
+    marginTop: 2,
+  },
+  // Контейнер дочерних элементов списка со стандартным отступом слева
   childrenContainer: {
     width: '100%',
     paddingLeft: 16,
