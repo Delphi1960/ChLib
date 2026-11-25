@@ -5,7 +5,7 @@ import Icon from '../Icon';
  * Компонент строки списка (ListItem).
  * Поддерживает кастомные элементы слева и справа, описания и нажатия.
  */
-export default function ListItem({ title, titleStyle, description, descriptionStyle, leftIcon, leftIconSize = 24, leftIconColor, leftIconStyle, left, rightIcon, rightIconSize = 24, rightIconColor, rightIconStyle, right, onPress, style, contentStyle, }) {
+export default function ListItem({ title, titleStyle, description, descriptionStyle, leftIcon, leftIconSize = 24, leftIconColor, leftIconStyle, left, rightIcon, rightIconSize = 24, rightIconColor, rightIconStyle, right, onPress, style, contentStyle, paddingVertical = 5, }) {
     // Рендер левой части: кастомный слот `left` или векторная иконка `leftIcon`
     const renderLeft = () => {
         if (left)
@@ -40,7 +40,7 @@ export default function ListItem({ title, titleStyle, description, descriptionSt
         }
         return description;
     };
-    const content = (_jsxs(View, { style: [styles.container, style], children: [renderLeft(), _jsxs(View, { style: [styles.content, contentStyle], children: [renderTitle(), renderDescription()] }), renderRight()] }));
+    const content = (_jsxs(View, { style: [styles.container, style, { paddingVertical }], children: [renderLeft(), _jsxs(View, { style: [styles.content, contentStyle], children: [renderTitle(), renderDescription()] }), renderRight()] }));
     if (onPress) {
         return (_jsx(Pressable, { onPress: onPress, style: ({ pressed }) => [
                 styles.pressable,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
         width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 10,
+        // paddingVertical: 10,
         paddingHorizontal: 12,
     },
     leftContainer: {

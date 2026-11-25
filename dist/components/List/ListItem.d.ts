@@ -77,9 +77,10 @@ export interface ListItemProps {
      * Стили контейнера заголовка и описания.
      */
     contentStyle?: StyleProp<ViewStyle>;
+    paddingVertical?: number;
 }
 /**
  * Компонент строки списка (ListItem).
  * Поддерживает кастомные элементы слева и справа, описания и нажатия.
  */
-export default function ListItem({ title, titleStyle, description, descriptionStyle, leftIcon, leftIconSize, leftIconColor, leftIconStyle, left, rightIcon, rightIconSize, rightIconColor, rightIconStyle, right, onPress, style, contentStyle, }: ListItemProps): React.JSX.Element;
+export default function ListItem({ title, titleStyle, description, descriptionStyle, leftIcon, leftIconSize, leftIconColor, leftIconStyle, left, rightIcon, rightIconSize, rightIconColor, rightIconStyle, right, onPress, style, contentStyle, paddingVertical, }: ListItemProps): React.JSX.Element;

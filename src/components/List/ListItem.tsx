@@ -103,6 +103,8 @@ export interface ListItemProps {
    * Стили контейнера заголовка и описания.
    */
   contentStyle?: StyleProp<ViewStyle>;
+
+  paddingVertical?: number;
 }
 
 /**
@@ -127,6 +129,7 @@ export default function ListItem({
   onPress,
   style,
   contentStyle,
+  paddingVertical = 5,
 }: ListItemProps) {
   // Рендер левой части: кастомный слот `left` или векторная иконка `leftIcon`
   const renderLeft = () => {
@@ -186,7 +189,7 @@ export default function ListItem({
   };
 
   const content = (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, style, { paddingVertical }]}>
       {renderLeft()}
       <View style={[styles.content, contentStyle]}>
         {renderTitle()}
@@ -224,7 +227,7 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    // paddingVertical: 10,
     paddingHorizontal: 12,
   },
   leftContainer: {
