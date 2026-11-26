@@ -1,20 +1,25 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Image, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
-export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, }) {
+function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const [barWidth, setBarWidth] = useState(0);
     // Определение цветов с фоллбэком на тему
     const finalActiveColor = activeColor || theme.colors.progress.activeColor;
     const finalInactiveColor = inactiveColor || theme.colors.progress.inactiveColor;
-    // Нормализация значения
+    // Безопасная нормализация значения (защита от NaN / Infinity)
     const clampedValue = useMemo(() => {
-        return Math.min(Math.max(value, min), max);
+        const safeMin = Number.isFinite(min) ? min : 0;
+        const safeMax = Number.isFinite(max) ? max : 1;
+        const safeValue = Number.isFinite(value) ? value : safeMin;
+        if (safeMax <= safeMin)
+            return safeMin;
+        return Math.min(Math.max(safeValue, safeMin), safeMax);
     }, [value, min, max]);
     const percent = useMemo(() => {
         const range = max - min;
-        if (range <= 0)
+        if (!Number.isFinite(range) || range <= 0)
             return 0;
         return (clampedValue - min) / range;
     }, [clampedValue, min, max]);
@@ -29,12 +34,12 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
         setBarWidth(e.nativeEvent.layout.width);
     };
     if (mode === "circle") {
-        const size = height;
+        const size = Math.max(1, height);
         const strokeWidth = fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
         const radius = size / 2;
         const rightRotation = Math.min(percent * 360, 180);
         const leftRotation = Math.max(0, percent * 360 - 180);
-        return (_jsxs(View, { style: [
+        return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [
                 styles.circleContainer,
                 { width: size, height: size },
                 style,
@@ -48,7 +53,7 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
                             borderColor: finalInactiveColor,
                         },
                         trackStyle,
-                    ] }), _jsx(View, { style: [
+                    ] }), rightRotation > 0 && (_jsx(View, { style: [
                         styles.halfMask,
                         { left: size / 2, width: size / 2, height: size },
                     ], children: _jsx(View, { style: [
@@ -74,9 +79,9 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
                                     },
                                     progressStyle,
                                     fillStyle,
-                                ] }) }) }) }), _jsx(View, { style: [
+                                ] }) }) }) })), leftRotation > 0 && (_jsx(View, { style: [
                         styles.halfMask,
-                        { left: 0, width: size / 2, height: size },
+                        { left: 0, width: size / 2 + 1, height: size },
                     ], children: _jsx(View, { style: [
                             styles.circleRotator,
                             {
@@ -100,11 +105,16 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
                                     },
                                     progressStyle,
                                     fillStyle,
-                                ] }) }) }) }), showValue && (_jsx(Text, { style: [styles.circleValueText, valueTextStyle], children: valueDisplay }))] }));
+                                ] }) }) }) })), showValue && (_jsx(Text, { style: [
+                        styles.circleValueText,
+                        { color: theme.colors.text },
+                        valueTextStyle,
+                    ], children: valueDisplay }))] }));
     }
     const effectiveWidth = Math.max(0, barWidth - trackPaddingLeft - trackPaddingRight);
     const activeH = fillHeight !== undefined ? fillHeight : height;
-    return (_jsxs(View, { style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
+    const fillBorderRadius = Math.min(borderRadius, activeH / 2);
+    return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
                             styles.layer,
                             {
                                 left: trackPaddingLeft,
@@ -123,7 +133,7 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
                                 width: percent * effectiveWidth,
                                 height: activeH,
                                 backgroundColor: finalActiveColor,
-                                borderRadius,
+                                borderRadius: fillBorderRadius,
                                 top: "50%",
                                 marginTop: -activeH / 2,
                             },
@@ -145,7 +155,11 @@ export default function ProgressBar({ mode = "bar", min = 0, max = 1, value, hei
                                 top: "50%",
                                 marginTop: -height / 2,
                             },
-                        ] })), trackImage && (_jsx(Image, { source: trackImage, style: [styles.imageFull, imageStyle, trackImageStyle], resizeMode: "stretch" }))] }), showValue && (_jsx(Text, { style: [styles.valueText, valueTextStyle], children: valueDisplay }))] }));
+                        ] })), trackImage && (_jsx(Image, { source: trackImage, style: [styles.imageFull, imageStyle, trackImageStyle], resizeMode: "stretch" }))] }), showValue && (_jsx(Text, { style: [
+                    styles.valueText,
+                    { color: theme.colors.text },
+                    valueTextStyle,
+                ], children: valueDisplay }))] }));
 }
 const styles = StyleSheet.create({
     container: {
@@ -172,7 +186,6 @@ const styles = StyleSheet.create({
         marginTop: 4,
         fontSize: 14,
         fontWeight: "600",
-        color: "#333",
     },
     circleContainer: {
         alignItems: "center",
@@ -194,7 +207,7 @@ const styles = StyleSheet.create({
     circleValueText: {
         fontSize: 14,
         fontWeight: "600",
-        color: "#333",
         position: "absolute",
     },
 });
+export default memo(ProgressBar);

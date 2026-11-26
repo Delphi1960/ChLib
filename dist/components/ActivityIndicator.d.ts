@@ -60,8 +60,24 @@ export interface ActivityIndicatorProps {
      */
     minArc?: number;
     /**
-     * Стили внешнего контейнера.
+     * Описание для скринридеров (TalkBack / VoiceOver).
+     * @default 'Загрузка'
+     */
+    accessibilityLabel?: string;
+    /**
+     * Идентификатор для тестирования.
+     */
+    testID?: string;
+    /**
+     * Стили внешнего статического контейнера.
      */
     style?: StyleProp<ViewStyle>;
 }
-export default function ActivityIndicator({ size, color, activeColor, trackColor, inactiveColor, strokeWidth, fillHeight, animating, hidesWhenStopped, duration, minArc, maxArc, style, }: ActivityIndicatorProps): React.JSX.Element;
+/**
+ * Круговой индикатор загрузки в стиле Material Design.
+ * Реализован на чистых Animated.View (две полумаски) с useNativeDriver: true —
+ * без react-native-svg и без вызовов setState во время анимации.
+ */
+declare function ActivityIndicator({ size, color, activeColor, trackColor, inactiveColor, strokeWidth, fillHeight, animating, hidesWhenStopped, duration, minArc, maxArc, accessibilityLabel, testID, style, }: ActivityIndicatorProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof ActivityIndicator>;
+export default _default;

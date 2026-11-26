@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 
-interface ProgressBarProps {
+export interface ProgressBarProps {
   /**
    * Режим отображения прогресса.
    * @default 'bar'
@@ -40,6 +40,7 @@ interface ProgressBarProps {
 
   /**
    * Общая высота компонента (включая рамку/фон).
+   * Для `mode="circle"` задаёт диаметр круга.
    * @default 8
    */
   height?: number;
@@ -49,16 +50,19 @@ interface ProgressBarProps {
    * - Если не указано: равна `height` (100% высоты).
    * - Если меньше `height`: полоса будет уже и автоматически отцентрована по вертикали.
    * Полезно для эффекта "жидкости внутри трубки".
+   * Для `mode="circle"` задаёт толщину кольца.
    */
   fillHeight?: number;
 
   /**
-   * Отступ слева для трека (полезно если trackImage имеет рамку)
+   * Отступ слева для трека (полезно если trackImage имеет рамку).
+   * @default 0
    */
   trackPaddingLeft?: number;
 
   /**
-   * Отступ справа для трека (полезно если trackImage имеет рамку)
+   * Отступ справа для трека (полезно если trackImage имеет рамку).
+   * @default 0
    */
   trackPaddingRight?: number;
 
@@ -91,7 +95,7 @@ interface ProgressBarProps {
   borderRadius?: number;
 
   /**
-   * Флаг отображения текстового значения под баром.
+   * Флаг отображения текстового значения под баром (или по центру круга).
    * @default false
    */
   showValue?: boolean;
@@ -132,9 +136,15 @@ interface ProgressBarProps {
 
   /** Общие стили для изображений (resizeMode и т.д.). */
   imageStyle?: StyleProp<ImageStyle>;
+
+  /** Описание для скринридеров. */
+  accessibilityLabel?: string;
+
+  /** Идентификатор для тестирования. */
+  testID?: string;
 }
 
-export default function ProgressBar({
+function ProgressBar({
   mode = "bar",
   min = 0,
   max = 1,
@@ -159,6 +169,8 @@ export default function ProgressBar({
   fillImage,
   fillImageStyle,
   imageStyle,
+  accessibilityLabel,
+  testID,
 }: ProgressBarProps) {
   const { theme } = useTheme();
   const [barWidth, setBarWidth] = useState(0);
@@ -168,14 +180,18 @@ export default function ProgressBar({
   const finalInactiveColor =
     inactiveColor || theme.colors.progress.inactiveColor;
 
-  // Нормализация значения
+  // Безопасная нормализация значения (защита от NaN / Infinity)
   const clampedValue = useMemo(() => {
-    return Math.min(Math.max(value, min), max);
+    const safeMin = Number.isFinite(min) ? min : 0;
+    const safeMax = Number.isFinite(max) ? max : 1;
+    const safeValue = Number.isFinite(value) ? value : safeMin;
+    if (safeMax <= safeMin) return safeMin;
+    return Math.min(Math.max(safeValue, safeMin), safeMax);
   }, [value, min, max]);
 
   const percent = useMemo(() => {
     const range = max - min;
-    if (range <= 0) return 0;
+    if (!Number.isFinite(range) || range <= 0) return 0;
     return (clampedValue - min) / range;
   }, [clampedValue, min, max]);
 
@@ -192,7 +208,7 @@ export default function ProgressBar({
   };
 
   if (mode === "circle") {
-    const size = height;
+    const size = Math.max(1, height);
     const strokeWidth =
       fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
     const radius = size / 2;
@@ -202,12 +218,18 @@ export default function ProgressBar({
 
     return (
       <View
+        testID={testID}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={{ min, max, now: clampedValue }}
         style={[
           styles.circleContainer,
           { width: size, height: size },
           style,
         ]}
       >
+        {/* Базовое фоновое кольцо */}
         <View
           style={[
             styles.circleBase,
@@ -221,90 +243,105 @@ export default function ProgressBar({
             trackStyle,
           ]}
         />
-        <View
-          style={[
-            styles.halfMask,
-            { left: size / 2, width: size / 2, height: size },
-          ]}
-        >
+
+        {/* Правая половина дуги (0° - 180°) */}
+        {rightRotation > 0 && (
           <View
             style={[
-              styles.circleRotator,
-              {
-                left: -size / 2,
-                width: size,
-                height: size,
-                transform: [{ rotate: `${rightRotation}deg` }],
-              },
+              styles.halfMask,
+              { left: size / 2, width: size / 2, height: size },
             ]}
           >
             <View
               style={[
-                styles.halfMask,
-                { left: 0, width: size / 2, height: size },
+                styles.circleRotator,
+                {
+                  left: -size / 2,
+                  width: size,
+                  height: size,
+                  transform: [{ rotate: `${rightRotation}deg` }],
+                },
               ]}
             >
               <View
                 style={[
-                  styles.circleRing,
-                  {
-                    left: 0,
-                    width: size,
-                    height: size,
-                    borderRadius: radius,
-                    borderWidth: strokeWidth,
-                    borderColor: finalActiveColor,
-                  },
-                  progressStyle,
-                  fillStyle,
+                  styles.halfMask,
+                  { left: 0, width: size / 2, height: size },
                 ]}
-              />
+              >
+                <View
+                  style={[
+                    styles.circleRing,
+                    {
+                      left: 0,
+                      width: size,
+                      height: size,
+                      borderRadius: radius,
+                      borderWidth: strokeWidth,
+                      borderColor: finalActiveColor,
+                    },
+                    progressStyle,
+                    fillStyle,
+                  ]}
+                />
+              </View>
             </View>
           </View>
-        </View>
-        <View
-          style={[
-            styles.halfMask,
-            { left: 0, width: size / 2, height: size },
-          ]}
-        >
+        )}
+
+        {/* Левая половина дуги (180° - 360°) — рендерится только когда прогресс > 50%; +1px перекрытие убирает шов */}
+        {leftRotation > 0 && (
           <View
             style={[
-              styles.circleRotator,
-              {
-                left: 0,
-                width: size,
-                height: size,
-                transform: [{ rotate: `${leftRotation}deg` }],
-              },
+              styles.halfMask,
+              { left: 0, width: size / 2 + 1, height: size },
             ]}
           >
             <View
               style={[
-                styles.halfMask,
-                { left: size / 2, width: size / 2, height: size },
+                styles.circleRotator,
+                {
+                  left: 0,
+                  width: size,
+                  height: size,
+                  transform: [{ rotate: `${leftRotation}deg` }],
+                },
               ]}
             >
               <View
                 style={[
-                  styles.circleRing,
-                  {
-                    left: -size / 2,
-                    width: size,
-                    height: size,
-                    borderRadius: radius,
-                    borderWidth: strokeWidth,
-                    borderColor: finalActiveColor,
-                  },
-                  progressStyle,
-                  fillStyle,
+                  styles.halfMask,
+                  { left: size / 2, width: size / 2, height: size },
                 ]}
-              />
+              >
+                <View
+                  style={[
+                    styles.circleRing,
+                    {
+                      left: -size / 2,
+                      width: size,
+                      height: size,
+                      borderRadius: radius,
+                      borderWidth: strokeWidth,
+                      borderColor: finalActiveColor,
+                    },
+                    progressStyle,
+                    fillStyle,
+                  ]}
+                />
+              </View>
             </View>
           </View>
-        </View>
+        )}
+
         {showValue && (
-          <Text style={[styles.circleValueText, valueTextStyle]}>
+          <Text
+            style={[
+              styles.circleValueText,
+              { color: theme.colors.text },
+              valueTextStyle,
+            ]}
+          >
             {valueDisplay}
           </Text>
         )}
@@ -317,9 +354,17 @@ export default function ProgressBar({
     barWidth - trackPaddingLeft - trackPaddingRight
   );
   const activeH = fillHeight !== undefined ? fillHeight : height;
+  const fillBorderRadius = Math.min(borderRadius, activeH / 2);
 
   return (
-    <View style={[styles.container, style]}>
+    <View
+      testID={testID}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min, max, now: clampedValue }}
+      style={[styles.container, style]}
+    >
       <View onLayout={handleLayout} style={[styles.trackContainer, { height }]}>
         {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
         <View
@@ -347,7 +392,7 @@ export default function ProgressBar({
               width: percent * effectiveWidth,
               height: activeH,
               backgroundColor: finalActiveColor,
-              borderRadius,
+              borderRadius: fillBorderRadius,
               top: "50%",
               marginTop: -activeH / 2,
             },
@@ -398,7 +443,15 @@ export default function ProgressBar({
       </View>
 
       {showValue && (
-        <Text style={[styles.valueText, valueTextStyle]}>{valueDisplay}</Text>
+        <Text
+          style={[
+            styles.valueText,
+            { color: theme.colors.text },
+            valueTextStyle,
+          ]}
+        >
+          {valueDisplay}
+        </Text>
       )}
     </View>
   );
@@ -429,7 +482,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 14,
     fontWeight: "600",
-    color: "#333",
   },
   circleContainer: {
     alignItems: "center",
@@ -451,7 +503,8 @@ const styles = StyleSheet.create({
   circleValueText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#333",
     position: "absolute",
   },
 });
+
+export default memo(ProgressBar);

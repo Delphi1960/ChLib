@@ -12,6 +12,7 @@ export { default as Icon, registerIconFamily } from './Icon';
 export { default as ImageBackground } from './ImageBackground';
 export { default as Input } from './Input';
 export { default as ProgressBar } from './ProgressBar';
+export type { ProgressBarProps } from './ProgressBar';
 export { default as Slider } from './Slider';
 export { default as Badge } from './Badge';
 export { default as TextStroke } from './TextStroke';

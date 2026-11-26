@@ -1,6 +1,6 @@
 import React from "react";
 import { ViewStyle, TextStyle, ImageSourcePropType, ImageStyle, StyleProp } from "react-native";
-interface ProgressBarProps {
+export interface ProgressBarProps {
     /**
      * Режим отображения прогресса.
      * @default 'bar'
@@ -23,6 +23,7 @@ interface ProgressBarProps {
     value: number;
     /**
      * Общая высота компонента (включая рамку/фон).
+     * Для `mode="circle"` задаёт диаметр круга.
      * @default 8
      */
     height?: number;
@@ -31,14 +32,17 @@ interface ProgressBarProps {
      * - Если не указано: равна `height` (100% высоты).
      * - Если меньше `height`: полоса будет уже и автоматически отцентрована по вертикали.
      * Полезно для эффекта "жидкости внутри трубки".
+     * Для `mode="circle"` задаёт толщину кольца.
      */
     fillHeight?: number;
     /**
-     * Отступ слева для трека (полезно если trackImage имеет рамку)
+     * Отступ слева для трека (полезно если trackImage имеет рамку).
+     * @default 0
      */
     trackPaddingLeft?: number;
     /**
-     * Отступ справа для трека (полезно если trackImage имеет рамку)
+     * Отступ справа для трека (полезно если trackImage имеет рамку).
+     * @default 0
      */
     trackPaddingRight?: number;
     /**
@@ -66,7 +70,7 @@ interface ProgressBarProps {
      */
     borderRadius?: number;
     /**
-     * Флаг отображения текстового значения под баром.
+     * Флаг отображения текстового значения под баром (или по центру круга).
      * @default false
      */
     showValue?: boolean;
@@ -102,6 +106,11 @@ interface ProgressBarProps {
     fillImageStyle?: StyleProp<ImageStyle>;
     /** Общие стили для изображений (resizeMode и т.д.). */
     imageStyle?: StyleProp<ImageStyle>;
+    /** Описание для скринридеров. */
+    accessibilityLabel?: string;
+    /** Идентификатор для тестирования. */
+    testID?: string;
 }
-export default function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, }: ProgressBarProps): React.JSX.Element;
-export {};
+declare function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }: ProgressBarProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof ProgressBar>;
+export default _default;
