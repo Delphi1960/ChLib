@@ -34,7 +34,7 @@ export default function TabView({ value, onChange, children }) {
         setContainerWidth(e.nativeEvent.layout.width);
     };
     return (_jsx(View, { style: styles.container, onLayout: onLayout, children: containerWidth > 0 && (_jsx(FlatList, { ref: flatListRef, data: content, horizontal: true, pagingEnabled // "Прилипание" к страницам
-            : true, showsHorizontalScrollIndicator: false, bounces: false, keyExtractor: (_, index) => index.toString(), 
+            : true, showsHorizontalScrollIndicator: false, bounces: false, style: styles.list, contentContainerStyle: styles.listContent, keyExtractor: (_, index) => index.toString(), 
             // Привязываем событие окончания скролла
             onMomentumScrollEnd: onMomentumScrollEnd, renderItem: ({ item }) => _jsx(View, { style: { width: containerWidth, flex: 1 }, children: item }), 
             // Защита от багов скролла при рендере
@@ -51,5 +51,11 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         width: "100%",
+    },
+    list: {
+        flex: 1,
+    },
+    listContent: {
+        flexGrow: 1,
     },
 });

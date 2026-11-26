@@ -58,6 +58,8 @@ export default function TabView({ value, onChange, children }: TabViewProps) {
           pagingEnabled // "Прилипание" к страницам
           showsHorizontalScrollIndicator={false}
           bounces={false}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
           keyExtractor={(_, index) => index.toString()}
           // Привязываем событие окончания скролла
           onMomentumScrollEnd={onMomentumScrollEnd}
@@ -82,5 +84,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: "100%",
+  },
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    flexGrow: 1,
   },
 });

@@ -21,7 +21,7 @@
     "ui",
     "components",
     "library",
-    "chlib"
+    "cherrylib"
   ],
   "scripts": {
     "build": "tsc",
