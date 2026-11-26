@@ -1,6 +1,6 @@
 // ChTabItem.tsx
 import React, { ReactNode } from "react";
-import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle } from "react-native";
+import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, LayoutChangeEvent } from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
 
 export interface ChTabItemProps {
@@ -10,6 +10,8 @@ export interface ChTabItemProps {
   isActive?: boolean;
   /** Обработка нажатия */
   onPress?: () => void;
+  /** Коллбек измерения размеров/позиции вкладки (используется Tab для автопрокрутки) */
+  onLayout?: (event: LayoutChangeEvent) => void;
   /** Стиль контейнера */
   itemStyle?: ViewStyle;
   activeItemStyle?: ViewStyle;
@@ -23,6 +25,7 @@ export default function ChTabItem({
   title,
   isActive = false,
   onPress,
+  onLayout,
   itemStyle,
   activeItemStyle,
   itemTextStyle,
@@ -57,6 +60,7 @@ export default function ChTabItem({
   return (
     <Pressable
       onPress={onPress}
+      onLayout={onLayout}
       style={[
         styles.container,
         itemStyle, // Поменял местами

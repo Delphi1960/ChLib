@@ -56,6 +56,7 @@ export default function TabView({ value, onChange, children }: TabViewProps) {
           data={content}
           horizontal
           pagingEnabled // "Прилипание" к страницам
+          nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           bounces={false}
           style={styles.list}

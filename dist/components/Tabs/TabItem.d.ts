@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react";
-import { ViewStyle, TextStyle } from "react-native";
+import { ViewStyle, TextStyle, LayoutChangeEvent } from "react-native";
 export interface ChTabItemProps {
     /** Текст вкладки */
     title: string;
@@ -7,6 +7,8 @@ export interface ChTabItemProps {
     isActive?: boolean;
     /** Обработка нажатия */
     onPress?: () => void;
+    /** Коллбек измерения размеров/позиции вкладки (используется Tab для автопрокрутки) */
+    onLayout?: (event: LayoutChangeEvent) => void;
     /** Стиль контейнера */
     itemStyle?: ViewStyle;
     activeItemStyle?: ViewStyle;
@@ -15,4 +17,4 @@ export interface ChTabItemProps {
     activeItemTextStyle?: TextStyle;
     children?: ReactNode;
 }
-export default function ChTabItem({ title, isActive, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }: ChTabItemProps): React.JSX.Element;
+export default function ChTabItem({ title, isActive, onPress, onLayout, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }: ChTabItemProps): React.JSX.Element;

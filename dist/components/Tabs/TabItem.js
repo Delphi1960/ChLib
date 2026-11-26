@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { View, Pressable, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
-export default function ChTabItem({ title, isActive = false, onPress, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }) {
+export default function ChTabItem({ title, isActive = false, onPress, onLayout, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, }) {
     const { theme } = useTheme();
     const styles = StyleSheet.create({
         container: {
@@ -25,7 +25,7 @@ export default function ChTabItem({ title, isActive = false, onPress, itemStyle,
             fontWeight: "bold",
         },
     });
-    return (_jsx(Pressable, { onPress: onPress, style: [
+    return (_jsx(Pressable, { onPress: onPress, onLayout: onLayout, style: [
             styles.container,
             itemStyle, // Поменял местами
             isActive ? [styles.activeItemStyle, activeItemStyle] : null, // Поменял местами
