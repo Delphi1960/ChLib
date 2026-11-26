@@ -15,6 +15,7 @@ export { default as ProgressBar } from './ProgressBar';
 export { default as Slider } from './Slider';
 export { default as Badge } from './Badge';
 export { default as TextStroke } from './TextStroke';
+export type { TextStrokeProps } from './TextStroke';
 export { default as Tabs } from './Tabs';
 export { default as List } from './List';
 export * from './List';

@@ -1,95 +1,158 @@
 import React, {
-  Children,
   cloneElement,
   isValidElement,
+  memo,
   ReactElement,
+  ReactNode,
   useMemo,
 } from 'react';
 import {
   StyleSheet,
   View,
+  Text,
   TextStyle,
   StyleProp,
   ViewStyle,
 } from 'react-native';
 
-type Props = {
-  children: React.ReactNode;
+/**
+ * Пропсы компонента TextStroke.
+ */
+export interface TextStrokeProps {
+  /**
+   * Содержимое: компонент `<Text>...</Text>` или обычная строка/число.
+   */
+  children: ReactNode;
+
+  /**
+   * Цвет обводки текста.
+   */
   color: string;
+
+  /**
+   * Толщина обводки в пикселях. При `<= 0` обводка не рисуется.
+   * @default 1
+   */
   stroke?: number;
+
+  /**
+   * Количество копий по окружности (качество обводки).
+   * Если не указано, подбирается автоматически в зависимости от толщины `stroke`.
+   */
+  steps?: number;
+
+  /**
+   * Включает тень под текстом и обводкой.
+   * Автоматически считается `true`, если передан `shadowColor`.
+   * @default false
+   */
+  shadow?: boolean;
+
+  /**
+   * Цвет тени (например, `'rgba(0, 0, 0, 0.5)'`).
+   * @default 'rgba(0, 0, 0, 0.5)'
+   */
+  shadowColor?: string;
+
+  /**
+   * Смещение тени по осям X и Y.
+   * @default { width: 2, height: 2 }
+   */
+  shadowOffset?: { width: number; height: number };
+
+  /**
+   * Радиус размытия тени.
+   * @default 3
+   */
+  shadowRadius?: number;
+
+  /**
+   * Стили внешнего контейнера View.
+   */
   style?: StyleProp<ViewStyle>;
-};
+
+  /**
+   * Стили текста (используются, если в `children` передана обычная строка или число).
+   */
+  textStyle?: StyleProp<TextStyle>;
+}
 
 type TextElementProps = {
-  style?: TextStyle | TextStyle[];
-  children?: React.ReactNode;
+  style?: StyleProp<TextStyle>;
+  children?: ReactNode;
 };
 
-export default function TextStroke({
+/**
+ * Компонент для отрисовки текста с контурной обводкой и опциональной тенью.
+ * Слои снизу вверх: тень -> обводка -> оригинальный текст.
+ */
+function TextStroke({
   children,
   color,
   stroke = 1,
+  steps,
+  shadow = false,
+  shadowColor,
+  shadowOffset = { width: 2, height: 2 },
+  shadowRadius = 3,
   style,
-}: Props) {
-  const child = Children.only(children);
+  textStyle,
+}: TextStrokeProps) {
+  // Автоматически подбираем число копий для гладкого контура при большой толщине
+  const resolvedSteps = useMemo(() => {
+    if (steps !== undefined) {
+      return Math.max(4, Math.round(steps));
+    }
+    if (stroke <= 1.5) return 8;
+    if (stroke <= 3) return 12;
+    return 16;
+  }, [stroke, steps]);
 
-  if (!isValidElement(child)) {
+  // Вычисляем смещения копий по окружности (хук вызывается безусловно до любых return)
+  const offsets = useMemo(() => {
+    if (stroke <= 0) return [];
+
+    const result: { x: number; y: number }[] = [];
+    for (let i = 0; i < resolvedSteps; i++) {
+      const angle = (2 * Math.PI * i) / resolvedSteps;
+      result.push({
+        x: Math.cos(angle) * stroke,
+        y: Math.sin(angle) * stroke,
+      });
+    }
+    return result;
+  }, [stroke, resolvedSteps]);
+
+  // Если передана строка или число — автоматически оборачиваем в <Text>
+  const normalizedChild =
+    typeof children === 'string' || typeof children === 'number' ? (
+      <Text style={textStyle}>{children}</Text>
+    ) : (
+      children
+    );
+
+  // Если передан невалидный элемент (например, null или фрагмент), рендерим как есть
+  if (!isValidElement(normalizedChild)) {
     return <>{children}</>;
   }
 
-  const element = child as ReactElement<TextElementProps>;
+  const element = normalizedChild as ReactElement<TextElementProps>;
+  const hasShadow = shadow || shadowColor !== undefined;
+  const resolvedShadowColor = shadowColor ?? 'rgba(0, 0, 0, 0.5)';
 
-  /*
-   * Этот невидимый Text определяет реальные размеры компонента.
-   * Он единственный участвует в layout.
-   */
-  const offsets = useMemo(() => {
-    const result: { x: number; y: number }[] = [];
+  // Если нет ни обводки, ни тени — просто возвращаем исходный текст
+  if (offsets.length === 0 && !hasShadow) {
+    return <View style={[styles.container, style]}>{element}</View>;
+  }
 
-    // const radius = Math.max(1, Math.round(stroke));
+  // Безопасно разворачиваем стили исходного Text (на случай, если style не задан)
+  const originalStyle = (StyleSheet.flatten(element.props.style) || {}) as TextStyle;
+  const baseTransform = Array.isArray(originalStyle.transform)
+    ? originalStyle.transform
+    : [];
 
-    // for (let y = -radius; y <= radius; y++) {
-    //   for (let x = -radius; x <= radius; x++) {
-    //     if (x === 0 && y === 0) {
-    //       continue;
-    //     }
-
-    //     // Берём только точки, находящиеся примерно на окружности.
-    //     // Это уменьшает количество копий текста.
-    //     if (x * x + y * y <= radius * radius + radius) {
-    //       result.push({ x, y });
-    //     }
-    //   }
-    // }
-    const radius = Math.max(0.1, stroke);
-    const count = 8;
-
-    for (let i = 0; i < count; i++) {
-      const angle = (2 * Math.PI * i) / count;
-
-      result.push({
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius,
-      });
-    }
-
-    return result;
-  }, [stroke]);
-
-  /*
-   * Стиль исходного Text.
-   */
-  const originalStyle = StyleSheet.flatten(
-    element.props.style,
-  ) as TextStyle;
-
-  /*
-   * Базовый стиль для копий.
-   *
-   * ВАЖНО:
-   * position:absolute означает, что копии НЕ увеличивают
-   * размеры TextStroke и НЕ участвуют в layout.
-   */
+  // Базовый стиль для копий обводки:
+  // backgroundColor и textShadow обнуляются, чтобы фон и тень не размазывались по 8–16 копиям
   const strokeStyle: TextStyle = {
     ...originalStyle,
     position: 'absolute',
@@ -97,20 +160,43 @@ export default function TextStroke({
     top: 0,
     right: 0,
     color,
+    backgroundColor: 'transparent',
+    textShadowColor: 'transparent',
+    textShadowRadius: 0,
+  };
+
+  // Стиль отдельного слоя тени (рендерится один раз под обводкой)
+  const shadowStyle: TextStyle = {
+    ...originalStyle,
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    right: 0,
+    color: resolvedShadowColor,
+    backgroundColor: 'transparent',
+    textShadowColor: resolvedShadowColor,
+    textShadowOffset: shadowOffset,
+    textShadowRadius: shadowRadius,
   };
 
   return (
     <View style={[styles.container, style]}>
-      {/* Обеспечивает реальные размеры компонента */}
-      <View style={styles.layout}>
-        {children}
-      </View>
-
-      {/* Обводка */}
+      {/* Слой тени и обводки: скрыт от касаний и скринридеров (TalkBack / VoiceOver) */}
       <View
         pointerEvents="none"
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden={true}
         style={StyleSheet.absoluteFill}
       >
+        {/* 1. Слой тени (ниже обводки, чтобы не перекрывать контур) */}
+        {hasShadow &&
+          cloneElement(element, {
+            key: 'stroke-shadow',
+            style: shadowStyle,
+          })}
+
+        {/* 2. Слой обводки */}
         {offsets.map(({ x, y }, index) =>
           cloneElement(element, {
             key: `stroke-${index}`,
@@ -118,34 +204,18 @@ export default function TextStroke({
               strokeStyle,
               {
                 transform: [
-                  ...(Array.isArray(originalStyle.transform)
-                    ? originalStyle.transform
-                    : []),
-                  {
-                    translateX: x,
-                  },
-                  {
-                    translateY: y,
-                  },
+                  ...baseTransform,
+                  { translateX: x },
+                  { translateY: y },
                 ],
               },
             ],
           }),
         )}
-
-        {/* Оригинальный текст поверх обводки */}
-        {cloneElement(element, {
-          style: [
-            originalStyle,
-            {
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              right: 0,
-            },
-          ],
-        })}
       </View>
+
+      {/* 3. Оригинальный текст поверх обводки: задаёт реальные размеры и сохраняет onPress */}
+      {element}
     </View>
   );
 }
@@ -154,8 +224,6 @@ const styles = StyleSheet.create({
   container: {
     alignSelf: 'flex-start',
   },
-
-  layout: {
-    opacity: 0,
-  },
 });
+
+export default memo(TextStroke);
