@@ -1,74 +1,226 @@
-import React, { useState, useCallback } from "react";
-import { Pressable, Text, View, ViewStyle, TextStyle, GestureResponderEvent, StyleSheet } from "react-native";
+import React, { memo, useState, useCallback } from "react";
+import {
+  Pressable,
+  Text,
+  View,
+  ViewStyle,
+  TextStyle,
+  StyleProp,
+  GestureResponderEvent,
+  StyleSheet,
+} from "react-native";
 import Icon, { IconFamilyType } from "./Icon";
+import { useTheme } from "../theme/chlibTheme";
 
+/**
+ * Пропсы компонента переключателя ButtonSwitch.
+ */
 export interface ButtonSwitchProps {
-  onPress: () => void;
+  /**
+   * Обработчик нажатия. Получает новое состояние переключения (`nextPressed`).
+   */
+  onPress?: (nextPressed: boolean) => void;
+
+  /**
+   * Обработчик долгого нажатия.
+   */
   onLongPress?: (event: GestureResponderEvent) => void;
+
+  /**
+   * Семейство иконки в выключенном состоянии.
+   * Если не указано, используется `iconOnFamily`.
+   */
   iconOffFamily?: IconFamilyType;
-  nameIconOff?: string; // теперь опционально
+
+  /**
+   * Имя иконки в выключенном состоянии.
+   * Если не указано, используется `nameIconOn`.
+   */
+  nameIconOff?: string;
+
+  /**
+   * Цвет иконки в выключенном состоянии.
+   * По умолчанию берется `theme.colors.buttonSwitch.colorIconOff`.
+   */
   colorIconOff?: string;
+
+  /**
+   * Подпись под иконкой в выключенном состоянии.
+   */
   textIconOff?: string;
-  textOffStyle?: TextStyle;
+
+  /**
+   * Стили подписи в выключенном состоянии.
+   */
+  textOffStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Семейство иконки во включённом состоянии.
+   */
   iconOnFamily?: IconFamilyType;
+
+  /**
+   * Имя иконки во включённом состоянии.
+   */
   nameIconOn: string;
+
+  /**
+   * Цвет иконки во включённом состоянии.
+   * По умолчанию берется `theme.colors.buttonSwitch.colorIconOn`.
+   */
   colorIconOn?: string;
+
+  /**
+   * Подпись под иконкой во включённом состоянии.
+   */
   textIconOn?: string;
-  textOnStyle?: TextStyle;
+
+  /**
+   * Стили подписи во включённом состоянии.
+   */
+  textOnStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Размер иконки в пикселях.
+   * @default 40
+   */
   sizeIcon?: number;
-  pressed?: boolean; // внешний контролируемый режим
-  buttonStyle?: ViewStyle | ViewStyle[];
+
+  /**
+   * Контролируемое состояние переключения (передаётся снаружи).
+   * Если не указано, компонент управляет состоянием самостоятельно.
+   */
+  pressed?: boolean;
+
+  /**
+   * Начальное состояние для неконтролируемого режима (когда `pressed` не передан).
+   * @default false
+   */
+  defaultPressed?: boolean;
+
+  /**
+   * Отключает переключатель и блокирует нажатия.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
+   * Стили контейнера кнопки (алиас: `style`).
+   */
+  buttonStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили контейнера кнопки (стандартный проп React Native).
+   */
+  style?: StyleProp<ViewStyle>;
+
+  /**
+   * Описание для скринридеров (TalkBack / VoiceOver).
+   */
+  accessibilityLabel?: string;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
-export default function ButtonSwitch({
+/**
+ * Кнопка-переключатель на базе иконки с опциональной подписью.
+ * Поддерживает контролируемый (`pressed`) и неконтролируемый (`defaultPressed`) режимы,
+ * разные иконки/цвета/тексты для состояний вкл/выкл и автоматическую адаптацию к теме.
+ */
+function ButtonSwitch({
   onPress,
   onLongPress,
   iconOffFamily,
   nameIconOff,
-  colorIconOff = "#888",
+  colorIconOff,
   textIconOff = "",
   textOffStyle,
   iconOnFamily,
   nameIconOn,
-  colorIconOn = "#2196f3",
+  colorIconOn,
   textIconOn = "",
   textOnStyle,
   sizeIcon = 40,
   pressed: pressedProp,
+  defaultPressed = false,
+  disabled = false,
   buttonStyle,
+  style,
+  accessibilityLabel,
+  testID,
 }: ButtonSwitchProps) {
-  // Локальное состояние только если pressed не передан
-  const [internalPressed, setInternalPressed] = useState<boolean>(false);
+  const { theme } = useTheme();
+  const resolvedColorOff =
+    colorIconOff ?? theme.colors.buttonSwitch.colorIconOff;
+  const resolvedColorOn = colorIconOn ?? theme.colors.buttonSwitch.colorIconOn;
 
-  // Если передан pressed → используем его, иначе берём локальное состояние
+  // Локальное состояние используется только в неконтролируемом режиме (когда pressed не передан)
+  const [internalPressed, setInternalPressed] =
+    useState<boolean>(defaultPressed);
+
+  // Итоговое состояние переключения
   const isPressed = pressedProp ?? internalPressed;
 
   const handlePress = useCallback(() => {
+    if (disabled) return;
+
+    const nextPressed = !isPressed;
     if (pressedProp === undefined) {
-      // Неконтролируемый режим → переключаем локальное состояние
-      setInternalPressed((prev) => !prev);
+      setInternalPressed(nextPressed);
     }
-    onPress();
-  }, [onPress, pressedProp]);
+    onPress?.(nextPressed);
+  }, [disabled, isPressed, onPress, pressedProp]);
+
+  const currentLabel = isPressed ? textIconOn : textIconOff || textIconOn;
 
   return (
     <Pressable
+      testID={testID}
       onPress={handlePress}
-      onLongPress={onLongPress}
-      style={({ pressed }) => [styles.button, buttonStyle, pressed && styles.pressed]}
+      onLongPress={disabled ? undefined : onLongPress}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel ?? (currentLabel || nameIconOn)}
+      accessibilityState={{ checked: isPressed, disabled }}
+      style={({ pressed }) => [
+        styles.button,
+        buttonStyle,
+        style,
+        disabled && styles.disabled,
+        !disabled && pressed && styles.pressed,
+      ]}
     >
       <View style={styles.content}>
         <Icon
           family={isPressed ? iconOnFamily : iconOffFamily || iconOnFamily}
           name={isPressed ? nameIconOn : nameIconOff || nameIconOn}
           size={sizeIcon}
-          color={isPressed ? colorIconOn : colorIconOff}
+          color={
+            disabled
+              ? theme.colors.button.iconDisabledColor
+              : isPressed
+                ? resolvedColorOn
+                : resolvedColorOff
+          }
         />
-        {(textIconOff || textIconOn) && (
-          <Text style={[styles.text, isPressed ? textOnStyle : textOffStyle]}>
-            {isPressed ? textIconOn : textIconOff || textIconOn}
+        {(textIconOff || textIconOn) ? (
+          <Text
+            style={[
+              styles.text,
+              {
+                color: disabled
+                  ? theme.colors.button.disabledTextColor
+                  : theme.colors.text,
+              },
+              isPressed ? textOnStyle : textOffStyle,
+            ]}
+          >
+            {currentLabel}
           </Text>
-        )}
+        ) : null}
       </View>
     </Pressable>
   );
@@ -80,10 +232,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 4,
     borderRadius: 8,
-    // backgroundColor: 'yellow',
   },
   pressed: {
     opacity: 0.7,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   content: {
     alignItems: "center",
@@ -91,7 +245,8 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 12,
-    color: "#000",
     marginTop: -3,
   },
 });
+
+export default memo(ButtonSwitch);

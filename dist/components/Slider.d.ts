@@ -1,6 +1,9 @@
 import React from "react";
 import { StyleProp, ViewStyle, TextStyle, ImageSourcePropType, ImageStyle } from "react-native";
-interface SliderProps {
+/**
+ * Пропсы компонента Slider.
+ */
+export interface SliderProps {
     /**
      * Минимальное значение диапазона.
      * @default 0
@@ -13,19 +16,21 @@ interface SliderProps {
     max?: number;
     /**
      * Шаг изменения значения.
+     * Если `<= 0`, значение меняется плавно без квантования.
      * @default 1
      */
     step?: number;
     /**
      * Текущее значение слайдера (управляемое извне).
+     * @default 0
      */
     value?: number;
     /**
      * Блокирует взаимодействие пользователя со слайдером.
-     * Если true:
+     * Если `true`:
      * 1. Слайдер НЕ реагирует на нажатия и свайпы.
      * 2. Слайдер ПРОДОЛЖАЕТ обновляться при изменении пропа `value` (например, от плеера).
-     * 3. Компонент становится полупрозрачным (visual feedback).
+     * 3. Компонент становится полупрозрачным (`opacity: 0.5`).
      * @default false
      */
     disabled?: boolean;
@@ -39,22 +44,22 @@ interface SliderProps {
      */
     formatScale?: (progress: number) => string;
     /**
-     * Вызывается при каждом изменении значения (во время перетаскивания).
+     * Вызывается при каждом изменении значения (во время перетаскивания или клика).
      * Используйте для обновления UI в реальном времени.
      */
     onChange?: (val: number) => void;
     /**
      * Вызывается только когда пользователь отпустил ползунок или закончил клик.
-     * Используйте для "тяжелых" действий (например, seekTo в плеере).
+     * Используйте для "тяжелых" действий (например, `seekTo` в плеере).
      */
     onChangeEnd?: (val: number) => void;
-    /** Вызывается при начале перетаскивания. */
+    /** Вызывается при начале перетаскивания или клика. */
     onStart?: (val: number) => void;
-    /** Вызывается при завершении перетаскивания (аналог onChangeEnd). */
+    /** Вызывается при завершении перетаскивания (аналог `onChangeEnd`). */
     onFinish?: (val: number) => void;
-    /** Отступ слева для трека (полезно если trackImage имеет рамку) */
+    /** Отступ слева для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
     trackPaddingLeft?: number;
-    /** Отступ справа для трека (полезно если trackImage имеет рамку) */
+    /** Отступ справа для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
     trackPaddingRight?: number;
     /**
      * Цвет активной части трека (СЛЕВА от ползунка).
@@ -69,20 +74,20 @@ interface SliderProps {
     /**
      * Цвет "вуали" (затемнения) СПРАВА от ползунка.
      * Отрисовывается на Слое 4 (поверх картинки).
-     * Используйте полупрозрачный цвет (например, "rgba(0,0,0,0.5)"),
+     * Используйте полупрозрачный цвет (например, `"rgba(0,0,0,0.5)"`),
      * чтобы затемнить "непройденную" часть картинки.
-     * @default "transparent"
+     * @default 'transparent'
      */
     overlayColor?: string;
     /**
      * Цвет самого ползунка (кружка).
-     * Если задан `thumbImage`, этот цвет игнорируется или становится прозрачным.
+     * Если задан `thumbImage`, по умолчанию становится `'transparent'`.
      */
     thumbColor?: string;
-    /** Размер ползунка (диаметр кружка или размер картинки). */
+    /** Размер ползунка (диаметр кружка или размер картинки) в пикселях. @default 25 */
     thumbSize?: number;
     /**
-     * Общая высота трека (контейнера/фона/рамки).
+     * Общая высота трека (контейнера/фона/рамки) в пикселях.
      * @default 10
      */
     trackHeight?: number;
@@ -96,30 +101,43 @@ interface SliderProps {
     /**
      * Изображение всего трека (рамка, текстура, градиент).
      * Лежит на Слое 3 (поверх цветов, но под вуалью).
-     * Должно быть PNG с прозрачностью, если вы хотите видеть activeColor под ним.
+     * Должно быть PNG с прозрачностью, если вы хотите видеть `activeColor` под ним.
      */
     trackImage?: ImageSourcePropType;
+    /** Стили изображения трека. */
     trackImageStyle?: StyleProp<ImageStyle>;
     /**
      * Изображение для ползунка (вместо стандартного кружка).
      */
     thumbImage?: ImageSourcePropType;
+    /** Стили изображения ползунка. */
     thumbImageStyle?: StyleProp<ImageStyle>;
-    /** Показывать ли текущее значение текстом под слайдером. */
+    /** Показывать ли текущее значение текстом под слайдером. @default false */
     showCurrentValue?: boolean;
-    /** Показывать ли шкалу с делениями над слайдером. */
+    /** Показывать ли шкалу с делениями над слайдером. @default false */
     showScale?: boolean;
-    /** Количество делений на шкале. */
+    /** Количество делений на шкале. @default 5 */
     tickCount?: number;
-    /** Стиль для активной части трека (заливки) */
+    /** Стиль для активной части трека (заливки). */
     fillStyle?: StyleProp<ViewStyle>;
-    /** Стиль для фона трека (неактивной части) */
+    /** Стиль для фона трека (неактивной части). */
     trackStyle?: StyleProp<ViewStyle>;
-    /** Стиль для ползунка */
+    /** Стиль для ползунка. */
     thumbStyle?: StyleProp<ViewStyle>;
+    /** Стили внешнего контейнера слайдера. */
     style?: StyleProp<ViewStyle>;
+    /** Стили текста текущего значения под слайдером. */
     valueTextStyle?: StyleProp<TextStyle>;
+    /** Описание для скринридеров (TalkBack / VoiceOver). */
+    accessibilityLabel?: string;
+    /** Идентификатор для автоматизированного тестирования. */
+    testID?: string;
 }
-export default function Slider({ min, max, step, value, disabled, // <--- Новый проп блокировки
-formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, }: SliderProps): React.JSX.Element;
-export {};
+/**
+ * Многослойный настраиваемый слайдер с поддержкой шага (`step`), шкалы (`showScale`),
+ * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
+ * блокировки (`disabled`) и автоматической адаптацией к теме.
+ */
+declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof Slider>;
+export default _default;

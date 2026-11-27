@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -8,14 +8,16 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
-  Pressable,
   Image,
   ImageSourcePropType,
   ImageStyle,
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
 
-interface SliderProps {
+/**
+ * Пропсы компонента Slider.
+ */
+export interface SliderProps {
   /**
    * Минимальное значение диапазона.
    * @default 0
@@ -30,21 +32,23 @@ interface SliderProps {
 
   /**
    * Шаг изменения значения.
+   * Если `<= 0`, значение меняется плавно без квантования.
    * @default 1
    */
   step?: number;
 
   /**
    * Текущее значение слайдера (управляемое извне).
+   * @default 0
    */
   value?: number;
 
   /**
    * Блокирует взаимодействие пользователя со слайдером.
-   * Если true:
+   * Если `true`:
    * 1. Слайдер НЕ реагирует на нажатия и свайпы.
    * 2. Слайдер ПРОДОЛЖАЕТ обновляться при изменении пропа `value` (например, от плеера).
-   * 3. Компонент становится полупрозрачным (visual feedback).
+   * 3. Компонент становится полупрозрачным (`opacity: 0.5`).
    * @default false
    */
   disabled?: boolean;
@@ -61,27 +65,27 @@ interface SliderProps {
   formatScale?: (progress: number) => string;
 
   /**
-   * Вызывается при каждом изменении значения (во время перетаскивания).
+   * Вызывается при каждом изменении значения (во время перетаскивания или клика).
    * Используйте для обновления UI в реальном времени.
    */
   onChange?: (val: number) => void;
 
   /**
    * Вызывается только когда пользователь отпустил ползунок или закончил клик.
-   * Используйте для "тяжелых" действий (например, seekTo в плеере).
+   * Используйте для "тяжелых" действий (например, `seekTo` в плеере).
    */
   onChangeEnd?: (val: number) => void;
 
-  /** Вызывается при начале перетаскивания. */
+  /** Вызывается при начале перетаскивания или клика. */
   onStart?: (val: number) => void;
 
-  /** Вызывается при завершении перетаскивания (аналог onChangeEnd). */
+  /** Вызывается при завершении перетаскивания (аналог `onChangeEnd`). */
   onFinish?: (val: number) => void;
 
-  /** Отступ слева для трека (полезно если trackImage имеет рамку) */
+  /** Отступ слева для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
   trackPaddingLeft?: number;
 
-  /** Отступ справа для трека (полезно если trackImage имеет рамку) */
+  /** Отступ справа для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
   trackPaddingRight?: number;
 
   // --- ЦВЕТА ---
@@ -101,25 +105,25 @@ interface SliderProps {
   /**
    * Цвет "вуали" (затемнения) СПРАВА от ползунка.
    * Отрисовывается на Слое 4 (поверх картинки).
-   * Используйте полупрозрачный цвет (например, "rgba(0,0,0,0.5)"),
+   * Используйте полупрозрачный цвет (например, `"rgba(0,0,0,0.5)"`),
    * чтобы затемнить "непройденную" часть картинки.
-   * @default "transparent"
+   * @default 'transparent'
    */
   overlayColor?: string;
 
   /**
    * Цвет самого ползунка (кружка).
-   * Если задан `thumbImage`, этот цвет игнорируется или становится прозрачным.
+   * Если задан `thumbImage`, по умолчанию становится `'transparent'`.
    */
   thumbColor?: string;
 
   // --- РАЗМЕРЫ ---
 
-  /** Размер ползунка (диаметр кружка или размер картинки). */
+  /** Размер ползунка (диаметр кружка или размер картинки) в пикселях. @default 25 */
   thumbSize?: number;
 
   /**
-   * Общая высота трека (контейнера/фона/рамки).
+   * Общая высота трека (контейнера/фона/рамки) в пикселях.
    * @default 10
    */
   trackHeight?: number;
@@ -137,45 +141,73 @@ interface SliderProps {
   /**
    * Изображение всего трека (рамка, текстура, градиент).
    * Лежит на Слое 3 (поверх цветов, но под вуалью).
-   * Должно быть PNG с прозрачностью, если вы хотите видеть activeColor под ним.
+   * Должно быть PNG с прозрачностью, если вы хотите видеть `activeColor` под ним.
    */
   trackImage?: ImageSourcePropType;
+  /** Стили изображения трека. */
   trackImageStyle?: StyleProp<ImageStyle>;
 
   /**
    * Изображение для ползунка (вместо стандартного кружка).
    */
   thumbImage?: ImageSourcePropType;
+  /** Стили изображения ползунка. */
   thumbImageStyle?: StyleProp<ImageStyle>;
 
   // --- НАСТРОЙКИ ОТОБРАЖЕНИЯ ---
 
-  /** Показывать ли текущее значение текстом под слайдером. */
+  /** Показывать ли текущее значение текстом под слайдером. @default false */
   showCurrentValue?: boolean;
-  /** Показывать ли шкалу с делениями над слайдером. */
+  /** Показывать ли шкалу с делениями над слайдером. @default false */
   showScale?: boolean;
-  /** Количество делений на шкале. */
+  /** Количество делений на шкале. @default 5 */
   tickCount?: number;
 
-  /** Стиль для активной части трека (заливки) */
+  /** Стиль для активной части трека (заливки). */
   fillStyle?: StyleProp<ViewStyle>;
 
-  /** Стиль для фона трека (неактивной части) */
+  /** Стиль для фона трека (неактивной части). */
   trackStyle?: StyleProp<ViewStyle>;
 
-  /** Стиль для ползунка */
+  /** Стиль для ползунка. */
   thumbStyle?: StyleProp<ViewStyle>;
 
+  /** Стили внешнего контейнера слайдера. */
   style?: StyleProp<ViewStyle>;
+
+  /** Стили текста текущего значения под слайдером. */
   valueTextStyle?: StyleProp<TextStyle>;
+
+  /** Описание для скринридеров (TalkBack / VoiceOver). */
+  accessibilityLabel?: string;
+
+  /** Идентификатор для автоматизированного тестирования. */
+  testID?: string;
 }
 
-export default function Slider({
+/**
+ * Округляет значение с учётом количества знаков после запятой в `step`,
+ * чтобы избежать артефактов плавающей точки вроде `0.30000000000000004`.
+ */
+function roundToStepPrecision(val: number, step: number): number {
+  const stepStr = step.toString();
+  const decimalIdx = stepStr.indexOf(".");
+  if (decimalIdx === -1) return Math.round(val);
+  const precision = stepStr.length - decimalIdx - 1;
+  return Number(val.toFixed(Math.min(precision, 6)));
+}
+
+/**
+ * Многослойный настраиваемый слайдер с поддержкой шага (`step`), шкалы (`showScale`),
+ * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
+ * блокировки (`disabled`) и автоматической адаптацией к теме.
+ */
+function Slider({
   min = 0,
   max = 100,
   step = 1,
   value = 0,
-  disabled = false, // <--- Новый проп блокировки
+  disabled = false,
   formatValue,
   formatScale,
   onChange,
@@ -203,38 +235,49 @@ export default function Slider({
   thumbStyle,
   trackPaddingLeft = 0,
   trackPaddingRight = 0,
+  accessibilityLabel,
+  testID,
 }: SliderProps) {
   const { theme } = useTheme();
   const [sliderWidth, setSliderWidth] = useState(0);
   const [internalValue, setInternalValue] = useState(value);
-  const trackX = useRef(0);
 
-  // Синхронизация внутреннего значения с пропсом value (например, от плеера)
-  // Работает ДАЖЕ если disabled=true
+  // Ref для актуального значения, контейнера трека и коллбеков
+  const trackRef = useRef<React.ComponentRef<typeof View>>(null);
+  const currentValueRef = useRef(value);
+  const trackX = useRef(0);
+  const callbacksRef = useRef({ onChange, onChangeEnd, onStart, onFinish });
+  callbacksRef.current = { onChange, onChangeEnd, onStart, onFinish };
+
+  // Синхронизация внутреннего значения с пропсом value (работает даже при disabled=true)
   useEffect(() => {
     if (Number.isFinite(value)) {
+      currentValueRef.current = value;
       setInternalValue(value);
     }
   }, [value]);
 
-  // --- COLORS ---
+  // --- ЦВЕТА ---
   const finalActiveColor = activeColor || theme.colors.slider.activeColor;
   const finalInactiveColor = inactiveColor || theme.colors.slider.inactiveColor;
-  // Overlay прозрачный по умолчанию, чтобы не скрывать картинку, если не просят
   const finalOverlayColor = overlayColor || "transparent";
   const sliderThumbColor =
     thumbColor || (thumbImage ? "transparent" : theme.colors.slider.thumbColor);
 
-  // --- GEOMETRY ---
-  // Высота активной полосы (или равна треку, или кастомная)
+  // --- ГЕОМЕТРИЯ ---
   const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
 
-  const flatThumbStyle = StyleSheet.flatten(thumbStyle || {}) as ViewStyle;
-  const tWidth = (flatThumbStyle.width as number) ?? thumbSize;
-  const tHeight = (flatThumbStyle.height as number) ?? thumbSize;
+  const flatThumbStyle = (StyleSheet.flatten(thumbStyle) || {}) as ViewStyle;
+  const tWidth =
+    typeof flatThumbStyle.width === "number" ? flatThumbStyle.width : thumbSize;
+  const tHeight =
+    typeof flatThumbStyle.height === "number"
+      ? flatThumbStyle.height
+      : thumbSize;
 
-  const flatFillStyle = StyleSheet.flatten(fillStyle || {}) as ViewStyle;
-  const fHeight = (flatFillStyle.height as number) ?? activeH;
+  const flatFillStyle = (StyleSheet.flatten(fillStyle) || {}) as ViewStyle;
+  const fHeight =
+    typeof flatFillStyle.height === "number" ? flatFillStyle.height : activeH;
 
   const percent = useMemo(() => {
     const range = max - min;
@@ -242,7 +285,10 @@ export default function Slider({
     return Math.min(Math.max((internalValue - min) / range, 0), 1);
   }, [internalValue, min, max]);
 
-  const effectiveWidth = Math.max(0, sliderWidth - trackPaddingLeft - trackPaddingRight);
+  const effectiveWidth = Math.max(
+    0,
+    sliderWidth - trackPaddingLeft - trackPaddingRight
+  );
 
   const thumbCenter =
     sliderWidth > 0 && Number.isFinite(percent)
@@ -252,33 +298,70 @@ export default function Slider({
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setSliderWidth(e.nativeEvent.layout.width);
-    (e.target as any).measure?.((_x: number, _y: number, _w: number, _h: number, pageX: number) => {
-      trackX.current = pageX;
+    trackRef.current?.measureInWindow((x) => {
+      if (Number.isFinite(x)) {
+        trackX.current = x;
+      }
     });
   };
 
-  const updateValueFromPosition = (pos: number) => {
-    const clampedPos = Math.max(0, Math.min(pos - trackPaddingLeft, effectiveWidth));
-    const range = max - min;
-    const raw = effectiveWidth > 0 ? ((clampedPos / effectiveWidth) * range) / step : 0;
-    const newValue = Math.round(raw) * step + min;
-    const clampedValue = Math.max(min, Math.min(newValue, max));
-    setInternalValue(clampedValue);
-    onChange?.(clampedValue);
-    return clampedValue;
-  };
+  // Вычисление и обновление значения по координате X относительно левого края трека
+  const updateValueFromPosition = useCallback(
+    (pos: number) => {
+      const clampedPos = Math.max(
+        0,
+        Math.min(pos - trackPaddingLeft, effectiveWidth)
+      );
+      const range = max - min;
+      const ratio = effectiveWidth > 0 ? clampedPos / effectiveWidth : 0;
 
+      let newValue: number;
+      if (step > 0) {
+        const raw = (ratio * range) / step;
+        newValue = roundToStepPrecision(Math.round(raw) * step + min, step);
+      } else {
+        newValue = min + ratio * range;
+      }
+
+      const clampedValue = Math.max(min, Math.min(newValue, max));
+      currentValueRef.current = clampedValue;
+      setInternalValue(clampedValue);
+      callbacksRef.current.onChange?.(clampedValue);
+      return clampedValue;
+    },
+    [effectiveWidth, max, min, step, trackPaddingLeft]
+  );
+
+  // Единый PanResponder на весь трек: обрабатывает и клик, и перетаскивание,
+  // измеряет актуальную позицию trackRef при старте (корректно работает внутри TabView/ScrollView)
   const panResponder = useMemo(
     () =>
       PanResponder.create({
-        // Разрешаем захват жеста, ТОЛЬКО если слайдер НЕ заблокирован
         onStartShouldSetPanResponder: () => !disabled,
+        onMoveShouldSetPanResponder: () => !disabled,
+        onPanResponderTerminationRequest: () => false,
+        onShouldBlockNativeResponder: () => true,
 
         onPanResponderGrant: (e) => {
           if (disabled) return;
-          const centerX = e.nativeEvent.pageX - trackX.current;
-          const startValue = updateValueFromPosition(centerX);
-          onStart?.(startValue);
+          const touchPageX = e.nativeEvent.pageX;
+          const touchLocationX = e.nativeEvent.locationX;
+
+          if (trackRef.current?.measureInWindow) {
+            trackRef.current.measureInWindow((x) => {
+              if (Number.isFinite(x)) {
+                trackX.current = x;
+                const startValue = updateValueFromPosition(touchPageX - x);
+                callbacksRef.current.onStart?.(startValue);
+              } else {
+                const startValue = updateValueFromPosition(touchLocationX);
+                callbacksRef.current.onStart?.(startValue);
+              }
+            });
+          } else {
+            const startValue = updateValueFromPosition(touchLocationX);
+            callbacksRef.current.onStart?.(startValue);
+          }
         },
         onPanResponderMove: (e) => {
           if (disabled) return;
@@ -287,13 +370,21 @@ export default function Slider({
         },
         onPanResponderRelease: () => {
           if (disabled) return;
-          onFinish?.(internalValue);
-          onChangeEnd?.(internalValue);
+          const finalVal = currentValueRef.current;
+          callbacksRef.current.onFinish?.(finalVal);
+          callbacksRef.current.onChangeEnd?.(finalVal);
+        },
+        onPanResponderTerminate: () => {
+          if (disabled) return;
+          const finalVal = currentValueRef.current;
+          callbacksRef.current.onFinish?.(finalVal);
+          callbacksRef.current.onChangeEnd?.(finalVal);
         },
       }),
-    [internalValue, sliderWidth, min, max, step, disabled, trackPaddingLeft, effectiveWidth], // Добавляем disabled в зависимости
+    [disabled, updateValueFromPosition]
   );
 
+  // Деления шкалы (тики)
   const ticks = useMemo(() => {
     const arr: number[] = [];
     const range = max - min;
@@ -309,119 +400,54 @@ export default function Slider({
     return arr;
   }, [min, max, tickCount, showScale]);
 
-  const styles = StyleSheet.create({
-    container: {
-      flexDirection: "column",
-      alignItems: "center",
-      // Визуальная индикация блокировки
-      opacity: disabled ? 0.5 : 1,
-    },
-    trackContainer: {
-      width: "100%",
-      // Увеличиваем высоту контейнера для удобства нажатия, если сам трек тонкий
-      height: Math.max(30, trackHeight),
-      justifyContent: "center",
-    },
-    // Базовый стиль для всех слоев.
-    // Используем технику абсолютного центрирования по вертикали.
-    trackLayer: {
-      position: "absolute",
-      left: 0,
-      height: trackHeight,
-      // borderRadius: trackHeight / 2,
-      top: "50%",
-      marginTop: -trackHeight / 2,
-    },
-    overlayLayer: {
-      position: "absolute",
-      right: 0,
-      height: trackHeight,
-      borderTopRightRadius: trackHeight / 2,
-      borderBottomRightRadius: trackHeight / 2,
-      borderTopLeftRadius: 0,
-      borderBottomLeftRadius: 0,
-      top: "50%",
-      marginTop: -trackHeight / 2,
-    },
-    thumb: {
-      position: "absolute",
-      justifyContent: "center",
-      alignItems: "center",
-      elevation: thumbImage ? 0 : 6,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: thumbImage ? 0 : 0.25,
-      shadowRadius: thumbImage ? 0 : 3.84,
-      top: "50%",
-    },
-    thumbImage: {
-      width: "100%",
-      height: "100%",
-    },
-    valueContainer: {
-      marginTop: showScale ? 15 : -5,
-    },
-    value: {
-      fontSize: 16,
-      fontWeight: "600",
-    },
-    scaleText: {
-      fontSize: 12,
-      fontWeight: "bold",
-    },
-    scaleAbsoluteContainer: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: 0,
-      height: 40,
-    },
-    scaleItemAbsolute: {
-      position: "absolute",
-      alignItems: "center",
-    },
-    tickCentered: {
-      width: 2,
-      height: 18,
-      marginBottom: 10,
-      marginTop: 2,
-    },
-  });
+  const trackRadius = trackImage ? 0 : trackHeight / 2;
 
   return (
-    <View style={[styles.container, style]}>
-      <Pressable
-        style={styles.trackContainer}
+    <View
+      testID={testID}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min, max, now: internalValue }}
+      accessibilityState={{ disabled }}
+      style={[styles.container, disabled && styles.disabled, style]}
+    >
+      <View
+        ref={trackRef}
+        collapsable={false}
+        style={[
+          styles.trackContainer,
+          { height: Math.max(30, trackHeight) },
+        ]}
         onLayout={handleLayout}
-        disabled={disabled} // <--- Отключаем клики по треку
-        onPress={(e: any) => {
-          if (disabled) return;
-          const pos = e.nativeEvent.locationX;
-          const newValue = updateValueFromPosition(pos);
-          onStart?.(newValue);
-          onFinish?.(newValue);
-          onChangeEnd?.(newValue);
-        }}
+        {...panResponder.panHandlers}
       >
         {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
         <View
+          pointerEvents="none"
           style={[
             styles.trackLayer,
-            { left: trackPaddingLeft, width: effectiveWidth, backgroundColor: finalInactiveColor },
+            {
+              left: trackPaddingLeft,
+              width: effectiveWidth,
+              height: trackHeight,
+              borderRadius: trackRadius,
+              marginTop: -trackHeight / 2,
+              backgroundColor: finalInactiveColor,
+            },
             trackStyle,
           ]}
         />
 
         {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ (Средний) --- */}
-        {/* Поддерживает fillHeight для тонкой линии внутри толстого трека */}
         <View
+          pointerEvents="none"
           style={[
             styles.trackLayer,
             {
               left: trackPaddingLeft,
               width: Math.max(0, thumbCenter - trackPaddingLeft),
               backgroundColor: finalActiveColor,
-              // Переопределяем высоту и центрирование для заливки
               height: fHeight,
               borderRadius: fHeight / 2,
               marginTop: -fHeight / 2,
@@ -431,32 +457,49 @@ export default function Slider({
         />
 
         {/* --- СЛОЙ 3: КАРТИНКА (Верхний, текстура/рамка) --- */}
-        {trackImage && (
+        {trackImage ? (
           <Image
+            pointerEvents="none"
             source={trackImage}
-            style={[styles.trackLayer, { width: sliderWidth }, trackImageStyle]}
+            style={[
+              styles.trackLayer,
+              {
+                width: sliderWidth,
+                height: trackHeight,
+                marginTop: -trackHeight / 2,
+              },
+              trackImageStyle,
+            ]}
             resizeMode="stretch"
           />
-        )}
+        ) : null}
 
-        {/* --- СЛОЙ 4: ВУАЛЬ (Поверх картинки) --- */}
-        {/* Рисуется только если задан overlayColor (по умолчанию прозрачный) */}
-        <View
-          style={[
-            styles.overlayLayer,
-            {
-              left: thumbCenter,
-              right: trackPaddingRight,
-              backgroundColor: finalOverlayColor,
-            },
-          ]}
-        />
+        {/* --- СЛОЙ 4: ВУАЛЬ (Поверх картинки справа от ползунка) --- */}
+        {finalOverlayColor !== "transparent" ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.overlayLayer,
+              {
+                left: thumbCenter,
+                right: trackPaddingRight,
+                height: trackHeight,
+                borderTopRightRadius: trackRadius,
+                borderBottomRightRadius: trackRadius,
+                marginTop: -trackHeight / 2,
+                backgroundColor: finalOverlayColor,
+              },
+            ]}
+          />
+        ) : null}
 
         {/* --- ШКАЛА --- */}
-        {showScale && sliderWidth > 0 && (
-          <View style={styles.scaleAbsoluteContainer}>
+        {showScale && sliderWidth > 0 ? (
+          <View pointerEvents="none" style={styles.scaleAbsoluteContainer}>
             {ticks.map((tick, i) => {
-              const pos = trackPaddingLeft + ((tick - min) / (max - min)) * effectiveWidth;
+              const pos =
+                trackPaddingLeft +
+                ((tick - min) / (max - min)) * effectiveWidth;
               return (
                 <View
                   key={i}
@@ -480,12 +523,14 @@ export default function Slider({
               );
             })}
           </View>
-        )}
+        ) : null}
 
         {/* --- ПОЛЗУНОК --- */}
         <View
+          pointerEvents="none"
           style={[
             styles.thumb,
+            !thumbImage && styles.thumbShadow,
             {
               left: thumbLeft,
               width: tWidth,
@@ -496,21 +541,22 @@ export default function Slider({
             },
             thumbStyle,
           ]}
-          {...panResponder.panHandlers}
         >
-          {thumbImage && (
+          {thumbImage ? (
             <Image
               source={thumbImage}
               style={[styles.thumbImage, thumbImageStyle]}
               resizeMode="contain"
             />
-          )}
+          ) : null}
         </View>
-      </Pressable>
+      </View>
 
       {/* --- ТЕКУЩЕЕ ЗНАЧЕНИЕ --- */}
-      {showCurrentValue && (
-        <View style={styles.valueContainer}>
+      {showCurrentValue ? (
+        <View
+          style={showScale ? styles.valueContainerWithScale : styles.valueContainer}
+        >
           <Text
             style={[styles.value, { color: theme.colors.text }, valueTextStyle]}
           >
@@ -519,46 +565,83 @@ export default function Slider({
               : internalValue.toFixed(1)}
           </Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 }
 
-/* ===========================================================================
-   ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ
-===========================================================================
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "column",
+    alignItems: "center",
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  trackContainer: {
+    width: "100%",
+    justifyContent: "center",
+  },
+  trackLayer: {
+    position: "absolute",
+    left: 0,
+    top: "50%",
+  },
+  overlayLayer: {
+    position: "absolute",
+    right: 0,
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
+    top: "50%",
+  },
+  thumb: {
+    position: "absolute",
+    justifyContent: "center",
+    alignItems: "center",
+    top: "50%",
+  },
+  thumbShadow: {
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  thumbImage: {
+    width: "100%",
+    height: "100%",
+  },
+  valueContainer: {
+    marginTop: -5,
+  },
+  valueContainerWithScale: {
+    marginTop: 15,
+  },
+  value: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  scaleText: {
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  scaleAbsoluteContainer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 40,
+  },
+  scaleItemAbsolute: {
+    position: "absolute",
+    alignItems: "center",
+  },
+  tickCentered: {
+    width: 2,
+    height: 18,
+    marginBottom: 10,
+    marginTop: 2,
+  },
+});
 
-1. ОБЫЧНЫЙ АУДИО СЛАЙДЕР С БЛОКИРОВКОЙ
-   <Slider 
-      value={position}
-      max={duration}
-      disabled={isLocked} // Если true, слайдер двигается сам, но не реагирует на пальцы
-      onFinish={(val) => TrackPlayer.seekTo(val)}
-   />
-
-2. СЛАЙДЕР С КАРТИНКОЙ И ВУАЛЬЮ (Аудио волна)
-   <Slider 
-      trackImage={require('./assets/sound-wave.png')} 
-      trackHeight={30}
-      overlayColor="rgba(0,0,0, 0.6)" // Затемняем "будущее"
-      thumbImage={require('./assets/knob.png')}
-   />
-
-3. "ТЕРМОМЕТР" (Тонкая линия внутри стеклянной трубки)
-   <Slider 
-      trackImage={require('./assets/glass-tube.png')} 
-      trackHeight={24}
-      fillHeight={8}              // Жидкость тоньше трубки
-      activeColor="red"           // Цвет жидкости
-      inactiveColor="#eee"        // Цвет фона внутри трубки
-      thumbColor="red"
-   />
-
-4. ГРАДИЕНТНЫЙ ПОЛЗУНОК (Без оверлея)
-   <Slider 
-      trackImage={require('./assets/rainbow-gradient.png')} 
-      trackHeight={12}
-      activeColor="transparent"   // Убираем цвет, чтобы видеть градиент
-      overlayColor="rgba(255,255,255, 0.8)" // Белая шторка скрывает градиент справа
-   />
-*/
+export default memo(Slider);

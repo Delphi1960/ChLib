@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { memo, ReactNode } from 'react';
 import {
   View,
   Text,
@@ -9,30 +9,42 @@ import {
   StyleProp,
 } from 'react-native';
 import Icon from '../Icon';
+import Divider from '../Divider';
+import { useTheme } from '../../theme/chlibTheme';
 
 /**
  * Пропсы компонента элемента списка ListItem.
  */
 export interface ListItemProps {
   /**
-   * Заголовок элемента списка (строка или ReactNode).
+   * Заголовок элемента списка (строка или кастомный ReactNode).
    */
   title: ReactNode;
 
   /**
-   * Стили текста заголовка (если title - строка).
+   * Стили текста заголовка (применяются, если `title` передан строкой).
    */
   titleStyle?: StyleProp<TextStyle>;
 
   /**
-   * Подзаголовок / описание (строка или ReactNode).
+   * Максимальное количество строк заголовка (обрезка с `...`).
+   */
+  titleNumberOfLines?: number;
+
+  /**
+   * Подзаголовок / описание (строка или кастомный ReactNode).
    */
   description?: ReactNode;
 
   /**
-   * Стили текста описания (если description - строка).
+   * Стили текста описания (применяются, если `description` передан строкой).
    */
   descriptionStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Максимальное количество строк описания (обрезка с `...`).
+   */
+  descriptionNumberOfLines?: number;
 
   /**
    * Имя векторной иконки слева.
@@ -40,18 +52,18 @@ export interface ListItemProps {
   leftIcon?: string;
 
   /**
-   * Размер векторной иконки слева.
+   * Размер векторной иконки слева в пикселях.
    * @default 24
    */
   leftIconSize?: number;
 
   /**
-   * Цвет векторной иконки слева.
+   * Цвет векторной иконки слева (по умолчанию `theme.colors.icon`).
    */
   leftIconColor?: string;
 
   /**
-   * Стили векторной иконки слева.
+   * Дополнительные стили векторной иконки слева.
    */
   leftIconStyle?: StyleProp<TextStyle>;
 
@@ -62,40 +74,75 @@ export interface ListItemProps {
   left?: ReactNode;
 
   /**
-   * Имя векторной иконки справа.
+   * Имя векторной иконки справа (например, `'chevron-right'`).
    */
   rightIcon?: string;
 
   /**
-   * Размер векторной иконки справа.
+   * Размер векторной иконки справа в пикселях.
    * @default 24
    */
   rightIconSize?: number;
 
   /**
-   * Цвет векторной иконки справа.
+   * Цвет векторной иконки справа (по умолчанию `theme.colors.icon`).
    */
   rightIconColor?: string;
 
   /**
-   * Стили векторной иконки справа.
+   * Дополнительные стили векторной иконки справа.
    */
   rightIconStyle?: StyleProp<TextStyle>;
 
   /**
-   * Кастомный элемент справа (компонент, бейдж, переключатель Switch).
+   * Кастомный элемент справа (бейдж, переключатель `Switch`, кнопка).
    * Имеет приоритет над `rightIcon`.
    */
   right?: ReactNode;
 
   /**
    * Коллбек при нажатии на элемент списка.
-   * Если передан, элемент становится кликабельным (Pressable).
+   * Если передан, элемент становится кликабельным (`Pressable`).
    */
   onPress?: () => void;
 
   /**
-   * Стили контейнера элемента.
+   * Коллбек при долгом нажатии на элемент списка.
+   */
+  onLongPress?: () => void;
+
+  /**
+   * Отключает взаимодействие с элементом и визуально приглушает его.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
+   * Показывать ли горизонтальный разделитель (`Divider`) под элементом.
+   * @default false
+   */
+  showDivider?: boolean;
+
+  /**
+   * Цвет нижнего разделителя (при `showDivider={true}`).
+   */
+  dividerColor?: string;
+
+  /**
+   * Толщина нижнего разделителя в пикселях.
+   * @default 1
+   */
+  dividerHeight?: number;
+
+  /**
+   * Вертикальные внутренние отступы строки в пикселях.
+   * Перекрывается, если `paddingVertical` явно задан в `style`.
+   * @default 8
+   */
+  paddingVertical?: number;
+
+  /**
+   * Стили контейнера строки элемента.
    */
   style?: StyleProp<ViewStyle>;
 
@@ -104,18 +151,29 @@ export interface ListItemProps {
    */
   contentStyle?: StyleProp<ViewStyle>;
 
-  paddingVertical?: number;
+  /**
+   * Описание для скринридеров (TalkBack / VoiceOver).
+   */
+  accessibilityLabel?: string;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
 /**
- * Компонент строки списка (ListItem).
- * Поддерживает кастомные элементы слева и справа, описания и нажатия.
+ * Компонент строки списка (`List.Item`).
+ * Поддерживает иконки и кастомные слоты слева/справа, описание, нажатия,
+ * состояние `disabled`, встроенный `Divider` и автоматическую адаптацию к теме.
  */
-export default function ListItem({
+function ListItem({
   title,
   titleStyle,
+  titleNumberOfLines,
   description,
   descriptionStyle,
+  descriptionNumberOfLines,
   leftIcon,
   leftIconSize = 24,
   leftIconColor,
@@ -127,10 +185,20 @@ export default function ListItem({
   rightIconStyle,
   right,
   onPress,
+  onLongPress,
+  disabled = false,
+  showDivider = false,
+  dividerColor,
+  dividerHeight = 1,
+  paddingVertical = 8,
   style,
   contentStyle,
-  paddingVertical = 5,
+  accessibilityLabel,
+  testID,
 }: ListItemProps) {
+  const { theme } = useTheme();
+  const isInteractive = Boolean(onPress || onLongPress);
+
   // Рендер левой части: кастомный слот `left` или векторная иконка `leftIcon`
   const renderLeft = () => {
     if (left) return <View style={styles.leftContainer}>{left}</View>;
@@ -140,7 +208,7 @@ export default function ListItem({
           <Icon
             name={leftIcon}
             size={leftIconSize}
-            color={leftIconColor}
+            color={leftIconColor ?? theme.colors.icon}
             style={leftIconStyle}
           />
         </View>
@@ -158,7 +226,7 @@ export default function ListItem({
           <Icon
             name={rightIcon}
             size={rightIconSize}
-            color={rightIconColor}
+            color={rightIconColor ?? theme.colors.icon}
             style={rightIconStyle}
           />
         </View>
@@ -170,7 +238,14 @@ export default function ListItem({
   // Рендер заголовка
   const renderTitle = () => {
     if (typeof title === 'string') {
-      return <Text style={[styles.title, titleStyle]}>{title}</Text>;
+      return (
+        <Text
+          numberOfLines={titleNumberOfLines}
+          style={[styles.title, { color: theme.colors.text }, titleStyle]}
+        >
+          {title}
+        </Text>
+      );
     }
     return title;
   };
@@ -180,7 +255,14 @@ export default function ListItem({
     if (!description) return null;
     if (typeof description === 'string') {
       return (
-        <Text style={[styles.description, descriptionStyle]}>
+        <Text
+          numberOfLines={descriptionNumberOfLines}
+          style={[
+            styles.description,
+            { color: theme.colors.secondaryText },
+            descriptionStyle,
+          ]}
+        >
           {description}
         </Text>
       );
@@ -188,8 +270,16 @@ export default function ListItem({
     return description;
   };
 
-  const content = (
-    <View style={[styles.container, style, { paddingVertical }]}>
+  // paddingVertical идёт ДО style, чтобы пользователь мог переопределить его через style
+  const rowContent = (
+    <View
+      style={[
+        styles.container,
+        { paddingVertical },
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
       {renderLeft()}
       <View style={[styles.content, contentStyle]}>
         {renderTitle()}
@@ -199,35 +289,53 @@ export default function ListItem({
     </View>
   );
 
-  if (onPress) {
-    return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.pressable,
-          pressed && styles.pressed,
-        ]}
-      >
-        {content}
-      </Pressable>
-    );
-  }
+  return (
+    <View testID={testID} style={styles.wrapper}>
+      {isInteractive ? (
+        <Pressable
+          onPress={onPress}
+          onLongPress={onLongPress}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={
+            accessibilityLabel ?? (typeof title === 'string' ? title : undefined)
+          }
+          accessibilityState={{ disabled }}
+          style={({ pressed }) => [
+            styles.pressable,
+            !disabled && pressed && styles.pressed,
+          ]}
+        >
+          {rowContent}
+        </Pressable>
+      ) : (
+        rowContent
+      )}
 
-  return content;
+      {showDivider ? (
+        <Divider color={dividerColor} height={dividerHeight} />
+      ) : null}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    width: '100%',
+  },
   pressable: {
     width: '100%',
   },
   pressed: {
     opacity: 0.7,
   },
+  disabled: {
+    opacity: 0.5,
+  },
   container: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    // paddingVertical: 10,
     paddingHorizontal: 12,
   },
   leftContainer: {
@@ -246,11 +354,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    color: '#212121',
   },
   description: {
     fontSize: 13,
-    color: '#757575',
     marginTop: 2,
   },
 });
+
+export default memo(ListItem);

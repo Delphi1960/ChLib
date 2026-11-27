@@ -1,89 +1,102 @@
-// Темная тема
+/**
+ * Тёмная тема библиотеки ChLib.
+ * Сбалансированный контраст на нейтральном тёмном фоне (#121418) с синим акцентом (#3B82F6 / #60A5FA).
+ */
 export const darkTheme = {
     mode: "dark",
     colors: {
         // Основные цвета
-        background: "#121212", // Очень темный фон
-        primary: "#66BB6A", // Средне-яркий зеленый для контраста
-        secondary: "#328361ff", // Оставил тот же, он достаточно темный
-        tertiary: "#5E35B1",
-        text: "#FFFFFF", // Белый текст
-        itemText: "#f7e707ff",
-        itemIcon: "#f7e707ff",
-        secondaryText: "#BDBDBD", // Светло-серый
-        icon: "#E0E0E0", // Светлые иконки
-        divider: "#E0E0E0", // Яркий, контрастный светло-серый для темного фона
+        background: "#121418", // Основной тёмный фон
+        surface: "#1C1F26", // Фон карточек и списков (List)
+        primary: "#3B82F6", // Главный акцент (контрастный синий)
+        secondary: "#14B8A6", // Дополнительный акцент (бирюзовый)
+        tertiary: "#A78BFA", // Третичный акцент (мягкий фиолетовый)
+        text: "#F3F4F6", // Основной текст (мягкий белый)
+        secondaryText: "#9CA3AF", // Второстепенный текст / подзаголовки
+        itemText: "#E5E7EB", // Текст элементов списков
+        itemIcon: "#9CA3AF", // Иконки элементов списков
+        icon: "#D1D5DB", // Базовый цвет иконок
+        divider: "#2D333B", // Аккуратный разделитель без резкого контраста
         // Кнопки ======================================================
         button: {
-            primaryBackground: "#6cd9faff", // Синий, как в светлой теме
-            disabledBackground: "#615f5f",
-            activeBackground: "#4CAF50", // Темнее при нажатии
-            normalBackground: "#424242", // Средний серый
-            borderColor: "#66BB6A",
-            textColor: "#131212", // Белый текст на синей кнопке
-            disabledBorderColor: "#616161",
-            disabledTextColor: "#757575",
-            iconColor: "#66BB6A",
-            iconDisabledColor: "#757575",
-            outlinedTextColor: "#66BB6A",
-            textModeTextColor: "#66BB6A",
-            containedTextColor: "#FFFFFF",
-            outlinedBorderColor: "#66BB6A",
-            error: "#f80505ff", // Красный для ошибок
+            primaryBackground: "#3B82F6", // Заливка основной кнопки (contained)
+            activeBackground: "#2563EB", // Нажатое состояние
+            normalBackground: "#1E293B", // Фон обычной кнопки
+            disabledBackground: "#272B33", // Фон отключённой кнопки
+            borderColor: "#3B82F6",
+            outlinedBorderColor: "#60A5FA",
+            disabledBorderColor: "#374151",
+            textColor: "#FFFFFF", // Белый текст на цветных кнопках (в т.ч. ChModal)
+            containedTextColor: "#FFFFFF", // Текст contained-кнопки
+            outlinedTextColor: "#60A5FA", // Светло-синий текст outlined-кнопки
+            textModeTextColor: "#60A5FA", // Светло-синий текст text-кнопки
+            disabledTextColor: "#6B7280", // Текст отключённой кнопки
+            iconColor: "#60A5FA",
+            iconDisabledColor: "#6B7280",
+            error: "#EF4444", // Цвет ошибок и Badge по умолчанию
         },
-        // Чекбокс ======================================================
+        // Чекбокс и RadioButton =======================================
         checkbox: {
-            uncheckedColor: "#616161",
-            checkedColor: "#66BB6A", // Активный: ЗЕЛЕНЫЙ
-            disabledColor: "#757575",
-            labelColor: "#FFFFFF",
-            borderColor: "#616161",
+            checkedColor: "#60A5FA", // Активное состояние
+            uncheckedColor: "#6B7280", // Неактивное состояние
+            disabledColor: "#4B5563", // Отключённое состояние
+            labelColor: "#F3F4F6", // Цвет подписи
+            borderColor: "#4B5563", // Рамка контейнера
         },
-        // Modal ======================================================
+        // Модальное окно ==============================================
         modal: {
-            background: "#212121", // Слегка светлее фона
-            border: "#424242",
+            background: "#1C1F26", // Чуть светлее основного фона для глубины
+            border: "#2D333B",
             button: {
-                ignore: "#BDBDBD",
-                yes: "#66BB6A",
-                no: "#C62828",
-                text: "#FFFFFF",
+                ignore: "#4B5563", // Нейтральная кнопка (Игнорировать)
+                yes: "#22C55E", // Подтверждение (Да / ОК)
+                no: "#EF4444", // Отмена / Удаление (Нет)
+                text: "#F3F4F6", // Заголовок и текст сообщения в модалке
             },
         },
-        // INPUT ======================================================
+        // Поле ввода (Input) ==========================================
         input: {
-            border: "#616161",
-            background: "#212121",
-            text: "#FFFFFF",
-            placeholder: "#757575",
+            border: "#374151",
+            background: "#1C1F26",
+            text: "#F3F4F6",
+            placeholder: "#6B7280",
         },
-        // TAB ======================================================
+        // Вкладки (Tabs) ==============================================
         tab: {
-            background: "#121212",
-            activeItemBackground: "#66BB6A1A", // Полупрозрачный зеленый для выделения
-            activeItemText: "#6cd9faff", // Текст активного таба
-            activeItemIcon: "#6cd9faff",
-            itemText: "#BDBDBD",
-            itemIcon: "#BDBDBD",
-            viewItem: "#424242",
+            background: "#181B20", // Тёмная панель вкладок
+            activeItemBackground: "#3B82F61F", // Мягкая синяя подсветка активной вкладки
+            activeItemText: "#60A5FA",
+            activeItemIcon: "#60A5FA",
+            itemText: "#9CA3AF",
+            itemIcon: "#9CA3AF",
+            viewItem: "#2D333B",
         },
+        // Слайдер (Slider) ============================================
         slider: {
-            activeColor: "#66BB6A",
-            inactiveColor: "#616161",
-            thumbColor: "#FFFFFF",
+            activeColor: "#60A5FA",
+            inactiveColor: "#374151",
+            thumbColor: "#F9FAFB",
         },
+        // Прогресс-бар (ProgressBar) ==================================
         progress: {
-            activeColor: "#66BB6A",
-            secondaryActiveColor: "#4CAF50",
-            inactiveColor: "#424242",
+            activeColor: "#60A5FA",
+            secondaryActiveColor: "#3B82F6",
+            inactiveColor: "#2D333B",
         },
+        // Переключатель (ButtonSwitch) ================================
         buttonSwitch: {
-            colorIconOff: "#BDBDBD",
-            colorIconOn: "#6cd9faff",
+            colorIconOff: "#6B7280",
+            colorIconOn: "#60A5FA",
         },
+        // Бейдж (Badge) ===============================================
+        badge: {
+            background: "#EF4444",
+            text: "#FFFFFF",
+        },
+        // Градиенты ===================================================
         gradient: {
-            colorPrimary: ["#1e1e1eff", "#2a2a2aff"],
-            colorSecondary: ["#2a2a2aff", "#3c3c3cff"],
+            colorPrimary: ["#181B20", "#222730"],
+            colorSecondary: ["#1E242B", "#2A323D"],
         },
     },
 };

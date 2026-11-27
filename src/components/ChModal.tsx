@@ -1,4 +1,4 @@
-import React, { JSX } from "react";
+import React, { memo, ReactNode } from "react";
 import {
   Modal,
   View,
@@ -6,45 +6,178 @@ import {
   Pressable,
   ViewStyle,
   TextStyle,
+  StyleProp,
   StyleSheet,
-  Dimensions,
-  GestureResponderEvent,
 } from "react-native";
 import Button from "./Button";
 import { useTheme } from "../theme/chlibTheme";
 
-const { width } = Dimensions.get("window");
-
-type Props = {
+/**
+ * Пропсы компонента модального окна ChModal.
+ */
+export interface ChModalProps {
+  /**
+   * Управляет видимостью модального окна.
+   */
   visible: boolean;
-  modalStyle?: ViewStyle;
-  title?: string;
-  message?: string;
-  titleStyle?: TextStyle;
-  messageStyle?: TextStyle;
-  confirmText?: string;
-  cancelText?: string;
-  noText?: string;
-  ignoreText?: string;
-  textButtonStyle?: TextStyle;
-  buttonStyleConfirm?: ViewStyle;
-  buttonStyleNo?: ViewStyle;
-  buttonStyleCancel?: ViewStyle;
-  buttonStyleIgnore?: ViewStyle;
-  iconColor?: string;
-  iconCoonfirm?: string;
-  iconNo?: string;
-  iconCancel?: string;
-  iconIgnore?: string;
-  onConfirm?: () => void;
-  onNo?: () => void;
-  onCancel?: () => void;
-  onIgnore?: () => void;
-  children?: JSX.Element;
-};
 
-export default function ChModal({
+  /**
+   * Тип анимации появления модального окна.
+   * @default 'slide'
+   */
+  animationType?: "none" | "slide" | "fade";
+
+  /**
+   * Цвет полупрозрачного затемнения позади модального окна.
+   * Передайте `'transparent'`, чтобы убрать затемнение.
+   * @default 'rgba(0, 0, 0, 0.5)'
+   */
+  backdropColor?: string;
+
+  /**
+   * Закрывать ли модальное окно при нажатии на затемнённый фон снаружи
+   * (вызывает `onCancel` или `onIgnore`).
+   * @default false
+   */
+  closeOnBackdropPress?: boolean;
+
+  /**
+   * Заголовок модального окна.
+   */
+  title?: string;
+
+  /**
+   * Текст сообщения внутри модального окна.
+   */
+  message?: string;
+
+  /**
+   * Стили контейнера (карточки) модального окна.
+   */
+  modalStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили заголовка.
+   */
+  titleStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Стили текста сообщения.
+   */
+  messageStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Текст кнопки подтверждения (`onConfirm`).
+   * @default 'Да'
+   */
+  confirmText?: string;
+
+  /**
+   * Текст кнопки отмены (`onCancel`).
+   * @default 'Отменить'
+   */
+  cancelText?: string;
+
+  /**
+   * Текст кнопки отказа (`onNo`).
+   * @default 'Нет'
+   */
+  noText?: string;
+
+  /**
+   * Общие стили текста на кнопках действий.
+   */
+  textButtonStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Стили кнопки подтверждения.
+   */
+  buttonStyleConfirm?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили кнопки отказа (`onNo`).
+   */
+  buttonStyleNo?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили кнопки отмены (`onCancel`).
+   */
+  buttonStyleCancel?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили круглой кнопки закрытия в углу (`onIgnore`).
+   */
+  buttonStyleIgnore?: StyleProp<ViewStyle>;
+
+  /**
+   * Цвет иконок на кнопках действий (по умолчанию `theme.colors.button.textColor`).
+   */
+  iconColor?: string;
+
+  /**
+   * Имя иконки кнопки подтверждения.
+   * @default 'check-all'
+   */
+  iconConfirm?: string;
+
+  /**
+   * Алиас для `iconConfirm` (сохранен для обратной совместимости).
+   */
+  iconCoonfirm?: string;
+
+  /**
+   * Имя иконки кнопки отказа (`onNo`).
+   * @default 'close-thick'
+   */
+  iconNo?: string;
+
+  /**
+   * Имя иконки кнопки отмены (`onCancel`).
+   * @default 'cancel'
+   */
+  iconCancel?: string;
+
+  /**
+   * Обработчик кнопки подтверждения (при передаче отображается кнопка `confirmText`).
+   */
+  onConfirm?: () => void;
+
+  /**
+   * Обработчик кнопки отказа (при передаче отображается кнопка `noText`).
+   */
+  onNo?: () => void;
+
+  /**
+   * Обработчик кнопки отмены (при передаче отображается кнопка `cancelText` и привязывается к системной кнопке «Назад»).
+   */
+  onCancel?: () => void;
+
+  /**
+   * Обработчик круглой кнопки закрытия `×` в левом верхнем углу окна.
+   */
+  onIgnore?: () => void;
+
+  /**
+   * Произвольное содержимое, отображаемое внутри модального окна под сообщением.
+   */
+  children?: ReactNode;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
+}
+
+/**
+ * Универсальное модальное окно с поддержкой заголовка, сообщения, произвольного контента (`children`),
+ * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
+ * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
+ */
+function ChModal({
   visible,
+  animationType = "slide",
+  backdropColor = "rgba(0, 0, 0, 0.5)",
+  closeOnBackdropPress = false,
   modalStyle,
   title,
   message,
@@ -53,228 +186,275 @@ export default function ChModal({
   confirmText = "Да",
   cancelText = "Отменить",
   noText = "Нет",
-  ignoreText = "Игнорировать",
   textButtonStyle,
   buttonStyleConfirm,
   buttonStyleNo,
   buttonStyleCancel,
   buttonStyleIgnore,
   iconColor,
+  iconConfirm,
   iconCoonfirm,
   iconNo,
   iconCancel,
-  iconIgnore,
   onConfirm,
   onNo,
   onCancel,
   onIgnore,
   children,
-}: Props) {
+  testID,
+}: ChModalProps) {
   const { theme } = useTheme();
-
-  const styles = StyleSheet.create({
-    overlay: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    defaultModalStyle: {
-      width: width * 0.8,
-      backgroundColor: theme.colors.modal.background,
-      borderRadius: 16,
-      borderColor: theme.colors.modal.border,
-      borderWidth: 2,
-      padding: 20,
-      elevation: 5,
-      position: "relative",
-    },
-    ignoreButton: {
-      position: "absolute",
-      top: -10,
-      left: -10,
-      width: 40,
-      height: 40,
-      justifyContent: "center",
-      alignItems: "center",
-      borderRadius: 20,
-      backgroundColor: theme.colors.modal.button.ignore,
-      zIndex: 999,
-      elevation: 10,
-    },
-    ignoreText: {
-      fontSize: 32,
-      fontWeight: "bold",
-      color: "red",
-      lineHeight: 32,
-    },
-    buttonsContainer: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      justifyContent: "center",
-      gap: 10,
-      marginTop: 20,
-    },
-    buttonText: {
-      color: theme.colors.button.textColor,
-      fontSize: 16,
-      fontWeight: "bold",
-    },
-    pressed: {
-      opacity: 0.7,
-    },
-    title: {
-      fontSize: 20,
-      textAlign: "center",
-      fontWeight: "bold",
-      color: theme.colors.modal.button.text,
-      marginTop: onIgnore ? 10 : 0,
-    },
-    message: {
-      fontSize: 16,
-      textAlign: "center",
-      marginBottom: 10,
-      paddingTop: 10,
-      color: theme.colors.modal.button.text,
-    },
-    buttonStyleConfirm: {
-      minWidth: 70,
-      backgroundColor: theme.colors.modal.button.yes,
-    },
-    buttonStyleNo: {
-      minWidth: 70,
-      backgroundColor: theme.colors.modal.button.no,
-    },
-    buttonStyleCancel: {
-      minWidth: 70,
-      backgroundColor: theme.colors.modal.button.no,
-    },
-    buttonStyleIgnore: {
-      minWidth: 70,
-      backgroundColor: theme.colors.modal.button.no,
-    },
-  });
-
-  // Обертка для onConfirm
-  const handleConfirm = (event: GestureResponderEvent) => {
-    if (onConfirm) onConfirm();
-  };
-
-  // Обертка для onNo
-  const handleNo = (event: GestureResponderEvent) => {
-    if (onNo) onNo();
-  };
-
-  // Обертка для onCancel
-  const handleCancel = (event: GestureResponderEvent) => {
-    if (onCancel) onCancel();
-  };
-
-  // Обертка для onIgnore
-  const handleIgnore = (event: GestureResponderEvent) => {
-    if (onIgnore) onIgnore();
-  };
 
   const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
   const isStackedList = buttonCount >= 3;
-  const isParallelList = buttonCount === 2; // Настоящее условие для flex: 1
+  const isParallelList = buttonCount === 2;
+
+  const resolvedIconConfirm = iconConfirm ?? iconCoonfirm ?? "check-all";
+  const resolvedIconColor = iconColor || theme.colors.button.textColor;
+  const dismissHandler = onCancel || onIgnore;
 
   return (
     <Modal
-      transparent={true}
+      transparent
       visible={visible}
-      animationType="slide"
-      onRequestClose={onCancel}
+      animationType={animationType}
+      onRequestClose={dismissHandler}
     >
-      <View style={styles.overlay}>
-        <View style={[styles.defaultModalStyle, modalStyle].filter(Boolean)}>
-          {onIgnore && (
+      <View style={[styles.overlay, { backgroundColor: backdropColor }]}>
+        {/* Невидимая область фона для закрытия по тапу снаружи */}
+        {closeOnBackdropPress && dismissHandler ? (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={dismissHandler}
+            accessibilityLabel="Закрыть модальное окно"
+          />
+        ) : null}
+
+        <View
+          testID={testID}
+          style={[
+            styles.defaultModalStyle,
+            {
+              backgroundColor: theme.colors.modal.background,
+              borderColor: theme.colors.modal.border,
+            },
+            modalStyle,
+          ]}
+        >
+          {/* Круглая кнопка закрытия (×) в углу */}
+          {onIgnore ? (
             <Pressable
               onPress={onIgnore}
-              style={({ pressed }: { pressed: boolean }) => [
+              accessibilityRole="button"
+              accessibilityLabel="Закрыть"
+              style={({ pressed }) => [
                 styles.ignoreButton,
+                { backgroundColor: theme.colors.modal.button.ignore },
                 buttonStyleIgnore,
                 pressed && styles.pressed,
               ]}
             >
               <Text style={styles.ignoreText}>×</Text>
             </Pressable>
-          )}
+          ) : null}
 
-          {(title || message) && (
+          {/* Заголовок и сообщение */}
+          {(title || message) ? (
             <View>
-              {title && <Text style={[styles.title, titleStyle]}>{title}</Text>}
-              {message && (
-                <Text style={[styles.message, messageStyle]}>{message}</Text>
-              )}
+              {title ? (
+                <Text
+                  style={[
+                    styles.title,
+                    {
+                      color: theme.colors.modal.button.text,
+                      marginTop: onIgnore ? 10 : 0,
+                    },
+                    titleStyle,
+                  ]}
+                >
+                  {title}
+                </Text>
+              ) : null}
+              {message ? (
+                <Text
+                  style={[
+                    styles.message,
+                    { color: theme.colors.modal.button.text },
+                    messageStyle,
+                  ]}
+                >
+                  {message}
+                </Text>
+              ) : null}
             </View>
-          )}
+          ) : null}
 
-          {/* Если передали children — показываем их */}
+          {/* Пользовательский контент */}
           {children}
 
-          {/* Кнопки рендерим только если есть хотя бы один обработчик */}
-          {buttonCount > 0 && (
+          {/* Панель кнопок (1 — по центру, 2 — в ряд с flex: 1, 3 — вертикально) */}
+          {buttonCount > 0 ? (
             <View
               style={[
                 styles.buttonsContainer,
-                isStackedList && {
-                  flexDirection: "column",
-                  alignItems: "stretch",
-                },
+                isStackedList && styles.stackedButtons,
               ]}
             >
-              {onConfirm && (
+              {onConfirm ? (
                 <Button
                   title={confirmText}
                   buttonStyle={[
-                    styles.buttonStyleConfirm,
+                    styles.actionButton,
+                    {
+                      backgroundColor: theme.colors.modal.button.yes,
+                      borderColor: theme.colors.modal.button.yes,
+                    },
+                    isParallelList && styles.parallelButton,
                     buttonStyleConfirm,
-                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
                   ]}
-                  textStyle={[styles.buttonText, textButtonStyle]}
-                  onPress={handleConfirm}
-                  iconName={iconCoonfirm || "check-all"}
-                  iconColor={iconColor || theme.colors.button.textColor}
+                  textStyle={[
+                    styles.buttonText,
+                    { color: theme.colors.button.textColor },
+                    textButtonStyle,
+                  ]}
+                  onPress={onConfirm}
+                  iconName={resolvedIconConfirm}
+                  iconColor={resolvedIconColor}
                   iconFamily="MaterialDesignIcons"
                   iconSize={20}
                 />
-              )}
-              {onCancel && (
+              ) : null}
+
+              {onCancel ? (
                 <Button
                   title={cancelText}
                   buttonStyle={[
-                    styles.buttonStyleCancel,
-                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
-                    buttonStyleCancel ?? {},
+                    styles.actionButton,
+                    {
+                      backgroundColor: theme.colors.modal.button.no,
+                      borderColor: theme.colors.modal.button.no,
+                    },
+                    isParallelList && styles.parallelButton,
+                    buttonStyleCancel,
                   ]}
-                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
-                  onPress={handleCancel}
+                  textStyle={[
+                    styles.buttonText,
+                    { color: theme.colors.button.textColor },
+                    textButtonStyle,
+                  ]}
+                  onPress={onCancel}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconCancel || "cancel"}
-                  iconColor={iconColor || theme.colors.button.textColor}
+                  iconColor={resolvedIconColor}
                   iconSize={20}
                 />
-              )}
-              {onNo && (
+              ) : null}
+
+              {onNo ? (
                 <Button
                   title={noText}
                   buttonStyle={[
-                    styles.buttonStyleNo,
-                    isParallelList ? { flex: 1 } : {}, // Изменено здесь
-                    buttonStyleNo ?? {},
+                    styles.actionButton,
+                    {
+                      backgroundColor: theme.colors.modal.button.no,
+                      borderColor: theme.colors.modal.button.no,
+                    },
+                    isParallelList && styles.parallelButton,
+                    buttonStyleNo,
                   ]}
-                  textStyle={[styles.buttonText, textButtonStyle ?? {}]}
-                  onPress={handleNo}
+                  textStyle={[
+                    styles.buttonText,
+                    { color: theme.colors.button.textColor },
+                    textButtonStyle,
+                  ]}
+                  onPress={onNo}
                   iconFamily="MaterialDesignIcons"
                   iconName={iconNo || "close-thick"}
-                  iconColor={iconColor || theme.colors.button.textColor}
+                  iconColor={resolvedIconColor}
                   iconSize={20}
                 />
-              )}
+              ) : null}
             </View>
-          )}
+          ) : null}
         </View>
       </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  defaultModalStyle: {
+    width: "90%",
+    maxWidth: 420,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    elevation: 6,
+    position: "relative",
+  },
+  ignoreButton: {
+    position: "absolute",
+    top: -12,
+    left: -12,
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 18,
+    zIndex: 999,
+    elevation: 10,
+  },
+  ignoreText: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    lineHeight: 26,
+    includeFontPadding: false,
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 10,
+    marginTop: 20,
+  },
+  stackedButtons: {
+    flexDirection: "column",
+    flexWrap: "nowrap",
+    alignItems: "stretch",
+    alignSelf: "center",
+    width: "80%",
+  },
+  actionButton: {
+    minWidth: 70,
+  },
+  parallelButton: {
+    flex: 1,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  title: {
+    fontSize: 20,
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+  message: {
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 10,
+    paddingTop: 10,
+  },
+});
+
+export default memo(ChModal);

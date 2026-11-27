@@ -5,9 +5,10 @@ export declare const themes: {
 export type ThemeName = keyof typeof themes;
 export type Theme = (typeof themes)[ThemeName];
 export type ThemeStyle = {
-    mode: string;
+    mode: "light" | "dark";
     colors: {
         background: string;
+        surface: string;
         primary: string;
         secondary: string;
         tertiary: string;
@@ -79,6 +80,10 @@ export type ThemeStyle = {
         buttonSwitch: {
             colorIconOff: string;
             colorIconOn: string;
+        };
+        badge: {
+            background: string;
+            text: string;
         };
         gradient: {
             colorPrimary: string[];

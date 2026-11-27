@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { memo, ReactNode, useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Icon from '../Icon';
 import Divider from '../Divider';
+import { useTheme } from '../../theme/chlibTheme';
 
 /**
  * Тип функции рендера для кастомных слотов (left, right, title, description).
@@ -151,9 +152,26 @@ export interface ListAccordionProps {
   expanded?: boolean;
 
   /**
+   * Начальное состояние раскрытия для неконтролируемого режима (когда `expanded` не передан).
+   * @default false
+   */
+  defaultExpanded?: boolean;
+
+  /**
+   * Отключает нажатие на шапку аккордеона и визуально приглушает её.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
    * Коллбек при нажатии на заголовок (шапку) аккордеона.
    */
   onPress?: () => void;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 
   /**
    * Стили внешнего контейнера всего компонента.
@@ -186,14 +204,14 @@ export interface ListAccordionProps {
  * Поддерживает кастомные заголовки, описания, слоты слева/справа,
  * гибкую настройку шеврона и встроенный разделитель.
  */
-export default function ListAccordion({
+function ListAccordion({
   title,
   titleStyle,
   description,
   descriptionStyle,
   icon,
   iconSize = 24,
-  iconColor = '#333',
+  iconColor,
   iconStyle,
   iconPosition = 'left',
   left,
@@ -208,15 +226,21 @@ export default function ListAccordion({
   dividerColor,
   dividerHeight,
   expanded: expandedProp,
+  defaultExpanded = false,
+  disabled = false,
   onPress,
+  testID,
   style,
   headerStyle,
   titleContainerStyle,
   childrenContainerStyle,
   children,
 }: ListAccordionProps) {
+  const { theme } = useTheme();
+  const resolvedIconColor = iconColor ?? theme.colors.icon;
+
   // Внутреннее состояние раскрытия (для неконтролируемого режима)
-  const [internalExpanded, setInternalExpanded] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
 
   // Определяем итоговое состояние: если передан expanded снаружи — используем его, иначе внутреннее
   const isExpanded = expandedProp !== undefined ? expandedProp : internalExpanded;
@@ -226,6 +250,7 @@ export default function ListAccordion({
    * Вызывает внешний коллбек onPress (если передан) и переключает внутреннее состояние (если не контролируется извне).
    */
   const handlePress = () => {
+    if (disabled) return;
     onPress?.();
     if (expandedProp === undefined) {
       setInternalExpanded(!internalExpanded);
@@ -254,7 +279,7 @@ export default function ListAccordion({
           <Icon
             name={icon}
             size={iconSize}
-            color={iconColor}
+            color={resolvedIconColor}
             style={iconStyle}
           />
         </View>
@@ -275,7 +300,11 @@ export default function ListAccordion({
       return title({ isExpanded });
     }
     if (typeof title === 'string') {
-      return <Text style={[styles.title, titleStyle]}>{title}</Text>;
+      return (
+        <Text style={[styles.title, { color: theme.colors.text }, titleStyle]}>
+          {title}
+        </Text>
+      );
     }
     return title;
   };
@@ -293,7 +322,13 @@ export default function ListAccordion({
     }
     if (typeof description === 'string') {
       return (
-        <Text style={[styles.description, descriptionStyle]}>
+        <Text
+          style={[
+            styles.description,
+            { color: theme.colors.secondaryText },
+            descriptionStyle,
+          ]}
+        >
           {description}
         </Text>
       );
@@ -317,7 +352,7 @@ export default function ListAccordion({
           <Icon
             name={icon}
             size={iconSize}
-            color={iconColor}
+            color={resolvedIconColor}
             style={iconStyle}
           />
         </View>
@@ -328,9 +363,20 @@ export default function ListAccordion({
   };
 
   return (
-    <View style={[styles.container, style]}>
+    <View testID={testID} style={[styles.container, style]}>
       {/* Кликабельная область шапки аккордеона */}
-      <Pressable onPress={handlePress} style={[styles.button, headerStyle]}>
+      <Pressable
+        onPress={handlePress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded, disabled }}
+        style={({ pressed }) => [
+          styles.button,
+          headerStyle,
+          disabled && styles.disabled,
+          !disabled && pressed && styles.pressed,
+        ]}
+      >
         <View style={styles.headerRow}>
           {/* Левая сторона: иконка/кастомный left + контейнер текстов (title и description) */}
           <View style={styles.leftContent}>
@@ -349,7 +395,7 @@ export default function ListAccordion({
                 <Icon
                   name={currentChevronName}
                   size={chevronSize}
-                  color={chevronColor ?? iconColor}
+                  color={chevronColor ?? resolvedIconColor}
                 />
               </View>
             )}
@@ -383,6 +429,12 @@ const styles = StyleSheet.create({
   // Область нажатия шапки
   button: {
     width: '100%',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   // Строка шапки с распределением левой и правой части по краям
   headerRow: {
@@ -422,12 +474,10 @@ const styles = StyleSheet.create({
   // Стандартный стиль текста заголовка
   title: {
     fontSize: 16,
-    color: '#212121',
   },
   // Стандартный стиль текста описания/подзаголовка
   description: {
     fontSize: 13,
-    color: '#757575',
     marginTop: 2,
   },
   // Контейнер дочерних элементов списка со стандартным отступом слева
@@ -436,3 +486,5 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
   },
 });
+
+export default memo(ListAccordion);

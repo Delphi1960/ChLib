@@ -1,15 +1,40 @@
-import React, { ReactElement } from "react";
-import TabViewItem from "./TabViewItem";
+import React, { ReactNode } from "react";
+import { StyleProp, ViewStyle } from "react-native";
+/**
+ * Пропсы компонента TabView.
+ */
 export interface TabViewProps {
-    /** Индекс активного таба */
+    /**
+     * Индекс активной вкладки (0, 1, 2...).
+     */
     value: number;
-    /** Функция обратного вызова при свайпе (ЭТОЙ ЧАСТИ СКОРЕЕ ВСЕГО НЕ ХВАТАЕТ) */
+    /**
+     * Коллбек при переключении вкладки свайпом.
+     */
     onChange?: (index: number) => void;
-    /** Вложенные элементы TabView.Item */
-    children: ReactElement[] | ReactElement;
+    /**
+     * Вложенные страницы (`Tabs.TabView.Item`).
+     */
+    children: ReactNode;
+    /**
+     * Разрешить переключение вкладок свайпом.
+     * @default true
+     */
+    swipeEnabled?: boolean;
+    /**
+     * Стили внешнего контейнера TabView.
+     */
+    style?: StyleProp<ViewStyle>;
 }
-declare function TabView({ value, onChange, children }: TabViewProps): React.JSX.Element;
-declare namespace TabView {
-    var Item: typeof TabViewItem;
-}
+/**
+ * Контейнер свайпаемых страниц вкладок (`Tabs.TabView`).
+ * Использует горизонтальный `ScrollView` с `pagingEnabled`, поэтому безопасно работает
+ * даже при вложении одного `TabView` внутрь другого (без конфликта `VirtualizedList`).
+ */
+declare function TabViewBase({ value, onChange, children, swipeEnabled, style, }: TabViewProps): React.JSX.Element;
+declare const TabView: React.NamedExoticComponent<TabViewProps> & {
+    readonly type: typeof TabViewBase;
+} & {
+    Item: React.MemoExoticComponent<({ tabViewContainer, style, scrollable, contentContainerStyle, showsVerticalScrollIndicator, children, testID, }: import("./TabViewItem").TabViewItemProps) => React.JSX.Element>;
+};
 export default TabView;

@@ -1,5 +1,4 @@
-// TabViewItem.tsx
-import React, { ReactNode } from 'react';
+import React, { memo, ReactNode } from 'react';
 import {
   View,
   ScrollView,
@@ -8,30 +7,66 @@ import {
   ViewStyle,
 } from 'react-native';
 
+/**
+ * Пропсы страницы контента внутри TabView (`Tabs.TabView.Item`).
+ */
 export interface TabViewItemProps {
-  /** Стили контейнера вкладки */
+  /**
+   * Стили контейнера страницы вкладки (алиас: `style`).
+   */
   tabViewContainer?: StyleProp<ViewStyle>;
-  /** Включает вертикальную прокрутку содержимого вкладки */
+
+  /**
+   * Стили контейнера страницы вкладки (стандартный проп React Native).
+   */
+  style?: StyleProp<ViewStyle>;
+
+  /**
+   * Включает вертикальную прокрутку содержимого вкладки через `ScrollView`.
+   * @default false
+   */
   scrollable?: boolean;
-  /** Стили contentContainerStyle для ScrollView (когда scrollable={true}) */
+
+  /**
+   * Стили `contentContainerStyle` для `ScrollView` (применяются при `scrollable={true}`).
+   */
   contentContainerStyle?: StyleProp<ViewStyle>;
-  /** Показывать ли вертикальный индикатор прокрутки */
+
+  /**
+   * Показывать ли вертикальный индикатор прокрутки (при `scrollable={true}`).
+   * @default true
+   */
   showsVerticalScrollIndicator?: boolean;
-  /** Содержимое вкладки */
+
+  /**
+   * Содержимое страницы вкладки.
+   */
   children: ReactNode;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
-export default function TabViewItem({
+/**
+ * Компонент одной страницы контента внутри `Tabs.TabView`.
+ * Поддерживает опциональную вертикальную прокрутку (`scrollable={true}`) с `nestedScrollEnabled`.
+ */
+function TabViewItem({
   tabViewContainer,
+  style,
   scrollable = false,
   contentContainerStyle,
   showsVerticalScrollIndicator = true,
   children,
+  testID,
 }: TabViewItemProps) {
   if (scrollable) {
     return (
       <ScrollView
-        style={[styles.tabViewContainer, tabViewContainer]}
+        testID={testID}
+        style={[styles.tabViewContainer, tabViewContainer, style]}
         contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
         nestedScrollEnabled
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
@@ -42,7 +77,12 @@ export default function TabViewItem({
   }
 
   return (
-    <View style={[styles.tabViewContainer, tabViewContainer]}>{children}</View>
+    <View
+      testID={testID}
+      style={[styles.tabViewContainer, tabViewContainer, style]}
+    >
+      {children}
+    </View>
   );
 }
 
@@ -56,3 +96,5 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
 });
+
+export default memo(TabViewItem);

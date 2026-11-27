@@ -1,22 +1,70 @@
-import React, { ReactElement, useCallback, useEffect, useRef } from "react";
-import { View, StyleSheet, ScrollView, ViewStyle, LayoutChangeEvent } from "react-native";
+import React, { memo, ReactNode, useCallback, useEffect, useRef } from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  StyleProp,
+  ViewStyle,
+  LayoutChangeEvent,
+} from "react-native";
 import TabItem, { ChTabItemProps } from "./TabItem";
 import { useTheme } from "../../theme/chlibTheme";
 
+/**
+ * Пропсы панели вкладок (`Tabs.Tab`).
+ */
 export interface ChTabProps {
-  /** Индекс активного таба */
+  /**
+   * Индекс активной вкладки (0, 1, 2...).
+   */
   value: number;
-  /** Обработка смены вкладки */
+
+  /**
+   * Коллбек при выборе другой вкладки.
+   */
   onChange: (index: number) => void;
-  /** Вложенные элементы ChTab.Item */
-  children: ReactElement<ChTabItemProps> | ReactElement<ChTabItemProps>[];
-  /** Стиль контейнера */
-  styleTabContainer?: ViewStyle;
-  /** Горизонтальная прокрутка */
+
+  /**
+   * Вложенные элементы `Tabs.Tab.Item`.
+   */
+  children: ReactNode;
+
+  /**
+   * Стили контейнера панели вкладок (алиас: `style`).
+   */
+  styleTabContainer?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили контейнера панели вкладок (стандартный проп React Native).
+   */
+  style?: StyleProp<ViewStyle>;
+
+  /**
+   * Включает горизонтальную прокрутку вкладок с автоцентрированием активной вкладки.
+   * @default false
+   */
   scrollable?: boolean;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
-export default function Tab({ value, onChange, children, styleTabContainer, scrollable = false }: ChTabProps) {
+/**
+ * Панель заголовков вкладок (`Tabs.Tab`).
+ * В режиме `scrollable={true}` автоматически прокручивает активную вкладку в видимую область
+ * и всегда занимает 100% ширины экрана даже при коротких заголовках.
+ */
+function TabBase({
+  value,
+  onChange,
+  children,
+  styleTabContainer,
+  style,
+  scrollable = false,
+  testID,
+}: ChTabProps) {
   const { theme } = useTheme();
 
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -40,10 +88,10 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
 
       if (!layout || containerWidth <= 0) return;
 
-      // Центрируем активную вкладку в видимой области
       const targetX = layout.x + layout.width / 2 - containerWidth / 2;
       const contentWidth = contentWidthRef.current;
-      const maxScrollX = contentWidth > 0 ? Math.max(0, contentWidth - containerWidth) : targetX;
+      const maxScrollX =
+        contentWidth > 0 ? Math.max(0, contentWidth - containerWidth) : targetX;
       const clampedX = Math.max(0, Math.min(targetX, maxScrollX));
 
       scrollViewRef.current.scrollTo({ x: clampedX, animated });
@@ -66,35 +114,15 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
     scrollToActiveTab(value, false);
   };
 
-  const styles = StyleSheet.create({
-    container: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-around",
-      width: "100%",
-      backgroundColor: theme.colors.tab.background,
-    },
-    scroll: {
-      flexGrow: 0,
-      width: "100%",
-      backgroundColor: theme.colors.tab.background,
-    },
-    scrollContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      flexGrow: 1,
-      minWidth: "100%",
-      paddingHorizontal: 8,
-      backgroundColor: theme.colors.tab.background,
-    },
-  });
-
-  const tabs = React.Children.map(children, (child: any, index: number) => {
+  const tabs = React.Children.map(children, (child, index) => {
     if (!React.isValidElement<ChTabItemProps>(child)) return child;
 
     return React.cloneElement(child, {
       isActive: value === index,
-      onPress: () => onChange(index),
+      onPress: () => {
+        if (child.props.disabled) return;
+        onChange(index);
+      },
       onLayout: (e: LayoutChangeEvent) => {
         const { x, width } = e.nativeEvent.layout;
         tabLayoutsRef.current[index] = { x, width };
@@ -108,14 +136,23 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
     });
   });
 
+  const bgStyle = { backgroundColor: theme.colors.tab.background };
+
   if (scrollable) {
     return (
       <ScrollView
+        testID={testID}
         ref={scrollViewRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.scroll} // ⬅️ Фикс отступа
-        contentContainerStyle={[styles.scrollContainer, styleTabContainer]}
+        accessibilityRole="tablist"
+        style={[styles.scroll, bgStyle]}
+        contentContainerStyle={[
+          styles.scrollContainer,
+          bgStyle,
+          styleTabContainer,
+          style,
+        ]}
         onLayout={handleScrollViewLayout}
         onContentSizeChange={handleContentSizeChange}
       >
@@ -124,8 +161,39 @@ export default function Tab({ value, onChange, children, styleTabContainer, scro
     );
   }
 
-  return <View style={[styles.container, styleTabContainer]}>{tabs}</View>;
+  return (
+    <View
+      testID={testID}
+      accessibilityRole="tablist"
+      style={[styles.container, bgStyle, styleTabContainer, style]}
+    >
+      {tabs}
+    </View>
+  );
 }
 
-// Прикрепляем сабкомпонент
-Tab.Item = TabItem;
+const Tab = Object.assign(memo(TabBase), {
+  Item: TabItem,
+});
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    width: "100%",
+  },
+  scroll: {
+    flexGrow: 0,
+    width: "100%",
+  },
+  scrollContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexGrow: 1,
+    minWidth: "100%",
+    paddingHorizontal: 8,
+  },
+});
+
+export default Tab;

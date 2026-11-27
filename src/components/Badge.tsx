@@ -1,70 +1,131 @@
-import React from 'react';
-import { StyleSheet, Text, View, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import React, { memo } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
+} from 'react-native';
 import { useTheme } from '../theme/chlibTheme';
 
+/**
+ * Пропсы компонента Badge.
+ */
 export interface BadgeProps {
   /**
-   * Whether the badge is visible
+   * Видимость бейджа. При `false` компонент не рендерится.
+   * @default true
    */
   visible?: boolean;
+
   /**
-   * Content of the `Badge`.
+   * Содержимое бейджа (число, строка или кастомный элемент, например Image/Icon).
+   * Если не передано — отображается компактный бейдж-точка.
    */
   children?: React.ReactNode;
+
   /**
-   * Size of the `Badge`.
+   * Базовый размер бейджа в пикселях (для бейджа-точки используется `size / 2`).
+   * @default 20
    */
   size?: number;
+
   /**
-   * Style for the container view
+   * Максимальное отображаемое число (если `children` — число больше `maxCount`,
+   * отображается `${maxCount}+`, например `99+`).
    */
-  style?: StyleProp<ViewStyle>;
+  maxCount?: number;
+
   /**
-   * Style for the text
-   */
-  textStyle?: StyleProp<TextStyle>;
-  /**
-   * Background color of the badge
+   * Цвет фона бейджа. По умолчанию берется `theme.colors.badge.background`.
    */
   backgroundColor?: string;
+
   /**
-   * Text color of the badge
+   * Цвет текста бейджа. По умолчанию берется `theme.colors.badge.text`.
    */
   textColor?: string;
+
+  /**
+   * Стили внешнего контейнера View.
+   */
+  style?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили текста внутри бейджа.
+   */
+  textStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Описание для скринридеров (TalkBack / VoiceOver).
+   */
+  accessibilityLabel?: string;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
-const defaultSize = 20;
+const DEFAULT_SIZE = 20;
 
-const Badge = ({
+/**
+ * Компонент бейджа (счётчик уведомлений, статус-метка или компактная точка).
+ */
+function Badge({
   children,
-  size = defaultSize,
+  size = DEFAULT_SIZE,
   visible = true,
+  maxCount,
   style,
   textStyle,
   backgroundColor,
   textColor,
-}: BadgeProps) => {
+  accessibilityLabel,
+  testID,
+}: BadgeProps) {
   const { theme } = useTheme();
-
-  const isDot = children === undefined || children === null;
-
-  const badgeSize = isDot ? size / 2 : size;
-  const paddingHorizontal = isDot ? 0 : 4;
-  const opacity = visible ? 1 : 0;
 
   if (!visible) {
     return null;
   }
 
-  const defaultBackgroundColor = theme.colors.button.error;
-  const defaultTextColor = theme.colors.button.containedTextColor;
+  // Пустой children (undefined, null, '', boolean) рендерится как компактная точка
+  const isDot =
+    children === undefined ||
+    children === null ||
+    children === '' ||
+    typeof children === 'boolean';
+
+  const isTextContent =
+    typeof children === 'string' || typeof children === 'number';
+
+  const badgeSize = isDot ? size / 2 : size;
+  const paddingHorizontal = isTextContent ? 4 : 0;
+
+  // Форматирование числа с учётом maxCount (например, 150 -> "99+")
+  const formattedContent =
+    typeof children === 'number' &&
+    maxCount !== undefined &&
+    children > maxCount
+      ? `${maxCount}+`
+      : children;
+
+  const defaultBackgroundColor = theme.colors.badge.background;
+  const defaultTextColor = theme.colors.badge.text;
 
   return (
     <View
+      testID={testID}
+      accessible
+      accessibilityLabel={
+        accessibilityLabel ??
+        (isTextContent ? String(formattedContent) : undefined)
+      }
       style={[
         styles.container,
         {
-          opacity,
           backgroundColor: backgroundColor || defaultBackgroundColor,
           height: badgeSize,
           minWidth: badgeSize,
@@ -74,8 +135,8 @@ const Badge = ({
         style,
       ]}
     >
-      {!isDot && (
-        typeof children === 'string' || typeof children === 'number' ? (
+      {!isDot &&
+        (isTextContent ? (
           <Text
             numberOfLines={1}
             style={[
@@ -88,15 +149,14 @@ const Badge = ({
               textStyle,
             ]}
           >
-            {children}
+            {formattedContent}
           </Text>
         ) : (
           children
-        )
-      )}
+        ))}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -106,9 +166,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   text: {
+    fontWeight: '600',
     textAlign: 'center',
     textAlignVertical: 'center',
+    includeFontPadding: false,
   },
 });
 
-export default Badge;
+export default memo(Badge);

@@ -1,16 +1,19 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, } from 'react-native';
 import Icon from '../Icon';
 import Divider from '../Divider';
+import { useTheme } from '../../theme/chlibTheme';
 /**
  * Компонент раскрывающегося списка (аккордеона).
  * Поддерживает кастомные заголовки, описания, слоты слева/справа,
  * гибкую настройку шеврона и встроенный разделитель.
  */
-export default function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize = 24, iconColor = '#333', iconStyle, iconPosition = 'left', left, right, showChevron, showShewron, chevronIcon = 'chevron-down', chevronIconExpanded = 'chevron-up', chevronColor, chevronSize = 24, showDivider = false, dividerColor, dividerHeight, expanded: expandedProp, onPress, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }) {
+function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize = 24, iconColor, iconStyle, iconPosition = 'left', left, right, showChevron, showShewron, chevronIcon = 'chevron-down', chevronIconExpanded = 'chevron-up', chevronColor, chevronSize = 24, showDivider = false, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded = false, disabled = false, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }) {
+    const { theme } = useTheme();
+    const resolvedIconColor = iconColor ?? theme.colors.icon;
     // Внутреннее состояние раскрытия (для неконтролируемого режима)
-    const [internalExpanded, setInternalExpanded] = useState(false);
+    const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     // Определяем итоговое состояние: если передан expanded снаружи — используем его, иначе внутреннее
     const isExpanded = expandedProp !== undefined ? expandedProp : internalExpanded;
     /**
@@ -18,6 +21,8 @@ export default function ListAccordion({ title, titleStyle, description, descript
      * Вызывает внешний коллбек onPress (если передан) и переключает внутреннее состояние (если не контролируется извне).
      */
     const handlePress = () => {
+        if (disabled)
+            return;
         onPress?.();
         if (expandedProp === undefined) {
             setInternalExpanded(!internalExpanded);
@@ -37,7 +42,7 @@ export default function ListAccordion({ title, titleStyle, description, descript
             return typeof left === 'function' ? left({ isExpanded }) : left;
         }
         if (icon && iconPosition === 'left') {
-            return (_jsx(View, { style: styles.iconWrapper, children: _jsx(Icon, { name: icon, size: iconSize, color: iconColor, style: iconStyle }) }));
+            return (_jsx(View, { style: styles.iconWrapper, children: _jsx(Icon, { name: icon, size: iconSize, color: resolvedIconColor, style: iconStyle }) }));
         }
         return null;
     };
@@ -52,7 +57,7 @@ export default function ListAccordion({ title, titleStyle, description, descript
             return title({ isExpanded });
         }
         if (typeof title === 'string') {
-            return _jsx(Text, { style: [styles.title, titleStyle], children: title });
+            return (_jsx(Text, { style: [styles.title, { color: theme.colors.text }, titleStyle], children: title }));
         }
         return title;
     };
@@ -69,7 +74,11 @@ export default function ListAccordion({ title, titleStyle, description, descript
             return description({ isExpanded });
         }
         if (typeof description === 'string') {
-            return (_jsx(Text, { style: [styles.description, descriptionStyle], children: description }));
+            return (_jsx(Text, { style: [
+                    styles.description,
+                    { color: theme.colors.secondaryText },
+                    descriptionStyle,
+                ], children: description }));
         }
         return description;
     };
@@ -83,11 +92,16 @@ export default function ListAccordion({ title, titleStyle, description, descript
             return typeof right === 'function' ? right({ isExpanded }) : right;
         }
         if (icon && iconPosition === 'right') {
-            return (_jsx(View, { style: styles.iconWrapper, children: _jsx(Icon, { name: icon, size: iconSize, color: iconColor, style: iconStyle }) }));
+            return (_jsx(View, { style: styles.iconWrapper, children: _jsx(Icon, { name: icon, size: iconSize, color: resolvedIconColor, style: iconStyle }) }));
         }
         return null;
     };
-    return (_jsxs(View, { style: [styles.container, style], children: [_jsx(Pressable, { onPress: handlePress, style: [styles.button, headerStyle], children: _jsxs(View, { style: styles.headerRow, children: [_jsxs(View, { style: styles.leftContent, children: [renderLeft(), _jsxs(View, { style: [styles.titleContainer, titleContainerStyle], children: [renderTitle(), renderDescription()] })] }), _jsxs(View, { style: styles.rightContent, children: [renderRightContent(), isChevronVisible && (_jsx(View, { style: styles.chevronWrapper, children: _jsx(Icon, { name: currentChevronName, size: chevronSize, color: chevronColor ?? iconColor }) }))] })] }) }), isExpanded && (_jsx(View, { style: [styles.childrenContainer, childrenContainerStyle], children: children })), showDivider && (_jsx(Divider, { color: dividerColor, height: dividerHeight ?? 1 }))] }));
+    return (_jsxs(View, { testID: testID, style: [styles.container, style], children: [_jsx(Pressable, { onPress: handlePress, disabled: disabled, accessibilityRole: "button", accessibilityState: { expanded: isExpanded, disabled }, style: ({ pressed }) => [
+                    styles.button,
+                    headerStyle,
+                    disabled && styles.disabled,
+                    !disabled && pressed && styles.pressed,
+                ], children: _jsxs(View, { style: styles.headerRow, children: [_jsxs(View, { style: styles.leftContent, children: [renderLeft(), _jsxs(View, { style: [styles.titleContainer, titleContainerStyle], children: [renderTitle(), renderDescription()] })] }), _jsxs(View, { style: styles.rightContent, children: [renderRightContent(), isChevronVisible && (_jsx(View, { style: styles.chevronWrapper, children: _jsx(Icon, { name: currentChevronName, size: chevronSize, color: chevronColor ?? resolvedIconColor }) }))] })] }) }), isExpanded && (_jsx(View, { style: [styles.childrenContainer, childrenContainerStyle], children: children })), showDivider && (_jsx(Divider, { color: dividerColor, height: dividerHeight ?? 1 }))] }));
 }
 const styles = StyleSheet.create({
     // Главный контейнер аккордеона
@@ -97,6 +111,12 @@ const styles = StyleSheet.create({
     // Область нажатия шапки
     button: {
         width: '100%',
+    },
+    pressed: {
+        opacity: 0.7,
+    },
+    disabled: {
+        opacity: 0.5,
     },
     // Строка шапки с распределением левой и правой части по краям
     headerRow: {
@@ -136,12 +156,10 @@ const styles = StyleSheet.create({
     // Стандартный стиль текста заголовка
     title: {
         fontSize: 16,
-        color: '#212121',
     },
     // Стандартный стиль текста описания/подзаголовка
     description: {
         fontSize: 13,
-        color: '#757575',
         marginTop: 2,
     },
     // Контейнер дочерних элементов списка со стандартным отступом слева
@@ -150,3 +168,4 @@ const styles = StyleSheet.create({
         paddingLeft: 16,
     },
 });
+export default memo(ListAccordion);

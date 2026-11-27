@@ -1,79 +1,143 @@
-// ChTabItem.tsx
-import React, { ReactNode } from "react";
-import { View, Pressable, Text, StyleSheet, ViewStyle, TextStyle, LayoutChangeEvent } from "react-native";
+import React, { memo, ReactNode } from "react";
+import {
+  View,
+  Pressable,
+  Text,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
+  LayoutChangeEvent,
+} from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
 
+/**
+ * Пропсы отдельной вкладки (`Tabs.Tab.Item`).
+ */
 export interface ChTabItemProps {
-  /** Текст вкладки */
+  /**
+   * Текст заголовка вкладки.
+   */
   title: string;
-  /** Активная ли вкладка */
+
+  /**
+   * Активна ли вкладка (устанавливается автоматически компонентом `Tabs.Tab`).
+   * @default false
+   */
   isActive?: boolean;
-  /** Обработка нажатия */
+
+  /**
+   * Отключает вкладку и блокирует переключение на неё.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
+   * Обработчик нажатия (устанавливается автоматически компонентом `Tabs.Tab`).
+   */
   onPress?: () => void;
-  /** Коллбек измерения размеров/позиции вкладки (используется Tab для автопрокрутки) */
+
+  /**
+   * Коллбек измерения размеров и позиции вкладки (используется `Tabs.Tab` для автопрокрутки).
+   */
   onLayout?: (event: LayoutChangeEvent) => void;
-  /** Стиль контейнера */
-  itemStyle?: ViewStyle;
-  activeItemStyle?: ViewStyle;
-  /** Стиль текста */
-  itemTextStyle?: TextStyle;
-  activeItemTextStyle?: TextStyle;
+
+  /**
+   * Расположение дочернего элемента (иконки) относительно текста.
+   * @default 'left'
+   */
+  iconPosition?: "left" | "right" | "top";
+
+  /**
+   * Стили контейнера вкладки.
+   */
+  itemStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили контейнера активной вкладки.
+   */
+  activeItemStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Стили текста вкладки.
+   */
+  itemTextStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Стили текста активной вкладки.
+   */
+  activeItemTextStyle?: StyleProp<TextStyle>;
+
+  /**
+   * Дополнительный элемент (например, `<Icon />` или `<Badge />`).
+   */
   children?: ReactNode;
+
+  /**
+   * Идентификатор для автоматизированного тестирования.
+   */
+  testID?: string;
 }
 
-export default function ChTabItem({
+/**
+ * Компонент одной вкладки внутри `Tabs.Tab`.
+ */
+function ChTabItem({
   title,
   isActive = false,
+  disabled = false,
   onPress,
   onLayout,
+  iconPosition = "left",
   itemStyle,
   activeItemStyle,
   itemTextStyle,
   activeItemTextStyle,
   children,
+  testID,
 }: ChTabItemProps) {
   const { theme } = useTheme();
 
-  const styles = StyleSheet.create({
-    container: {
-      paddingVertical: 8,
-      paddingHorizontal: 16,
-      borderBottomWidth: 2,
-      borderColor: "transparent",
-    },
-    itemContainer: { flexDirection: "row", alignItems: "center" },
-    activeItemStyle: {
-      backgroundColor: theme.colors.tab.activeItemBackground,
-      borderColor: theme.colors.tab.activeItemText,
-    },
-    marginBottom: { marginBottom: 0 },
-    itemTextStyle: {
-      fontSize: 16,
-      color: theme.colors.tab.itemText,
-    },
-    activeItemTextStyle: {
-      color: theme.colors.tab.activeItemText,
-      fontWeight: "bold",
-    },
-  });
+  const isVertical = iconPosition === "top";
+  const isRight = iconPosition === "right";
 
   return (
     <Pressable
-      onPress={onPress}
+      testID={testID}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
       onLayout={onLayout}
-      style={[
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive, disabled }}
+      style={({ pressed }) => [
         styles.container,
-        itemStyle, // Поменял местами
-        isActive ? [styles.activeItemStyle, activeItemStyle] : null, // Поменял местами
+        itemStyle,
+        isActive && {
+          backgroundColor: theme.colors.tab.activeItemBackground,
+          borderColor: theme.colors.tab.activeItemText,
+        },
+        isActive && activeItemStyle,
+        disabled && styles.disabled,
+        !disabled && pressed && styles.pressed,
       ]}
     >
-      <View style={styles.itemContainer}>
-        {children && <View style={styles.marginBottom}>{children}</View>}
+      <View
+        style={[
+          styles.itemContainer,
+          isVertical && styles.itemContainerVertical,
+          isRight && styles.itemContainerReverse,
+        ]}
+      >
+        {children ? <View>{children}</View> : null}
         <Text
+          numberOfLines={1}
           style={[
-            styles.itemTextStyle,
-            itemTextStyle, // Поменял местами
-            isActive ? [styles.activeItemTextStyle, activeItemTextStyle] : null, // Поменял местами
+            styles.itemText,
+            { color: theme.colors.tab.itemText },
+            itemTextStyle,
+            isActive && styles.activeItemText,
+            isActive && { color: theme.colors.tab.activeItemText },
+            isActive && activeItemTextStyle,
           ]}
         >
           {title}
@@ -82,3 +146,39 @@ export default function ChTabItem({
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderBottomWidth: 2,
+    borderColor: "transparent",
+  },
+  itemContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  itemContainerVertical: {
+    flexDirection: "column",
+    gap: 4,
+  },
+  itemContainerReverse: {
+    flexDirection: "row-reverse",
+  },
+  itemText: {
+    fontSize: 16,
+  },
+  activeItemText: {
+    fontWeight: "bold",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  disabled: {
+    opacity: 0.45,
+  },
+});
+
+export default memo(ChTabItem);

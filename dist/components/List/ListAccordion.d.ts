@@ -118,9 +118,23 @@ export interface ListAccordionProps {
      */
     expanded?: boolean;
     /**
+     * Начальное состояние раскрытия для неконтролируемого режима (когда `expanded` не передан).
+     * @default false
+     */
+    defaultExpanded?: boolean;
+    /**
+     * Отключает нажатие на шапку аккордеона и визуально приглушает её.
+     * @default false
+     */
+    disabled?: boolean;
+    /**
      * Коллбек при нажатии на заголовок (шапку) аккордеона.
      */
     onPress?: () => void;
+    /**
+     * Идентификатор для автоматизированного тестирования.
+     */
+    testID?: string;
     /**
      * Стили внешнего контейнера всего компонента.
      */
@@ -147,4 +161,6 @@ export interface ListAccordionProps {
  * Поддерживает кастомные заголовки, описания, слоты слева/справа,
  * гибкую настройку шеврона и встроенный разделитель.
  */
-export default function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize, iconColor, iconStyle, iconPosition, left, right, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, showDivider, dividerColor, dividerHeight, expanded: expandedProp, onPress, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;
+declare function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize, iconColor, iconStyle, iconPosition, left, right, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, showDivider, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded, disabled, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof ListAccordion>;
+export default _default;

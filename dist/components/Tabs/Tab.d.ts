@@ -1,20 +1,49 @@
-import React, { ReactElement } from "react";
-import { ViewStyle } from "react-native";
-import TabItem, { ChTabItemProps } from "./TabItem";
+import React, { ReactNode } from "react";
+import { StyleProp, ViewStyle } from "react-native";
+import { ChTabItemProps } from "./TabItem";
+/**
+ * Пропсы панели вкладок (`Tabs.Tab`).
+ */
 export interface ChTabProps {
-    /** Индекс активного таба */
+    /**
+     * Индекс активной вкладки (0, 1, 2...).
+     */
     value: number;
-    /** Обработка смены вкладки */
+    /**
+     * Коллбек при выборе другой вкладки.
+     */
     onChange: (index: number) => void;
-    /** Вложенные элементы ChTab.Item */
-    children: ReactElement<ChTabItemProps> | ReactElement<ChTabItemProps>[];
-    /** Стиль контейнера */
-    styleTabContainer?: ViewStyle;
-    /** Горизонтальная прокрутка */
+    /**
+     * Вложенные элементы `Tabs.Tab.Item`.
+     */
+    children: ReactNode;
+    /**
+     * Стили контейнера панели вкладок (алиас: `style`).
+     */
+    styleTabContainer?: StyleProp<ViewStyle>;
+    /**
+     * Стили контейнера панели вкладок (стандартный проп React Native).
+     */
+    style?: StyleProp<ViewStyle>;
+    /**
+     * Включает горизонтальную прокрутку вкладок с автоцентрированием активной вкладки.
+     * @default false
+     */
     scrollable?: boolean;
+    /**
+     * Идентификатор для автоматизированного тестирования.
+     */
+    testID?: string;
 }
-declare function Tab({ value, onChange, children, styleTabContainer, scrollable }: ChTabProps): React.JSX.Element;
-declare namespace Tab {
-    var Item: typeof TabItem;
-}
+/**
+ * Панель заголовков вкладок (`Tabs.Tab`).
+ * В режиме `scrollable={true}` автоматически прокручивает активную вкладку в видимую область
+ * и всегда занимает 100% ширины экрана даже при коротких заголовках.
+ */
+declare function TabBase({ value, onChange, children, styleTabContainer, style, scrollable, testID, }: ChTabProps): React.JSX.Element;
+declare const Tab: React.NamedExoticComponent<ChTabProps> & {
+    readonly type: typeof TabBase;
+} & {
+    Item: React.MemoExoticComponent<({ title, isActive, disabled, onPress, onLayout, iconPosition, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, testID, }: ChTabItemProps) => React.JSX.Element>;
+};
 export default Tab;

@@ -7,14 +7,15 @@ export const themes = {
 } as const;
 
 // --- Типы ---
-export type ThemeName = keyof typeof themes; // "light" | "dark" | "green"
+export type ThemeName = keyof typeof themes; // "light" | "dark"
 export type Theme = (typeof themes)[ThemeName]; // структура одной темы
 
 export type ThemeStyle = {
-  mode: string;
+  mode: "light" | "dark";
   colors: {
     // Основные цвета
     background: string;
+    surface: string;
     primary: string;
     secondary: string;
     tertiary: string;
@@ -94,6 +95,10 @@ export type ThemeStyle = {
     buttonSwitch: {
       colorIconOff: string;
       colorIconOn: string;
+    };
+    badge: {
+      background: string;
+      text: string;
     };
     gradient: {
       colorPrimary: string[];

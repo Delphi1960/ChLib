@@ -1,85 +1,141 @@
-import React, { ReactElement, useRef, useEffect, useState } from "react";
-import { View, StyleSheet, FlatList, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent } from "react-native";
+import React, {
+  memo,
+  ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  LayoutChangeEvent,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 import TabViewItem from "./TabViewItem";
 
+/**
+ * Пропсы компонента TabView.
+ */
 export interface TabViewProps {
-  /** Индекс активного таба */
+  /**
+   * Индекс активной вкладки (0, 1, 2...).
+   */
   value: number;
-  /** Функция обратного вызова при свайпе (ЭТОЙ ЧАСТИ СКОРЕЕ ВСЕГО НЕ ХВАТАЕТ) */
+
+  /**
+   * Коллбек при переключении вкладки свайпом.
+   */
   onChange?: (index: number) => void;
-  /** Вложенные элементы TabView.Item */
-  children: ReactElement[] | ReactElement;
+
+  /**
+   * Вложенные страницы (`Tabs.TabView.Item`).
+   */
+  children: ReactNode;
+
+  /**
+   * Разрешить переключение вкладок свайпом.
+   * @default true
+   */
+  swipeEnabled?: boolean;
+
+  /**
+   * Стили внешнего контейнера TabView.
+   */
+  style?: StyleProp<ViewStyle>;
 }
 
-export default function TabView({ value, onChange, children }: TabViewProps) {
-  const flatListRef = useRef<FlatList>(null);
+/**
+ * Контейнер свайпаемых страниц вкладок (`Tabs.TabView`).
+ * Использует горизонтальный `ScrollView` с `pagingEnabled`, поэтому безопасно работает
+ * даже при вложении одного `TabView` внутрь другого (без конфликта `VirtualizedList`).
+ */
+function TabViewBase({
+  value,
+  onChange,
+  children,
+  swipeEnabled = true,
+  style,
+}: TabViewProps) {
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+  const isFirstLayoutRef = useRef(true);
 
-  // Преобразуем children в массив
   const content = React.Children.toArray(children);
 
-  // 1. Если нажали на кнопку сверху - крутим список
+  // Прокручиваем к нужной странице при изменении `value` или ширины контейнера
   useEffect(() => {
-    if (flatListRef.current && containerWidth > 0) {
-      if (value >= 0 && value < content.length) {
-        flatListRef.current.scrollToIndex({
-          index: value,
-          animated: true,
-        });
-      }
+    if (
+      scrollViewRef.current &&
+      containerWidth > 0 &&
+      value >= 0 &&
+      value < content.length
+    ) {
+      const animated = !isFirstLayoutRef.current;
+      isFirstLayoutRef.current = false;
+
+      scrollViewRef.current.scrollTo({
+        x: value * containerWidth,
+        y: 0,
+        animated,
+      });
     }
   }, [value, containerWidth, content.length]);
 
-  // 2. ВОТ ЗДЕСЬ МАГИЯ: Когда свайп закончился, мы вычисляем индекс и отправляем его наверх
+  // Вычисляем индекс страницы после завершения свайпа
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!onChange || containerWidth === 0) return;
 
     const contentOffsetX = e.nativeEvent.contentOffset.x;
-    // Вычисляем, какая это страница (0, 1, 2...)
     const newIndex = Math.round(contentOffsetX / containerWidth);
 
-    // Если индекс отличается от текущего - обновляем состояние
-    if (newIndex !== value) {
+    if (newIndex >= 0 && newIndex < content.length && newIndex !== value) {
       onChange(newIndex);
     }
   };
 
   const onLayout = (e: LayoutChangeEvent) => {
-    setContainerWidth(e.nativeEvent.layout.width);
+    const nextWidth = e.nativeEvent.layout.width;
+    if (nextWidth > 0 && nextWidth !== containerWidth) {
+      setContainerWidth(nextWidth);
+    }
   };
 
   return (
-    <View style={styles.container} onLayout={onLayout}>
-      {containerWidth > 0 && (
-        <FlatList
-          ref={flatListRef}
-          data={content}
+    <View style={[styles.container, style]} onLayout={onLayout}>
+      {containerWidth > 0 ? (
+        <ScrollView
+          ref={scrollViewRef}
           horizontal
-          pagingEnabled // "Прилипание" к страницам
+          pagingEnabled
+          scrollEnabled={swipeEnabled}
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           bounces={false}
           style={styles.list}
           contentContainerStyle={styles.listContent}
-          keyExtractor={(_, index) => index.toString()}
-          // Привязываем событие окончания скролла
           onMomentumScrollEnd={onMomentumScrollEnd}
-          renderItem={({ item }) => <View style={{ width: containerWidth, flex: 1 }}>{item}</View>}
-          // Защита от багов скролла при рендере
-          onScrollToIndexFailed={(info) => {
-            const wait = new Promise((resolve) => setTimeout(resolve, 500));
-            wait.then(() => {
-              flatListRef.current?.scrollToIndex({ index: info.index, animated: true });
-            });
-          }}
-        />
-      )}
+        >
+          {content.map((item, index) => (
+            <View
+              key={index}
+              style={[styles.page, { width: containerWidth }]}
+            >
+              {item}
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
     </View>
   );
 }
 
-// Прикрепляем сабкомпонент
-TabView.Item = TabViewItem;
+const TabView = Object.assign(memo(TabViewBase), {
+  Item: TabViewItem,
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -92,4 +148,9 @@ const styles = StyleSheet.create({
   listContent: {
     flexGrow: 1,
   },
+  page: {
+    flex: 1,
+  },
 });
+
+export default TabView;

@@ -1,11 +1,24 @@
 import React, { ReactNode } from 'react';
-import { ViewProps, StyleProp, ViewStyle } from 'react-native';
+import { ViewProps, StyleProp, ViewStyle, TextStyle } from 'react-native';
 /**
- * Пропсы компонента List.
+ * Пропсы компонента-контейнера List.
  */
 export interface ListProps extends ViewProps {
     /**
-     * Дочерние элементы списка (List.Item, List.Accordion, Divider и т.д.).
+     * Опциональный заголовок секции списка (отображается над элементами).
+     */
+    title?: string;
+    /**
+     * Стили заголовка секции списка.
+     */
+    titleStyle?: StyleProp<TextStyle>;
+    /**
+     * Добавляет тонкую рамку `theme.colors.divider` вокруг контейнера списка.
+     * @default false
+     */
+    bordered?: boolean;
+    /**
+     * Дочерние элементы списка (`List.Item`, `List.Accordion`, `Divider` и т.д.).
      */
     children?: ReactNode;
     /**
@@ -15,6 +28,9 @@ export interface ListProps extends ViewProps {
 }
 /**
  * Базовый компонент-контейнер списка.
- * Объединяет элементы списка в единый визуальный блок.
+ * Объединяет элементы (`List.Item`, `List.Accordion`) в единый визуальный блок
+ * с автоматической поддержкой светлой и тёмной темы.
  */
-export default function List({ children, style, ...props }: ListProps): React.JSX.Element;
+declare function List({ title, titleStyle, bordered, children, style, ...props }: ListProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof List>;
+export default _default;

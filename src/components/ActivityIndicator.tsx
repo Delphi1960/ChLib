@@ -163,48 +163,48 @@ function ActivityIndicator({
     leftOpacityOutputRange,
     stepAngleOutputRange,
   } = useMemo(() => {
-      const totalSamples = HALF_CYCLE_SAMPLES * 2;
-      const inputs: number[] = [];
-      const rightOutputs: string[] = [];
-      const leftOutputs: string[] = [];
-      const leftOpacities: number[] = [];
-      const stepAngles: string[] = [];
+    const totalSamples = HALF_CYCLE_SAMPLES * 2;
+    const inputs: number[] = [];
+    const rightOutputs: string[] = [];
+    const leftOutputs: string[] = [];
+    const leftOpacities: number[] = [];
+    const stepAngles: string[] = [];
 
-      for (let i = 0; i <= totalSamples; i++) {
-        const progress = i / totalSamples;
-        inputs.push(progress);
+    for (let i = 0; i <= totalSamples; i++) {
+      const progress = i / totalSamples;
+      inputs.push(progress);
 
-        let arc: number;
-        let stepDeg: number;
+      let arc: number;
+      let stepDeg: number;
 
-        if (progress <= 0.5) {
-          // Фаза 1: Расширение (хвост стоит, голова бежит вперёд)
-          const eased = smoothStep(progress / 0.5);
-          arc = safeMinArc + eased * arcDelta;
-          stepDeg = 0;
-        } else {
-          // Фаза 2: Очистка (голова фиксирована, хвост догоняет её вперёд)
-          const eased = smoothStep((progress - 0.5) / 0.5);
-          arc = safeMaxArc - eased * arcDelta;
-          stepDeg = eased * expandDegrees;
-        }
-
-        const arcDeg = arc * 360;
-        rightOutputs.push(`${Math.min(arcDeg, 180)}deg`);
-        leftOutputs.push(`${Math.max(0, arcDeg - 180)}deg`);
-        // Показываем левую полумаску только когда дуга > 180°, чтобы перекрытие в 1px не торчало при <= 180°
-        leftOpacities.push(arcDeg > 180 ? 1 : 0);
-        stepAngles.push(`${stepDeg}deg`);
+      if (progress <= 0.5) {
+        // Фаза 1: Расширение (хвост стоит, голова бежит вперёд)
+        const eased = smoothStep(progress / 0.5);
+        arc = safeMinArc + eased * arcDelta;
+        stepDeg = 0;
+      } else {
+        // Фаза 2: Очистка (голова фиксирована, хвост догоняет её вперёд)
+        const eased = smoothStep((progress - 0.5) / 0.5);
+        arc = safeMaxArc - eased * arcDelta;
+        stepDeg = eased * expandDegrees;
       }
 
-      return {
-        inputRange: inputs,
-        rightOutputRange: rightOutputs,
-        leftOutputRange: leftOutputs,
-        leftOpacityOutputRange: leftOpacities,
-        stepAngleOutputRange: stepAngles,
-      };
-    }, [safeMinArc, safeMaxArc, arcDelta, expandDegrees]);
+      const arcDeg = arc * 360;
+      rightOutputs.push(`${Math.min(arcDeg, 180)}deg`);
+      leftOutputs.push(`${Math.max(0, arcDeg - 180)}deg`);
+      // Показываем левую полумаску только когда дуга > 180°, чтобы перекрытие в 1px не торчало при <= 180°
+      leftOpacities.push(arcDeg > 180 ? 1 : 0);
+      stepAngles.push(`${stepDeg}deg`);
+    }
+
+    return {
+      inputRange: inputs,
+      rightOutputRange: rightOutputs,
+      leftOutputRange: leftOutputs,
+      leftOpacityOutputRange: leftOpacities,
+      stepAngleOutputRange: stepAngles,
+    };
+  }, [safeMinArc, safeMaxArc, arcDelta, expandDegrees]);
 
   useEffect(() => {
     let isCancelled = false;

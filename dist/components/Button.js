@@ -1,173 +1,177 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { memo } from "react";
 import { Pressable, Text, StyleSheet, Image, } from "react-native";
 import Icon from "./Icon";
+import ActivityIndicator from "./ActivityIndicator";
 import { useTheme } from "../theme/chlibTheme";
-export default function Button({ title, onPress, buttonStyle, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, // <-- Новое свойство
-imageStyle, // <-- Новое свойство
-iconPosition = "left", disabled = false, styleDisabled, mode = "standart", }) {
+/**
+ * Вычисляет размер иконки/картинки по умолчанию в зависимости от режима кнопки.
+ */
+function getDefaultIconSize(mode) {
+    switch (mode) {
+        case "text":
+            return 18;
+        case "outlined":
+            return 20;
+        case "standart":
+            return 22;
+        case "icon":
+            return 40;
+        default:
+            return 20;
+    }
+}
+/**
+ * Универсальный компонент кнопки с поддержкой 5 режимов (`standart`, `outlined`, `text`, `icon`, `image`),
+ * иконок, изображений, состояния загрузки (`loading`) и автоматической адаптацией к теме.
+ */
+function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, imageStyle, iconPosition = "left", disabled = false, loading = false, styleDisabled, mode = "standart", accessibilityLabel, testID, }) {
     const { theme } = useTheme();
-    const styles = StyleSheet.create({
-        baseButton: {
-            // margin: 5,
-            borderRadius: 8,
-            paddingVertical: 8,
-            paddingHorizontal: 10,
-            alignItems: "center",
-            justifyContent: "center",
-            minHeight: 40,
-            minWidth: 50,
-            flexDirection: "row",
-        },
-        standartButton: {
+    const isDisabled = disabled || loading;
+    const finalSize = iconSize ?? getDefaultIconSize(mode);
+    // Цвет текста и иконки по умолчанию зависит от режима кнопки
+    const defaultContentColor = mode === "standart"
+        ? theme.colors.button.containedTextColor
+        : mode === "text"
+            ? theme.colors.button.textModeTextColor
+            : mode === "outlined"
+                ? theme.colors.button.outlinedTextColor
+                : theme.colors.button.iconColor;
+    const disabledContentColor = theme.colors.button.disabledTextColor ||
+        theme.colors.button.iconDisabledColor;
+    // Стили режима кнопки из текущей темы
+    const modeStyle = mode === "standart"
+        ? {
             backgroundColor: theme.colors.button.primaryBackground,
             borderColor: theme.colors.button.borderColor,
             borderWidth: 1,
-            elevation: 5,
-        },
-        textButton: {
-            backgroundColor: "transparent",
-        },
-        outlinedButton: {
-            backgroundColor: "transparent",
-            borderWidth: 1,
-            borderColor: theme.colors.button.outlinedBorderColor || theme.colors.primary,
-        },
-        iconButton: {
-            backgroundColor: "transparent",
-            margin: 0,
-            borderRadius: 0,
-            paddingVertical: 0,
-            paddingHorizontal: 0,
-            minWidth: 10,
-        },
-        imageModeButton: {
-            backgroundColor: "transparent",
-            borderWidth: 0,
-            overflow: "hidden",
-        },
-        disabledButton: {
+            elevation: 4,
+        }
+        : mode === "outlined"
+            ? {
+                backgroundColor: "transparent",
+                borderWidth: 1,
+                borderColor: theme.colors.button.outlinedBorderColor || theme.colors.primary,
+            }
+            : mode === "text"
+                ? styles.textButton
+                : mode === "icon"
+                    ? styles.iconButton
+                    : styles.imageModeButton;
+    // Стили отключённого состояния (сбрасываем elevation на Android)
+    const disabledModeStyle = mode === "standart"
+        ? {
             backgroundColor: theme.colors.button.disabledBackground,
             borderColor: "transparent",
             borderWidth: 1,
-        },
-        disabledButtonOutlined: {
-            backgroundColor: "transparent",
-            borderColor: theme.colors.button.disabledBorderColor ||
-                theme.colors.button.disabledBackground,
-            borderWidth: 1,
-        },
-        disabledButtonText: {
-            backgroundColor: "transparent",
-        },
-        disabledText: {
-            color: theme.colors.button.disabledTextColor ||
-                theme.colors.button.iconDisabledColor,
-        },
-        buttonWithIconAndText: {
-            paddingHorizontal: 5,
-        },
-        pressed: {
-            opacity: 0.7,
-            transform: [{ scale: 0.98 }],
-        },
-        elementMarginRight: {
-            // Переименовали для универсальности, было iconMarginRight
-            marginRight: 8, // Чуть увеличил для эстетики, было 4
-        },
-        elementMarginLeft: {
-            // Переименовали для универсальности, было iconMarginLeft
-            marginLeft: 8,
-        },
-        buttonText: {
-            fontSize: 16,
-            fontWeight: "600",
-            textAlign: "center",
-            color: disabled
-                ? theme.colors.button.iconDisabledColor
-                : mode === "text"
-                    ? theme.colors.button.textModeTextColor
-                    : mode === "outlined"
-                        ? theme.colors.button.outlinedTextColor
-                        : theme.colors.button.containedTextColor,
-        },
-        buttonActiveBackground: {
-            backgroundColor: theme.colors.button.activeBackground,
-        },
-        // Дефолтный стиль для картинки
-        defaultImage: {
-            resizeMode: "contain",
-        },
-    });
-    // Вычисляем размер по умолчанию (для иконки и картинки)
-    const defaultSize = (() => {
-        switch (mode) {
-            case "text":
-                return 18;
-            case "outlined":
-                return 20;
-            case "standart":
-                return 22;
-            case "icon":
-                return 40;
-            default:
-                return 20;
+            elevation: 0,
         }
-    })();
-    const finalSize = iconSize ?? defaultSize;
-    // Вспомогательная функция для рендера (Иконка или Картинка)
+        : mode === "outlined"
+            ? {
+                backgroundColor: "transparent",
+                borderColor: theme.colors.button.disabledBorderColor ||
+                    theme.colors.button.disabledBackground,
+                borderWidth: 1,
+            }
+            : styles.textButton;
+    // Вспомогательная функция для рендера индикатора загрузки, иконки или картинки
     const renderVisualElement = (position) => {
-        // Стиль отступа зависит от позиции и наличия текста
         const marginStyle = title
             ? position === "left"
                 ? styles.elementMarginRight
                 : styles.elementMarginLeft
             : null;
+        if (loading) {
+            return (_jsx(ActivityIndicator, { size: Math.min(finalSize, 22), strokeWidth: 2.5, color: iconColor || defaultContentColor, style: marginStyle }));
+        }
         if (imageSource && mode !== "image") {
             return (_jsx(Image, { source: imageSource, style: [
                     styles.defaultImage,
-                    { width: finalSize, height: finalSize }, // Применяем вычисленный размер
+                    { width: finalSize, height: finalSize },
                     marginStyle,
-                    imageStyle, // Пользовательские стили перекрывают дефолтные
+                    imageStyle,
                 ] }));
         }
         if (iconName) {
             return (_jsx(Icon, { name: iconName, family: iconFamily, size: finalSize, color: disabled
                     ? theme.colors.button.iconDisabledColor
-                    : iconColor || theme.colors.button.iconColor, style: marginStyle }));
+                    : iconColor || defaultContentColor, style: marginStyle }));
         }
         return null;
     };
-    return (_jsxs(Pressable, { onPress: onPress, disabled: disabled, style: ({ pressed }) => {
-            const combinedStyles = [
-                styles.baseButton,
-                mode === "standart" && styles.standartButton,
-                mode === "text" && styles.textButton,
-                mode === "outlined" && styles.outlinedButton,
-                mode === "icon" && styles.iconButton,
-                mode === "image" && styles.imageModeButton,
-                isActive && styles.buttonActiveBackground,
-                ...(Array.isArray(buttonStyle) ? buttonStyle : [buttonStyle]).filter(Boolean),
-                disabled &&
-                    (mode === "standart"
-                        ? styles.disabledButton
-                        : mode === "outlined"
-                            ? styles.disabledButtonOutlined
-                            : styles.disabledButtonText),
-                disabled && { opacity: 0.8 },
-                disabled &&
-                    (Array.isArray(styleDisabled)
-                        ? styleDisabled
-                        : [styleDisabled]).filter(Boolean),
-                // Если есть контент (иконка/картинка) и текст, добавляем padding
-                (iconName || imageSource) && title
-                    ? styles.buttonWithIconAndText
-                    : undefined,
-                !disabled && pressed ? styles.pressed : null,
-            ];
-            return combinedStyles;
-        }, children: [mode === "image" && imageSource && (_jsx(Image, { source: imageSource, style: [
+    return (_jsxs(Pressable, { testID: testID, onPress: onPress, onLongPress: onLongPress, disabled: isDisabled, accessibilityRole: "button", accessibilityLabel: accessibilityLabel ?? title, accessibilityState: { disabled: isDisabled, busy: loading }, style: ({ pressed }) => [
+            styles.baseButton,
+            modeStyle,
+            isActive && { backgroundColor: theme.colors.button.activeBackground },
+            buttonStyle,
+            style,
+            disabled && disabledModeStyle,
+            disabled && styles.disabledOpacity,
+            disabled && styleDisabled,
+            !isDisabled && pressed && styles.pressed,
+        ], children: [mode === "image" && imageSource && (_jsx(Image, { source: imageSource, style: [
                     StyleSheet.absoluteFill,
-                    { width: "100%", height: "100%", resizeMode: "stretch" },
+                    styles.backgroundImage,
                     imageStyle,
-                ] })), iconPosition === "left" && renderVisualElement("left"), title && (_jsx(Text, { style: [styles.buttonText, textStyle, disabled && styles.disabledText], children: title })), iconPosition === "right" && renderVisualElement("right")] }));
+                ] })), iconPosition === "left" && renderVisualElement("left"), title ? (_jsx(Text, { style: [
+                    styles.buttonText,
+                    { color: disabled ? disabledContentColor : defaultContentColor },
+                    textStyle,
+                    disabled && { color: disabledContentColor },
+                ], children: title })) : null, iconPosition === "right" && renderVisualElement("right")] }));
 }
+const styles = StyleSheet.create({
+    baseButton: {
+        borderRadius: 8,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: 40,
+        minWidth: 50,
+        flexDirection: "row",
+    },
+    textButton: {
+        backgroundColor: "transparent",
+    },
+    iconButton: {
+        backgroundColor: "transparent",
+        margin: 0,
+        borderRadius: 0,
+        paddingVertical: 0,
+        paddingHorizontal: 0,
+        minWidth: 10,
+    },
+    imageModeButton: {
+        backgroundColor: "transparent",
+        borderWidth: 0,
+        overflow: "hidden",
+    },
+    disabledOpacity: {
+        opacity: 0.75,
+    },
+    pressed: {
+        opacity: 0.75,
+        transform: [{ scale: 0.98 }],
+    },
+    elementMarginRight: {
+        marginRight: 8,
+    },
+    elementMarginLeft: {
+        marginLeft: 8,
+    },
+    buttonText: {
+        fontSize: 16,
+        fontWeight: "600",
+        textAlign: "center",
+    },
+    defaultImage: {
+        resizeMode: "contain",
+    },
+    backgroundImage: {
+        width: "100%",
+        height: "100%",
+        resizeMode: "stretch",
+    },
+});
+export default memo(Button);

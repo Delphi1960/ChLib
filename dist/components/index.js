@@ -5,7 +5,7 @@ export { default as ButtonSwitch } from './ButtonSwitch';
 export { default as CheckBox } from './CheckBox';
 export { default as ChModal } from './ChModal';
 export { default as Divider } from './Divider';
-export { default as Icon, registerIconFamily } from './Icon';
+export { default as Icon, registerIconFamily, hasIconFamily } from './Icon';
 export { default as ImageBackground } from './ImageBackground';
 export { default as Input } from './Input';
 export { default as ProgressBar } from './ProgressBar';
@@ -14,6 +14,7 @@ export { default as Badge } from './Badge';
 export { default as TextStroke } from './TextStroke';
 // Tabs
 export { default as Tabs } from './Tabs';
+export * from './Tabs';
 // List
 export { default as List } from './List';
 export * from './List';

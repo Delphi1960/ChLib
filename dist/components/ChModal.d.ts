@@ -1,31 +1,138 @@
-import { JSX } from "react";
-import { ViewStyle, TextStyle } from "react-native";
-type Props = {
+import React, { ReactNode } from "react";
+import { ViewStyle, TextStyle, StyleProp } from "react-native";
+/**
+ * Пропсы компонента модального окна ChModal.
+ */
+export interface ChModalProps {
+    /**
+     * Управляет видимостью модального окна.
+     */
     visible: boolean;
-    modalStyle?: ViewStyle;
+    /**
+     * Тип анимации появления модального окна.
+     * @default 'slide'
+     */
+    animationType?: "none" | "slide" | "fade";
+    /**
+     * Цвет полупрозрачного затемнения позади модального окна.
+     * Передайте `'transparent'`, чтобы убрать затемнение.
+     * @default 'rgba(0, 0, 0, 0.5)'
+     */
+    backdropColor?: string;
+    /**
+     * Закрывать ли модальное окно при нажатии на затемнённый фон снаружи
+     * (вызывает `onCancel` или `onIgnore`).
+     * @default false
+     */
+    closeOnBackdropPress?: boolean;
+    /**
+     * Заголовок модального окна.
+     */
     title?: string;
+    /**
+     * Текст сообщения внутри модального окна.
+     */
     message?: string;
-    titleStyle?: TextStyle;
-    messageStyle?: TextStyle;
+    /**
+     * Стили контейнера (карточки) модального окна.
+     */
+    modalStyle?: StyleProp<ViewStyle>;
+    /**
+     * Стили заголовка.
+     */
+    titleStyle?: StyleProp<TextStyle>;
+    /**
+     * Стили текста сообщения.
+     */
+    messageStyle?: StyleProp<TextStyle>;
+    /**
+     * Текст кнопки подтверждения (`onConfirm`).
+     * @default 'Да'
+     */
     confirmText?: string;
+    /**
+     * Текст кнопки отмены (`onCancel`).
+     * @default 'Отменить'
+     */
     cancelText?: string;
+    /**
+     * Текст кнопки отказа (`onNo`).
+     * @default 'Нет'
+     */
     noText?: string;
-    ignoreText?: string;
-    textButtonStyle?: TextStyle;
-    buttonStyleConfirm?: ViewStyle;
-    buttonStyleNo?: ViewStyle;
-    buttonStyleCancel?: ViewStyle;
-    buttonStyleIgnore?: ViewStyle;
+    /**
+     * Общие стили текста на кнопках действий.
+     */
+    textButtonStyle?: StyleProp<TextStyle>;
+    /**
+     * Стили кнопки подтверждения.
+     */
+    buttonStyleConfirm?: StyleProp<ViewStyle>;
+    /**
+     * Стили кнопки отказа (`onNo`).
+     */
+    buttonStyleNo?: StyleProp<ViewStyle>;
+    /**
+     * Стили кнопки отмены (`onCancel`).
+     */
+    buttonStyleCancel?: StyleProp<ViewStyle>;
+    /**
+     * Стили круглой кнопки закрытия в углу (`onIgnore`).
+     */
+    buttonStyleIgnore?: StyleProp<ViewStyle>;
+    /**
+     * Цвет иконок на кнопках действий (по умолчанию `theme.colors.button.textColor`).
+     */
     iconColor?: string;
+    /**
+     * Имя иконки кнопки подтверждения.
+     * @default 'check-all'
+     */
+    iconConfirm?: string;
+    /**
+     * Алиас для `iconConfirm` (сохранен для обратной совместимости).
+     */
     iconCoonfirm?: string;
+    /**
+     * Имя иконки кнопки отказа (`onNo`).
+     * @default 'close-thick'
+     */
     iconNo?: string;
+    /**
+     * Имя иконки кнопки отмены (`onCancel`).
+     * @default 'cancel'
+     */
     iconCancel?: string;
-    iconIgnore?: string;
+    /**
+     * Обработчик кнопки подтверждения (при передаче отображается кнопка `confirmText`).
+     */
     onConfirm?: () => void;
+    /**
+     * Обработчик кнопки отказа (при передаче отображается кнопка `noText`).
+     */
     onNo?: () => void;
+    /**
+     * Обработчик кнопки отмены (при передаче отображается кнопка `cancelText` и привязывается к системной кнопке «Назад»).
+     */
     onCancel?: () => void;
+    /**
+     * Обработчик круглой кнопки закрытия `×` в левом верхнем углу окна.
+     */
     onIgnore?: () => void;
-    children?: JSX.Element;
-};
-export default function ChModal({ visible, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, ignoreText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconCoonfirm, iconNo, iconCancel, iconIgnore, onConfirm, onNo, onCancel, onIgnore, children, }: Props): JSX.Element;
-export {};
+    /**
+     * Произвольное содержимое, отображаемое внутри модального окна под сообщением.
+     */
+    children?: ReactNode;
+    /**
+     * Идентификатор для автоматизированного тестирования.
+     */
+    testID?: string;
+}
+/**
+ * Универсальное модальное окно с поддержкой заголовка, сообщения, произвольного контента (`children`),
+ * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
+ * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
+ */
+declare function ChModal({ visible, animationType, backdropColor, closeOnBackdropPress, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }: ChModalProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof ChModal>;
+export default _default;

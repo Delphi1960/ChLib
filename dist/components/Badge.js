@@ -1,22 +1,36 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { StyleSheet, Text, View } from 'react-native';
+import { memo } from 'react';
+import { StyleSheet, Text, View, } from 'react-native';
 import { useTheme } from '../theme/chlibTheme';
-const defaultSize = 20;
-const Badge = ({ children, size = defaultSize, visible = true, style, textStyle, backgroundColor, textColor, }) => {
+const DEFAULT_SIZE = 20;
+/**
+ * Компонент бейджа (счётчик уведомлений, статус-метка или компактная точка).
+ */
+function Badge({ children, size = DEFAULT_SIZE, visible = true, maxCount, style, textStyle, backgroundColor, textColor, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
-    const isDot = children === undefined || children === null;
-    const badgeSize = isDot ? size / 2 : size;
-    const paddingHorizontal = isDot ? 0 : 4;
-    const opacity = visible ? 1 : 0;
     if (!visible) {
         return null;
     }
-    const defaultBackgroundColor = theme.colors.button.error;
-    const defaultTextColor = theme.colors.button.containedTextColor;
-    return (_jsx(View, { style: [
+    // Пустой children (undefined, null, '', boolean) рендерится как компактная точка
+    const isDot = children === undefined ||
+        children === null ||
+        children === '' ||
+        typeof children === 'boolean';
+    const isTextContent = typeof children === 'string' || typeof children === 'number';
+    const badgeSize = isDot ? size / 2 : size;
+    const paddingHorizontal = isTextContent ? 4 : 0;
+    // Форматирование числа с учётом maxCount (например, 150 -> "99+")
+    const formattedContent = typeof children === 'number' &&
+        maxCount !== undefined &&
+        children > maxCount
+        ? `${maxCount}+`
+        : children;
+    const defaultBackgroundColor = theme.colors.badge.background;
+    const defaultTextColor = theme.colors.badge.text;
+    return (_jsx(View, { testID: testID, accessible: true, accessibilityLabel: accessibilityLabel ??
+            (isTextContent ? String(formattedContent) : undefined), style: [
             styles.container,
             {
-                opacity,
                 backgroundColor: backgroundColor || defaultBackgroundColor,
                 height: badgeSize,
                 minWidth: badgeSize,
@@ -24,16 +38,17 @@ const Badge = ({ children, size = defaultSize, visible = true, style, textStyle,
                 paddingHorizontal,
             },
             style,
-        ], children: !isDot && (typeof children === 'string' || typeof children === 'number' ? (_jsx(Text, { numberOfLines: 1, style: [
-                styles.text,
-                {
-                    color: textColor || defaultTextColor,
-                    fontSize: badgeSize * 0.5,
-                    lineHeight: badgeSize,
-                },
-                textStyle,
-            ], children: children })) : (children)) }));
-};
+        ], children: !isDot &&
+            (isTextContent ? (_jsx(Text, { numberOfLines: 1, style: [
+                    styles.text,
+                    {
+                        color: textColor || defaultTextColor,
+                        fontSize: badgeSize * 0.5,
+                        lineHeight: badgeSize,
+                    },
+                    textStyle,
+                ], children: formattedContent })) : (children)) }));
+}
 const styles = StyleSheet.create({
     container: {
         alignSelf: 'flex-start',
@@ -42,8 +57,10 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     text: {
+        fontWeight: '600',
         textAlign: 'center',
         textAlignVertical: 'center',
+        includeFontPadding: false,
     },
 });
-export default Badge;
+export default memo(Badge);
