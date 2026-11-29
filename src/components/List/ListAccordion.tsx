@@ -1,4 +1,4 @@
-import React, { memo, ReactNode, useState } from 'react';
+import React, { memo, ReactNode, useEffect, useId, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,39 @@ import {
 import Icon from '../Icon';
 import Divider from '../Divider';
 import { useTheme } from '../../theme/chlibTheme';
+import { AccordionGroupChannel, useListAccordionGroup } from './List';
+
+// Глобальный реестр именованных групп аккордеонов (для `group="name"` или `group={true}` вне <List>)
+const namedGroupChannels = new Map<
+  string,
+  { channel: AccordionGroupChannel; count: number }
+>();
+
+function getNamedGroupChannel(groupKey: string): AccordionGroupChannel {
+  let entry = namedGroupChannels.get(groupKey);
+  if (!entry) {
+    const listeners = new Set<(openedId: string) => void>();
+    entry = {
+      count: 0,
+      channel: {
+        subscribe: (listener) => {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+            if (listeners.size === 0) {
+              namedGroupChannels.delete(groupKey);
+            }
+          };
+        },
+        notifyOpen: (openedId) => {
+          listeners.forEach((listener) => listener(openedId));
+        },
+      },
+    };
+    namedGroupChannels.set(groupKey, entry);
+  }
+  return entry.channel;
+}
 
 /**
  * Тип функции рендера для кастомных слотов (left, right, title, description).
@@ -158,6 +191,16 @@ export interface ListAccordionProps {
   defaultExpanded?: boolean;
 
   /**
+   * Группировка аккордеонов (режим «только один открыт одновременно»):
+   * - `true` — объединяет аккордеоны внутри ближайшего `<List>` (или в общую группу, если без `<List>`).
+   *   При раскрытии одного аккордеона другой открытый в той же группе автоматически закрывается.
+   * - `string` — имя независимой группы (например, `'faq'`).
+   * - `false` / `undefined` — аккордеон работает независимо.
+   * @default false
+   */
+  group?: boolean | string;
+
+  /**
    * Отключает нажатие на шапку аккордеона и визуально приглушает её.
    * @default false
    */
@@ -227,6 +270,7 @@ function ListAccordion({
   dividerHeight,
   expanded: expandedProp,
   defaultExpanded = false,
+  group = false,
   disabled = false,
   onPress,
   testID,
@@ -237,23 +281,48 @@ function ListAccordion({
   children,
 }: ListAccordionProps) {
   const { theme } = useTheme();
+  const listGroupChannel = useListAccordionGroup();
+  const accordionId = useId();
   const resolvedIconColor = iconColor ?? theme.colors.icon;
 
   // Внутреннее состояние раскрытия (для неконтролируемого режима)
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+
+  // Определяем канал синхронизации группы (если включён `group`)
+  const activeGroupChannel: AccordionGroupChannel | null = !group
+    ? null
+    : typeof group === 'string'
+      ? getNamedGroupChannel(group)
+      : listGroupChannel ?? getNamedGroupChannel('__default__');
+
+  // Подписываемся на открытие других аккордеонов в той же группе
+  useEffect(() => {
+    if (!activeGroupChannel || expandedProp !== undefined) return;
+
+    return activeGroupChannel.subscribe((openedId) => {
+      if (openedId !== accordionId) {
+        setInternalExpanded(false);
+      }
+    });
+  }, [activeGroupChannel, accordionId, expandedProp]);
 
   // Определяем итоговое состояние: если передан expanded снаружи — используем его, иначе внутреннее
   const isExpanded = expandedProp !== undefined ? expandedProp : internalExpanded;
 
   /**
    * Обработчик нажатия на шапку аккордеона:
-   * Вызывает внешний коллбек onPress (если передан) и переключает внутреннее состояние (если не контролируется извне).
+   * Вызывает внешний коллбек onPress (если передан), переключает внутреннее состояние
+   * и при включённом `group` закрывает остальные открытые аккордеоны этой группы.
    */
   const handlePress = () => {
     if (disabled) return;
     onPress?.();
     if (expandedProp === undefined) {
-      setInternalExpanded(!internalExpanded);
+      const nextExpanded = !internalExpanded;
+      setInternalExpanded(nextExpanded);
+      if (nextExpanded && activeGroupChannel) {
+        activeGroupChannel.notifyOpen(accordionId);
+      }
     }
   };
 

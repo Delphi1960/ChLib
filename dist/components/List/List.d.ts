@@ -1,6 +1,18 @@
 import React, { ReactNode } from 'react';
 import { ViewProps, StyleProp, ViewStyle, TextStyle } from 'react-native';
 /**
+ * Внутренний канал синхронизации для сгруппированных `List.Accordion` (`group={true}`)
+ * внутри одного контейнера `<List>`.
+ */
+export interface AccordionGroupChannel {
+    subscribe: (listener: (openedId: string) => void) => () => void;
+    notifyOpen: (openedId: string) => void;
+}
+/**
+ * Хук для получения канала группы аккордеонов ближайшего `<List>`.
+ */
+export declare const useListAccordionGroup: () => AccordionGroupChannel;
+/**
  * Пропсы компонента-контейнера List.
  */
 export interface ListProps extends ViewProps {
@@ -29,7 +41,7 @@ export interface ListProps extends ViewProps {
 /**
  * Базовый компонент-контейнер списка.
  * Объединяет элементы (`List.Item`, `List.Accordion`) в единый визуальный блок
- * с автоматической поддержкой светлой и тёмной темы.
+ * с автоматической поддержкой светлой/тёмной темы и изоляцией групп `List.Accordion`.
  */
 declare function List({ title, titleStyle, bordered, children, style, ...props }: ListProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof List>;

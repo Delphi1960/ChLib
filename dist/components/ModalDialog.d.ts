@@ -3,7 +3,7 @@ import { ViewStyle, TextStyle, StyleProp } from "react-native";
 /**
  * Пропсы компонента модального окна ChModal.
  */
-export interface ChModalProps {
+export interface ModalDialogProps {
     /**
      * Управляет видимостью модального окна.
      */
@@ -133,6 +133,6 @@ export interface ChModalProps {
  * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
  * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
  */
-declare function ChModal({ visible, animationType, backdropColor, closeOnBackdropPress, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }: ChModalProps): React.JSX.Element;
-declare const _default: React.MemoExoticComponent<typeof ChModal>;
+declare function ModalDialog({ visible, animationType, backdropColor, closeOnBackdropPress, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }: ModalDialogProps): React.JSX.Element;
+declare const _default: React.MemoExoticComponent<typeof ModalDialog>;
 export default _default;

@@ -15,7 +15,7 @@ import { useTheme } from "../theme/chlibTheme";
 /**
  * Пропсы компонента модального окна ChModal.
  */
-export interface ChModalProps {
+export interface ModalDialogProps {
   /**
    * Управляет видимостью модального окна.
    */
@@ -173,7 +173,7 @@ export interface ChModalProps {
  * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
  * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
  */
-function ChModal({
+function ModalDialog({
   visible,
   animationType = "slide",
   backdropColor = "rgba(0, 0, 0, 0.5)",
@@ -202,7 +202,7 @@ function ChModal({
   onIgnore,
   children,
   testID,
-}: ChModalProps) {
+}: ModalDialogProps) {
   const { theme } = useTheme();
 
   const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
@@ -457,4 +457,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(ChModal);
+export default memo(ModalDialog);

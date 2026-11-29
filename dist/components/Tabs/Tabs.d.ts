@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
  */
 export interface TabsProps {
     /** Дочерние компоненты (`Tabs.Tab` и `Tabs.TabView`). */
-    children?: ReactNode;
+    children: ReactNode;
 }
 /**
  * Корневая обёртка-пространство имён для `Tabs.Tab` и `Tabs.TabView`.

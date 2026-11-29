@@ -1,31 +1,82 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { memo, useState } from 'react';
+import { memo, useEffect, useId, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, } from 'react-native';
 import Icon from '../Icon';
 import Divider from '../Divider';
 import { useTheme } from '../../theme/chlibTheme';
+import { useListAccordionGroup } from './List';
+// Глобальный реестр именованных групп аккордеонов (для `group="name"` или `group={true}` вне <List>)
+const namedGroupChannels = new Map();
+function getNamedGroupChannel(groupKey) {
+    let entry = namedGroupChannels.get(groupKey);
+    if (!entry) {
+        const listeners = new Set();
+        entry = {
+            count: 0,
+            channel: {
+                subscribe: (listener) => {
+                    listeners.add(listener);
+                    return () => {
+                        listeners.delete(listener);
+                        if (listeners.size === 0) {
+                            namedGroupChannels.delete(groupKey);
+                        }
+                    };
+                },
+                notifyOpen: (openedId) => {
+                    listeners.forEach((listener) => listener(openedId));
+                },
+            },
+        };
+        namedGroupChannels.set(groupKey, entry);
+    }
+    return entry.channel;
+}
 /**
  * Компонент раскрывающегося списка (аккордеона).
  * Поддерживает кастомные заголовки, описания, слоты слева/справа,
  * гибкую настройку шеврона и встроенный разделитель.
  */
-function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize = 24, iconColor, iconStyle, iconPosition = 'left', left, right, showChevron, showShewron, chevronIcon = 'chevron-down', chevronIconExpanded = 'chevron-up', chevronColor, chevronSize = 24, showDivider = false, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded = false, disabled = false, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }) {
+function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize = 24, iconColor, iconStyle, iconPosition = 'left', left, right, showChevron, showShewron, chevronIcon = 'chevron-down', chevronIconExpanded = 'chevron-up', chevronColor, chevronSize = 24, showDivider = false, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded = false, group = false, disabled = false, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }) {
     const { theme } = useTheme();
+    const listGroupChannel = useListAccordionGroup();
+    const accordionId = useId();
     const resolvedIconColor = iconColor ?? theme.colors.icon;
     // Внутреннее состояние раскрытия (для неконтролируемого режима)
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+    // Определяем канал синхронизации группы (если включён `group`)
+    const activeGroupChannel = !group
+        ? null
+        : typeof group === 'string'
+            ? getNamedGroupChannel(group)
+            : listGroupChannel ?? getNamedGroupChannel('__default__');
+    // Подписываемся на открытие других аккордеонов в той же группе
+    useEffect(() => {
+        if (!activeGroupChannel || expandedProp !== undefined)
+            return;
+        return activeGroupChannel.subscribe((openedId) => {
+            if (openedId !== accordionId) {
+                setInternalExpanded(false);
+            }
+        });
+    }, [activeGroupChannel, accordionId, expandedProp]);
     // Определяем итоговое состояние: если передан expanded снаружи — используем его, иначе внутреннее
     const isExpanded = expandedProp !== undefined ? expandedProp : internalExpanded;
     /**
      * Обработчик нажатия на шапку аккордеона:
-     * Вызывает внешний коллбек onPress (если передан) и переключает внутреннее состояние (если не контролируется извне).
+     * Вызывает внешний коллбек onPress (если передан), переключает внутреннее состояние
+     * и при включённом `group` закрывает остальные открытые аккордеоны этой группы.
      */
     const handlePress = () => {
         if (disabled)
             return;
         onPress?.();
         if (expandedProp === undefined) {
-            setInternalExpanded(!internalExpanded);
+            const nextExpanded = !internalExpanded;
+            setInternalExpanded(nextExpanded);
+            if (nextExpanded && activeGroupChannel) {
+                activeGroupChannel.notifyOpen(accordionId);
+            }
         }
     };
     // Флаг видимости шеврона: включен по умолчанию, если явно не выключен через showChevron/showShewron

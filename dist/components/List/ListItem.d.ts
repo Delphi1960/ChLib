@@ -7,7 +7,7 @@ export interface ListItemProps {
     /**
      * Заголовок элемента списка (строка или кастомный ReactNode).
      */
-    title: ReactNode;
+    title?: ReactNode;
     /**
      * Стили текста заголовка (применяются, если `title` передан строкой).
      */

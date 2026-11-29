@@ -123,6 +123,15 @@ export interface ListAccordionProps {
      */
     defaultExpanded?: boolean;
     /**
+     * Группировка аккордеонов (режим «только один открыт одновременно»):
+     * - `true` — объединяет аккордеоны внутри ближайшего `<List>` (или в общую группу, если без `<List>`).
+     *   При раскрытии одного аккордеона другой открытый в той же группе автоматически закрывается.
+     * - `string` — имя независимой группы (например, `'faq'`).
+     * - `false` / `undefined` — аккордеон работает независимо.
+     * @default false
+     */
+    group?: boolean | string;
+    /**
      * Отключает нажатие на шапку аккордеона и визуально приглушает её.
      * @default false
      */
@@ -161,6 +170,6 @@ export interface ListAccordionProps {
  * Поддерживает кастомные заголовки, описания, слоты слева/справа,
  * гибкую настройку шеврона и встроенный разделитель.
  */
-declare function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize, iconColor, iconStyle, iconPosition, left, right, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, showDivider, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded, disabled, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;
+declare function ListAccordion({ title, titleStyle, description, descriptionStyle, icon, iconSize, iconColor, iconStyle, iconPosition, left, right, showChevron, showShewron, chevronIcon, chevronIconExpanded, chevronColor, chevronSize, showDivider, dividerColor, dividerHeight, expanded: expandedProp, defaultExpanded, group, disabled, onPress, testID, style, headerStyle, titleContainerStyle, childrenContainerStyle, children, }: ListAccordionProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof ListAccordion>;
 export default _default;

@@ -8,7 +8,7 @@ import { useTheme } from "../theme/chlibTheme";
  * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
  * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
  */
-function ChModal({ visible, animationType = "slide", backdropColor = "rgba(0, 0, 0, 0.5)", closeOnBackdropPress = false, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }) {
+function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0, 0, 0, 0.5)", closeOnBackdropPress = false, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }) {
     const { theme } = useTheme();
     const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
     const isStackedList = buttonCount >= 3;
@@ -154,4 +154,4 @@ const styles = StyleSheet.create({
         paddingTop: 10,
     },
 });
-export default memo(ChModal);
+export default memo(ModalDialog);
