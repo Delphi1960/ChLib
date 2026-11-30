@@ -32,5 +32,7 @@ export { default as Tabs } from './Tabs';
 export * from './Tabs';
 export { default as List } from './List';
 export * from './List';
+export { default as Menu } from './Menu';
+export * from './Menu';
 export { default as RadioButton } from './RadioButton';
 export * from './RadioButton';

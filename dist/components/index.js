@@ -19,6 +19,9 @@ export * from './Tabs';
 // List
 export { default as List } from './List';
 export * from './List';
+// Menu
+export { default as Menu } from './Menu';
+export * from './Menu';
 // RadioButton
 export { default as RadioButton } from './RadioButton';
 export * from './RadioButton';
