@@ -10,8 +10,9 @@ export interface TextStrokeProps {
     children: ReactNode;
     /**
      * Цвет обводки текста.
+     * По умолчанию берется `theme.colors.textStroke.strokeColor`.
      */
-    color: string;
+    color?: string;
     /**
      * Толщина обводки в пикселях. При `<= 0` обводка не рисуется.
      * @default 1

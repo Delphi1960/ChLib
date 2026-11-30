@@ -31,15 +31,15 @@ function List({ title, titleStyle, bordered = false, children, style, ...props }
     }, []);
     return (_jsx(ListAccordionGroupContext.Provider, { value: groupChannel, children: _jsxs(View, { style: [
                 styles.container,
-                { backgroundColor: theme.colors.surface },
+                { backgroundColor: theme.colors.list.background },
                 bordered && {
                     borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: theme.colors.divider,
+                    borderColor: theme.colors.list.border,
                 },
                 style,
             ], ...props, children: [title ? (_jsx(Text, { style: [
                         styles.title,
-                        { color: theme.colors.secondaryText },
+                        { color: theme.colors.list.sectionTitle },
                         titleStyle,
                     ], children: title })) : null, children] }) }));
 }

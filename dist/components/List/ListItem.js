@@ -17,7 +17,7 @@ function ListItem({ title, titleStyle, titleNumberOfLines, description, descript
         if (left)
             return _jsx(View, { style: styles.leftContainer, children: left });
         if (leftIcon) {
-            return (_jsx(View, { style: styles.leftContainer, children: _jsx(Icon, { name: leftIcon, size: leftIconSize, color: leftIconColor ?? theme.colors.icon, style: leftIconStyle }) }));
+            return (_jsx(View, { style: styles.leftContainer, children: _jsx(Icon, { name: leftIcon, size: leftIconSize, color: leftIconColor ?? theme.colors.list.icon, style: leftIconStyle }) }));
         }
         return null;
     };
@@ -26,14 +26,14 @@ function ListItem({ title, titleStyle, titleNumberOfLines, description, descript
         if (right)
             return _jsx(View, { style: styles.rightContainer, children: right });
         if (rightIcon) {
-            return (_jsx(View, { style: styles.rightContainer, children: _jsx(Icon, { name: rightIcon, size: rightIconSize, color: rightIconColor ?? theme.colors.icon, style: rightIconStyle }) }));
+            return (_jsx(View, { style: styles.rightContainer, children: _jsx(Icon, { name: rightIcon, size: rightIconSize, color: rightIconColor ?? theme.colors.list.icon, style: rightIconStyle }) }));
         }
         return null;
     };
     // Рендер заголовка
     const renderTitle = () => {
         if (typeof title === 'string') {
-            return (_jsx(Text, { numberOfLines: titleNumberOfLines, style: [styles.title, { color: theme.colors.text }, titleStyle], children: title }));
+            return (_jsx(Text, { numberOfLines: titleNumberOfLines, style: [styles.title, { color: theme.colors.list.title }, titleStyle], children: title }));
         }
         return title;
     };
@@ -44,7 +44,7 @@ function ListItem({ title, titleStyle, titleNumberOfLines, description, descript
         if (typeof description === 'string') {
             return (_jsx(Text, { numberOfLines: descriptionNumberOfLines, style: [
                     styles.description,
-                    { color: theme.colors.secondaryText },
+                    { color: theme.colors.list.description },
                     descriptionStyle,
                 ], children: description }));
         }

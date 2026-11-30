@@ -96,10 +96,10 @@ function List({
       <View
         style={[
           styles.container,
-          { backgroundColor: theme.colors.surface },
+          { backgroundColor: theme.colors.list.background },
           bordered && {
             borderWidth: StyleSheet.hairlineWidth,
-            borderColor: theme.colors.divider,
+            borderColor: theme.colors.list.border,
           },
           style,
         ]}
@@ -109,7 +109,7 @@ function List({
           <Text
             style={[
               styles.title,
-              { color: theme.colors.secondaryText },
+              { color: theme.colors.list.sectionTitle },
               titleStyle,
             ]}
           >

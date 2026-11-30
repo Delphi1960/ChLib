@@ -129,10 +129,10 @@ export default function RadioButton({
   const resolvedLabelPosition = labelPosition ?? group?.labelPosition ?? 'right';
 
   const activeColor =
-    color ?? group?.color ?? theme.colors.checkbox.checkedColor;
+    color ?? group?.color ?? theme.colors.radioButton.checkedColor;
   const inactiveColor =
-    uncheckedColor ?? group?.uncheckedColor ?? theme.colors.checkbox.uncheckedColor;
-  const disabledColor = theme.colors.checkbox.disabledColor;
+    uncheckedColor ?? group?.uncheckedColor ?? theme.colors.radioButton.uncheckedColor;
+  const disabledColor = theme.colors.radioButton.disabledColor;
 
   // Текущий цвет кольца и точки
   const ringColor = isDisabled
@@ -181,7 +181,7 @@ export default function RadioButton({
             {
               color: isDisabled
                 ? disabledColor
-                : theme.colors.checkbox.labelColor,
+                : theme.colors.radioButton.labelColor,
             },
             labelStyle,
             isDisabled && disabledLabelStyle,

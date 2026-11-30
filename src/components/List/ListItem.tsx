@@ -208,7 +208,7 @@ function ListItem({
           <Icon
             name={leftIcon}
             size={leftIconSize}
-            color={leftIconColor ?? theme.colors.icon}
+            color={leftIconColor ?? theme.colors.list.icon}
             style={leftIconStyle}
           />
         </View>
@@ -226,7 +226,7 @@ function ListItem({
           <Icon
             name={rightIcon}
             size={rightIconSize}
-            color={rightIconColor ?? theme.colors.icon}
+            color={rightIconColor ?? theme.colors.list.icon}
             style={rightIconStyle}
           />
         </View>
@@ -241,7 +241,7 @@ function ListItem({
       return (
         <Text
           numberOfLines={titleNumberOfLines}
-          style={[styles.title, { color: theme.colors.text }, titleStyle]}
+          style={[styles.title, { color: theme.colors.list.title }, titleStyle]}
         >
           {title}
         </Text>
@@ -259,7 +259,7 @@ function ListItem({
           numberOfLines={descriptionNumberOfLines}
           style={[
             styles.description,
-            { color: theme.colors.secondaryText },
+            { color: theme.colors.list.description },
             descriptionStyle,
           ]}
         >

@@ -146,8 +146,10 @@ function ActivityIndicator({
   const ringStroke =
     fillHeight ?? strokeWidth ?? Math.max(3, Math.round(pixelSize / 10));
 
-  const finalActiveColor = activeColor || color || theme.colors.primary;
-  const finalInactiveColor = inactiveColor || trackColor || 'transparent';
+  const finalActiveColor =
+    activeColor || color || theme.colors.activityIndicator.color;
+  const finalInactiveColor =
+    inactiveColor || trackColor || theme.colors.activityIndicator.trackColor;
 
   // Нативные анимированные значения (0 вызовов setState во время работы)
   const cycleAnim = useRef(new Animated.Value(0)).current;

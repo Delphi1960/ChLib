@@ -105,10 +105,41 @@ export const darkTheme: ThemeStyle = {
       text: "#FFFFFF",
     },
 
+    // Индикатор загрузки (ActivityIndicator) ======================
+    activityIndicator: {
+      color: "#60A5FA",
+      trackColor: "transparent",
+    },
+
+    // Радиокнопка (RadioButton) ===================================
+    radioButton: {
+      checkedColor: "#60A5FA",
+      uncheckedColor: "#6B7280",
+      disabledColor: "#4B5563",
+      labelColor: "#F3F4F6",
+    },
+
+    // Список (List, List.Item, List.Accordion) ====================
+    list: {
+      background: "#1C1F26",
+      border: "#2D333B",
+      title: "#F3F4F6",
+      description: "#9CA3AF",
+      icon: "#D1D5DB",
+      chevron: "#9CA3AF",
+      sectionTitle: "#9CA3AF",
+    },
+
+    // Текст с обводкой (TextStroke) ===============================
+    textStroke: {
+      strokeColor: "#000000",
+      shadowColor: "rgba(0, 0, 0, 0.7)",
+    },
+
     // Градиенты ===================================================
     gradient: {
-      colorPrimary: ["#181B20", "#222730"],
-      colorSecondary: ["#1E242B", "#2A323D"],
+      colorPrimary: ['#2c373aff', '#3e4137ff', '#3f4e45ff'],
+      colorSecondary: ["#1E242B", '#3e4137ff', "#2A323D"],
     },
   },
 };

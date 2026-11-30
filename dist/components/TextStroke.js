@@ -1,11 +1,14 @@
 import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { cloneElement, isValidElement, memo, useMemo, } from 'react';
 import { StyleSheet, View, Text, } from 'react-native';
+import { useTheme } from '../theme/chlibTheme';
 /**
  * Компонент для отрисовки текста с контурной обводкой и опциональной тенью.
  * Слои снизу вверх: тень -> обводка -> оригинальный текст.
  */
 function TextStroke({ children, color, stroke = 1, steps, shadow = false, shadowColor, shadowOffset = { width: 2, height: 2 }, shadowRadius = 3, style, textStyle, }) {
+    const { theme } = useTheme();
+    const resolvedStrokeColor = color ?? theme.colors.textStroke.strokeColor;
     // Автоматически подбираем число копий для гладкого контура при большой толщине
     const resolvedSteps = useMemo(() => {
         if (steps !== undefined) {
@@ -39,7 +42,7 @@ function TextStroke({ children, color, stroke = 1, steps, shadow = false, shadow
     }
     const element = normalizedChild;
     const hasShadow = shadow || shadowColor !== undefined;
-    const resolvedShadowColor = shadowColor ?? 'rgba(0, 0, 0, 0.5)';
+    const resolvedShadowColor = shadowColor ?? theme.colors.textStroke.shadowColor;
     // Если нет ни обводки, ни тени — просто возвращаем исходный текст
     if (offsets.length === 0 && !hasShadow) {
         return _jsx(View, { style: [styles.container, style], children: element });
@@ -57,7 +60,7 @@ function TextStroke({ children, color, stroke = 1, steps, shadow = false, shadow
         left: 0,
         top: 0,
         right: 0,
-        color,
+        color: resolvedStrokeColor,
         backgroundColor: 'transparent',
         textShadowColor: 'transparent',
         textShadowRadius: 0,

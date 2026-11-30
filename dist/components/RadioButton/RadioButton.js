@@ -15,9 +15,9 @@ export default function RadioButton({ value, label, checked = false, onPress, di
     const isDisabled = disabled ?? group?.disabled ?? false;
     const resolvedSize = size ?? group?.size ?? 22;
     const resolvedLabelPosition = labelPosition ?? group?.labelPosition ?? 'right';
-    const activeColor = color ?? group?.color ?? theme.colors.checkbox.checkedColor;
-    const inactiveColor = uncheckedColor ?? group?.uncheckedColor ?? theme.colors.checkbox.uncheckedColor;
-    const disabledColor = theme.colors.checkbox.disabledColor;
+    const activeColor = color ?? group?.color ?? theme.colors.radioButton.checkedColor;
+    const inactiveColor = uncheckedColor ?? group?.uncheckedColor ?? theme.colors.radioButton.uncheckedColor;
+    const disabledColor = theme.colors.radioButton.disabledColor;
     // Текущий цвет кольца и точки
     const ringColor = isDisabled
         ? disabledColor
@@ -58,7 +58,7 @@ export default function RadioButton({ value, label, checked = false, onPress, di
                     {
                         color: isDisabled
                             ? disabledColor
-                            : theme.colors.checkbox.labelColor,
+                            : theme.colors.radioButton.labelColor,
                     },
                     labelStyle,
                     isDisabled && disabledLabelStyle,

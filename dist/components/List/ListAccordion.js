@@ -41,7 +41,7 @@ function ListAccordion({ title, titleStyle, description, descriptionStyle, icon,
     const { theme } = useTheme();
     const listGroupChannel = useListAccordionGroup();
     const accordionId = useId();
-    const resolvedIconColor = iconColor ?? theme.colors.icon;
+    const resolvedIconColor = iconColor ?? theme.colors.list.icon;
     // Внутреннее состояние раскрытия (для неконтролируемого режима)
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     // Определяем канал синхронизации группы (если включён `group`)
@@ -108,7 +108,7 @@ function ListAccordion({ title, titleStyle, description, descriptionStyle, icon,
             return title({ isExpanded });
         }
         if (typeof title === 'string') {
-            return (_jsx(Text, { style: [styles.title, { color: theme.colors.text }, titleStyle], children: title }));
+            return (_jsx(Text, { style: [styles.title, { color: theme.colors.list.title }, titleStyle], children: title }));
         }
         return title;
     };
@@ -127,7 +127,7 @@ function ListAccordion({ title, titleStyle, description, descriptionStyle, icon,
         if (typeof description === 'string') {
             return (_jsx(Text, { style: [
                     styles.description,
-                    { color: theme.colors.secondaryText },
+                    { color: theme.colors.list.description },
                     descriptionStyle,
                 ], children: description }));
         }
@@ -152,7 +152,7 @@ function ListAccordion({ title, titleStyle, description, descriptionStyle, icon,
                     headerStyle,
                     disabled && styles.disabled,
                     !disabled && pressed && styles.pressed,
-                ], children: _jsxs(View, { style: styles.headerRow, children: [_jsxs(View, { style: styles.leftContent, children: [renderLeft(), _jsxs(View, { style: [styles.titleContainer, titleContainerStyle], children: [renderTitle(), renderDescription()] })] }), _jsxs(View, { style: styles.rightContent, children: [renderRightContent(), isChevronVisible && (_jsx(View, { style: styles.chevronWrapper, children: _jsx(Icon, { name: currentChevronName, size: chevronSize, color: chevronColor ?? resolvedIconColor }) }))] })] }) }), isExpanded && (_jsx(View, { style: [styles.childrenContainer, childrenContainerStyle], children: children })), showDivider && (_jsx(Divider, { color: dividerColor, height: dividerHeight ?? 1 }))] }));
+                ], children: _jsxs(View, { style: styles.headerRow, children: [_jsxs(View, { style: styles.leftContent, children: [renderLeft(), _jsxs(View, { style: [styles.titleContainer, titleContainerStyle], children: [renderTitle(), renderDescription()] })] }), _jsxs(View, { style: styles.rightContent, children: [renderRightContent(), isChevronVisible && (_jsx(View, { style: styles.chevronWrapper, children: _jsx(Icon, { name: currentChevronName, size: chevronSize, color: chevronColor ?? iconColor ?? theme.colors.list.chevron }) }))] })] }) }), isExpanded && (_jsx(View, { style: [styles.childrenContainer, childrenContainerStyle], children: children })), showDivider && (_jsx(Divider, { color: dividerColor, height: dividerHeight ?? 1 }))] }));
 }
 const styles = StyleSheet.create({
     // Главный контейнер аккордеона

@@ -283,7 +283,7 @@ function ListAccordion({
   const { theme } = useTheme();
   const listGroupChannel = useListAccordionGroup();
   const accordionId = useId();
-  const resolvedIconColor = iconColor ?? theme.colors.icon;
+  const resolvedIconColor = iconColor ?? theme.colors.list.icon;
 
   // Внутреннее состояние раскрытия (для неконтролируемого режима)
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
@@ -370,7 +370,7 @@ function ListAccordion({
     }
     if (typeof title === 'string') {
       return (
-        <Text style={[styles.title, { color: theme.colors.text }, titleStyle]}>
+        <Text style={[styles.title, { color: theme.colors.list.title }, titleStyle]}>
           {title}
         </Text>
       );
@@ -394,7 +394,7 @@ function ListAccordion({
         <Text
           style={[
             styles.description,
-            { color: theme.colors.secondaryText },
+            { color: theme.colors.list.description },
             descriptionStyle,
           ]}
         >
@@ -464,7 +464,7 @@ function ListAccordion({
                 <Icon
                   name={currentChevronName}
                   size={chevronSize}
-                  color={chevronColor ?? resolvedIconColor}
+                  color={chevronColor ?? iconColor ?? theme.colors.list.chevron}
                 />
               </View>
             )}

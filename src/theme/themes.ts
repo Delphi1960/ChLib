@@ -100,6 +100,29 @@ export type ThemeStyle = {
       background: string;
       text: string;
     };
+    activityIndicator: {
+      color: string;
+      trackColor: string;
+    };
+    radioButton: {
+      checkedColor: string;
+      uncheckedColor: string;
+      disabledColor: string;
+      labelColor: string;
+    };
+    list: {
+      background: string;
+      border: string;
+      title: string;
+      description: string;
+      icon: string;
+      chevron: string;
+      sectionTitle: string;
+    };
+    textStroke: {
+      strokeColor: string;
+      shadowColor: string;
+    };
     gradient: {
       colorPrimary: string[];
       colorSecondary: string[];

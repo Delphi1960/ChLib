@@ -14,6 +14,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import { useTheme } from '../theme/chlibTheme';
 
 /**
  * Пропсы компонента TextStroke.
@@ -26,8 +27,9 @@ export interface TextStrokeProps {
 
   /**
    * Цвет обводки текста.
+   * По умолчанию берется `theme.colors.textStroke.strokeColor`.
    */
-  color: string;
+  color?: string;
 
   /**
    * Толщина обводки в пикселях. При `<= 0` обводка не рисуется.
@@ -98,6 +100,8 @@ function TextStroke({
   style,
   textStyle,
 }: TextStrokeProps) {
+  const { theme } = useTheme();
+  const resolvedStrokeColor = color ?? theme.colors.textStroke.strokeColor;
   // Автоматически подбираем число копий для гладкого контура при большой толщине
   const resolvedSteps = useMemo(() => {
     if (steps !== undefined) {
@@ -138,7 +142,8 @@ function TextStroke({
 
   const element = normalizedChild as ReactElement<TextElementProps>;
   const hasShadow = shadow || shadowColor !== undefined;
-  const resolvedShadowColor = shadowColor ?? 'rgba(0, 0, 0, 0.5)';
+  const resolvedShadowColor =
+    shadowColor ?? theme.colors.textStroke.shadowColor;
 
   // Если нет ни обводки, ни тени — просто возвращаем исходный текст
   if (offsets.length === 0 && !hasShadow) {
@@ -159,7 +164,7 @@ function TextStroke({
     left: 0,
     top: 0,
     right: 0,
-    color,
+    color: resolvedStrokeColor,
     backgroundColor: 'transparent',
     textShadowColor: 'transparent',
     textShadowRadius: 0,
