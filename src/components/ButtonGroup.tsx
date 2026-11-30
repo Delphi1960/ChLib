@@ -161,8 +161,8 @@ function ButtonGroup({
         // Кнопка отключена, если её индекс в disabledIndexes или disabled задан на кнопке/группе
         const isDisabled = Boolean(
           disabledIndexes?.includes(index) ||
-            restBtnProps.disabled ||
-            commonProps.disabled
+          restBtnProps.disabled ||
+          commonProps.disabled
         );
 
         // Выбранное состояние визуально применяется только к активным кнопкам
