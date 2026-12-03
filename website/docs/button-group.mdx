@@ -19,18 +19,39 @@ import {
 <SingleSelectButtonGroupExample />
 
 ```tsx
-import { ButtonGroup } from 'cherrylib-react-native';
+import { ButtonGroup, useTheme } from 'cherrylib-react-native';
 
-const [selected, setSelected] = useState(0);
+const { theme } = useTheme();
+const [selectedIndex, setSelectedIndex] = useState(0);
+const [titleStyle, setTitleStyle] = useState<TextStyle>({ fontStyle: 'italic' });
 
 <ButtonGroup
-  buttons={[{ title: 'День' }, { title: 'Неделя' }, { title: 'Месяц' }]}
-  selectedIndex={selected}
-  onPress={(index) => setSelected(index)}
   mode="outlined"
-  selectedButtonProps={{ mode: 'standart' }}
-  gap={8}
+  buttonStyle={{ borderRadius: 0 }}
+  selectedIndex={selectedIndex}
+  onPress={(index) => setSelectedIndex(index)}
+  selectedButtonProps={{
+    mode: 'standart',
+    iconColor: theme.colors.background,
+  }}
+  buttons={[
+    {
+      iconName: 'format-italic',
+      onPress: () => setTitleStyle({ fontStyle: 'italic' }),
+    },
+    {
+      iconName: 'format-bold',
+      onPress: () => setTitleStyle({ fontWeight: 'bold' }),
+    },
+    {
+      iconName: 'format-underline',
+      onPress: () => setTitleStyle({ textDecorationLine: 'underline' }),
+    },
+  ]}
 />
+<Text style={[{ marginTop: 20, fontSize: 22 }, titleStyle]}>
+  Кнопки меняют стиль текста
+</Text>
 ```
 
 ## Множественный выбор (`multiSelect`)
@@ -53,6 +74,15 @@ const [selected, setSelected] = useState<number[]>([0, 2]);
   selectedButtonProps={{ mode: 'standart' }}
   gap={8}
 />
+<Text
+  style={{
+    fontWeight: selected.includes(0) ? 'bold' : '400',
+    fontStyle: selected.includes(1) ? 'italic' : 'normal',
+    textDecorationLine: selected.includes(2) ? 'underline' : 'none',
+  }}
+>
+  Можно комбинировать стили
+</Text>
 ```
 
 ## Вертикальная ориентация и отключённые кнопки

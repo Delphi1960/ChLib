@@ -1,19 +1,62 @@
 import React, { useState } from 'react';
-import { ButtonGroup } from 'cherrylib-react-native';
+import { Text, View, type TextStyle } from 'react-native';
+import { ButtonGroup, useTheme } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 
 function SingleSelectContent() {
-  const [selected, setSelected] = useState(0);
+  const { theme } = useTheme();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [titleStyle, setTitleStyle] = useState<TextStyle>({
+    fontStyle: 'italic',
+    fontWeight: '400',
+    textDecorationLine: 'none',
+  });
 
   return (
-    <ButtonGroup
-      buttons={[{ title: 'День' }, { title: 'Неделя' }, { title: 'Месяц' }]}
-      selectedIndex={selected}
-      onPress={(index) => setSelected(index)}
-      mode="outlined"
-      selectedButtonProps={{ mode: 'standart' }}
-      gap={8}
-    />
+    <View style={{ alignItems: 'center' }}>
+      <ButtonGroup
+        mode="outlined"
+        buttonStyle={{ borderRadius: 0 }}
+        selectedIndex={selectedIndex}
+        onPress={(index) => setSelectedIndex(index)}
+        selectedButtonProps={{
+          mode: 'standart',
+          iconColor: theme.colors.background,
+        }}
+        buttons={[
+          {
+            iconName: 'format-italic',
+            onPress: () =>
+              setTitleStyle({
+                fontStyle: 'italic',
+                fontWeight: '400',
+                textDecorationLine: 'none',
+              }),
+          },
+          {
+            iconName: 'format-bold',
+            onPress: () =>
+              setTitleStyle({
+                fontStyle: 'normal',
+                fontWeight: 'bold',
+                textDecorationLine: 'none',
+              }),
+          },
+          {
+            iconName: 'format-underline',
+            onPress: () =>
+              setTitleStyle({
+                fontStyle: 'normal',
+                fontWeight: '400',
+                textDecorationLine: 'underline',
+              }),
+          },
+        ]}
+      />
+      <Text style={[{ marginTop: 20, fontSize: 22, color: theme.colors.text }, titleStyle]}>
+        Кнопки меняют стиль текста
+      </Text>
+    </View>
   );
 }
 
@@ -26,22 +69,34 @@ export function SingleSelectButtonGroupExample() {
 }
 
 function MultiSelectContent() {
+  const { theme } = useTheme();
   const [selected, setSelected] = useState<number[]>([0, 2]);
 
+  const textStyle: TextStyle = {
+    fontWeight: selected.includes(0) ? 'bold' : '400',
+    fontStyle: selected.includes(1) ? 'italic' : 'normal',
+    textDecorationLine: selected.includes(2) ? 'underline' : 'none',
+  };
+
   return (
-    <ButtonGroup
-      buttons={[
-        { title: 'Жирный', iconName: 'format-bold' },
-        { title: 'Курсив', iconName: 'format-italic' },
-        { title: 'Подчёркнутый', iconName: 'format-underline' },
-      ]}
-      multiSelect
-      selectedIndexes={selected}
-      onSelectIndexes={setSelected}
-      mode="outlined"
-      selectedButtonProps={{ mode: 'standart' }}
-      gap={8}
-    />
+    <View style={{ alignItems: 'center' }}>
+      <ButtonGroup
+        buttons={[
+          { title: 'Жирный', iconName: 'format-bold' },
+          { title: 'Курсив', iconName: 'format-italic' },
+          { title: 'Подчёркнутый', iconName: 'format-underline' },
+        ]}
+        multiSelect
+        selectedIndexes={selected}
+        onSelectIndexes={setSelected}
+        mode="outlined"
+        selectedButtonProps={{ mode: 'standart' }}
+        gap={8}
+      />
+      <Text style={[{ marginTop: 20, fontSize: 22, color: theme.colors.text }, textStyle]}>
+        Можно комбинировать стили
+      </Text>
+    </View>
   );
 }
 
