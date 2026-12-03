@@ -1,0 +1,110 @@
+---
+sidebar_label: List
+title: List
+description: Составной компонент списка — List, List.Item и раскрывающиеся секции List.Accordion.
+---
+
+import {
+  BasicListExample,
+  AccordionListExample,
+} from '@site/src/components/ListDemo';
+
+# List
+
+Составной компонент списка: контейнер-карточка `List`, строки `List.Item` с иконками и кастомными слотами, а также раскрывающиеся секции `List.Accordion`.
+
+## Список с иконками и бейджем
+
+<BasicListExample />
+
+```tsx
+import { Badge, List } from 'cherrylib-react-native';
+
+<List title="Настройки" bordered>
+  <List.Item
+    title="Профиль"
+    description="Имя, аватар и контакты"
+    leftIcon="account-circle-outline"
+    rightIcon="chevron-right"
+    showDivider
+    onPress={() => {}}
+  />
+  <List.Item
+    title="Уведомления"
+    description="Push и email-оповещения"
+    leftIcon="bell-outline"
+    right={<Badge>{3}</Badge>}
+    showDivider
+    onPress={() => {}}
+  />
+  <List.Item
+    title="Безопасность"
+    description="Недоступно в демо"
+    leftIcon="shield-lock-outline"
+    disabled
+  />
+</List>
+```
+
+## Раскрывающиеся секции (`List.Accordion`)
+
+<AccordionListExample />
+
+```tsx
+<List bordered>
+  <List.Accordion
+    title="Документы"
+    description="3 файла"
+    icon="folder-outline"
+    defaultExpanded
+    showDivider
+  >
+    <List.Item title="Отчёт Q1.pdf" leftIcon="file-pdf-box" onPress={() => {}} />
+    <List.Item title="Презентация.pptx" leftIcon="file-powerpoint-box" onPress={() => {}} />
+  </List.Accordion>
+  <List.Accordion title="Изображения" description="2 файла" icon="image-multiple-outline">
+    <List.Item title="banner.png" leftIcon="image-outline" onPress={() => {}} />
+    <List.Item title="logo.svg" leftIcon="vector-square" onPress={() => {}} />
+  </List.Accordion>
+</List>
+```
+
+## Свойства (Props)
+
+### `List`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | `undefined` | Заголовок секции списка. |
+| `bordered` | `boolean` | `false` | Отображать скруглённую рамку вокруг списка. |
+| `titleStyle` | `StyleProp<TextStyle>` | `undefined` | Стили заголовка секции. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера списка. |
+
+### `List.Item`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — *(обяз.)* | Основной текст строки. |
+| `description` | `ReactNode` | `undefined` | Подзаголовок / описание. |
+| `leftIcon` / `rightIcon` | `string` | `undefined` | Имена векторных иконок слева/справа. |
+| `left` / `right` | `ReactNode` | `undefined` | Кастомные слоты слева/справа (имеют приоритет над иконками). |
+| `onPress` / `onLongPress` | `() => void` | `undefined` | Обработчики нажатия и долгого нажатия. |
+| `disabled` | `boolean` | `false` | Отключает строку. |
+| `showDivider` | `boolean` | `false` | Показывает горизонтальный разделитель под строкой. |
+| `paddingVertical` | `number` | `8` | Вертикальные отступы строки. |
+| `style` / `contentStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили строки и контента. |
+
+### `List.Accordion`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `ReactNode \| ({ isExpanded }) => ReactNode` | — *(обяз.)* | Заголовок аккордеона. |
+| `description` | `ReactNode \| ({ isExpanded }) => ReactNode` | `undefined` | Описание под заголовком. |
+| `icon` | `string` | `undefined` | Имя векторной иконки. |
+| `left` / `right` | `ReactNode \| ({ isExpanded }) => ReactNode` | `undefined` | Кастомные слоты слева/справа. |
+| `expanded` | `boolean` | `undefined` | Контролируемое состояние раскрытия. |
+| `defaultExpanded` | `boolean` | `false` | Начальное состояние в неконтролируемом режиме. |
+| `showChevron` | `boolean` | `true` | Показывать ли шеврон справа. |
+| `showDivider` | `boolean` | `false` | Показывать ли разделитель снизу. |
+| `disabled` | `boolean` | `false` | Отключает аккордеон. |
+| `onPress` | `() => void` | `undefined` | Коллбек при нажатии на заголовок. |

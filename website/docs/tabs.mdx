@@ -1,0 +1,89 @@
+---
+sidebar_label: Tabs
+title: Tabs
+description: Составной компонент вкладок Tabs.Tab и свайпаемых страниц Tabs.TabView.
+---
+
+import {
+  BasicTabsExample,
+  ScrollableTabsExample,
+} from '@site/src/components/TabsDemo';
+
+# Tabs
+
+Составной компонент вкладок: `Tabs.Tab` / `Tabs.Tab.Item` для панели заголовков (с поддержкой иконок и горизонтальной прокрутки) и `Tabs.TabView` / `Tabs.TabView.Item` для свайпаемых страниц контента.
+
+## Вкладки с иконками
+
+<BasicTabsExample />
+
+```tsx
+import { Icon, Tabs } from 'cherrylib-react-native';
+
+const [index, setIndex] = useState(0);
+
+<Tabs>
+  <Tabs.Tab value={index} onChange={setIndex}>
+    <Tabs.Tab.Item title="Обзор">
+      <Icon name="view-dashboard-outline" size={18} />
+    </Tabs.Tab.Item>
+    <Tabs.Tab.Item title="Отзывы">
+      <Icon name="comment-text-outline" size={18} />
+    </Tabs.Tab.Item>
+    <Tabs.Tab.Item title="Детали">
+      <Icon name="information-outline" size={18} />
+    </Tabs.Tab.Item>
+  </Tabs.Tab>
+
+  <Tabs.TabView value={index} onChange={setIndex}>
+    <Tabs.TabView.Item><Text>Обзор</Text></Tabs.TabView.Item>
+    <Tabs.TabView.Item><Text>Отзывы</Text></Tabs.TabView.Item>
+    <Tabs.TabView.Item><Text>Детали</Text></Tabs.TabView.Item>
+  </Tabs.TabView>
+</Tabs>
+```
+
+## Прокручиваемая панель (`scrollable`)
+
+<ScrollableTabsExample />
+
+```tsx
+<Tabs.Tab value={index} onChange={setIndex} scrollable>
+  {['Все', 'Кнопки', 'Ввод', 'Навигация', 'Списки', 'Диалоги', 'Графика'].map((cat) => (
+    <Tabs.Tab.Item key={cat} title={cat} />
+  ))}
+</Tabs.Tab>
+```
+
+## Свойства (Props)
+
+### `Tabs.Tab`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `number` | — *(обяз.)* | Индекс активной вкладки (`0, 1, 2...`). |
+| `onChange` | `(index: number) => void` | — *(обяз.)* | Коллбек при переключении вкладки. |
+| `scrollable` | `boolean` | `false` | Горизонтальная прокрутка с автоцентрированием активной вкладки. |
+| `style` / `styleTabContainer` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера панели вкладок. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |
+
+### `Tabs.Tab.Item`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | — *(обяз.)* | Текст заголовка вкладки. |
+| `disabled` | `boolean` | `false` | Отключает вкладку. |
+| `iconPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Позиция дочерней иконки относительно текста. |
+| `children` | `ReactNode` | `undefined` | Дополнительный элемент (`<Icon />`, `<Badge />`). |
+| `itemStyle` / `activeItemStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили вкладки (обычной и активной). |
+| `itemTextStyle` / `activeItemTextStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста вкладки. |
+
+### `Tabs.TabView` и `Tabs.TabView.Item`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `number` | — *(обяз.)* | Индекс активной страницы (`Tabs.TabView`). |
+| `onChange` | `(index: number) => void` | `undefined` | Коллбек при свайпе (`Tabs.TabView`). |
+| `swipeEnabled` | `boolean` | `true` | Разрешить переключение свайпом (`Tabs.TabView`). |
+| `scrollable` | `boolean` | `false` | Вертикальный скролл содержимого страницы (`Tabs.TabView.Item`). |
+| `style` / `tabViewContainer` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера. |

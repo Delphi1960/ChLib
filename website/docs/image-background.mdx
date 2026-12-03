@@ -1,0 +1,44 @@
+---
+sidebar_label: ImageBackground
+title: ImageBackground
+description: Контейнер с фоновым изображением, поддержкой imageStyle и полупрозрачной вуали overlayColor.
+---
+
+import { OverlayImageBackgroundExample } from '@site/src/components/ImageBackgroundDemo';
+
+# ImageBackground
+
+Контейнер с фоновым изображением, поддержкой `imageStyle` и опционального слоя-вуали `overlayColor` между картинкой и дочерним контентом.
+
+## Фоновое изображение с затемнением (`overlayColor`)
+
+<OverlayImageBackgroundExample />
+
+```tsx
+import { ImageBackground } from 'cherrylib-react-native';
+
+<ImageBackground
+  source={require('./assets/day40.png')}
+  overlayColor="rgba(15, 23, 42, 0.45)"
+  style={styles.card}
+  imageStyle={{ borderRadius: 14 }}
+>
+  <Text style={styles.title}>Карточка с вуалью</Text>
+  <Text style={styles.subtitle}>
+    overlayColor затемняет фон, чтобы текст оставался контрастным
+  </Text>
+</ImageBackground>
+```
+
+## Свойства (Props)
+
+Наследует все стандартные пропсы `Image` (кроме `style` и `children`), добавляя:
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `source` | `ImageSourcePropType` | — *(обяз.)* | Источник фонового изображения. |
+| `children` | `ReactNode` | `undefined` | Контент поверх изображения и вуали. |
+| `overlayColor` | `string` | `undefined` | Полупрозрачный цвет вуали поверх картинки, но под `children`. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера `View`. |
+| `imageStyle` | `StyleProp<ImageStyle>` | `undefined` | Стили самого `Image` (`borderRadius`, `opacity` и т.д.). |
+| `resizeMode` | `ImageResizeMode` | `'cover'` | Режим масштабирования изображения. |

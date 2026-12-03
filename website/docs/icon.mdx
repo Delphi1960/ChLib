@@ -1,0 +1,66 @@
+---
+sidebar_label: Icon
+title: Icon
+description: Универсальная векторная иконка с глобальным реестром семейств (registerIconFamily) и адаптацией к теме.
+---
+
+import {
+  BasicIconExample,
+  SizesIconExample,
+} from '@site/src/components/IconDemo';
+
+# Icon
+
+Универсальный компонент векторной иконки на базе `MaterialDesignIcons` с поддержкой глобального реестра семейств (`registerIconFamily`), пользовательских компонентов (`IconComponent`) и автоматической адаптации к теме.
+
+## Иконки и цвета
+
+<BasicIconExample />
+
+```tsx
+import { Icon } from 'cherrylib-react-native';
+
+<Icon name="home" size={28} />
+<Icon name="heart" size={28} color="#e11d48" />
+<Icon name="star" size={28} color="#f59e0b" />
+<Icon name="rocket-launch" size={28} color="#6366f1" />
+<Icon name="check-decagram" size={28} color="#10b981" />
+```
+
+## Размеры
+
+<SizesIconExample />
+
+```tsx
+<Icon name="fruit-cherries" size={18} color="#d6336c" />
+<Icon name="fruit-cherries" size={26} color="#d6336c" />
+<Icon name="fruit-cherries" size={36} color="#d6336c" />
+<Icon name="fruit-cherries" size={48} color="#d6336c" />
+```
+
+## Регистрация стороннего семейства иконок
+
+Вызовите `registerIconFamily` один раз при старте приложения (например, в `App.tsx`):
+
+```tsx
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Icon, registerIconFamily } from 'cherrylib-react-native';
+
+registerIconFamily('ionicon', Ionicons);
+
+// Затем используйте в любом месте:
+<Icon name="sparkles" family="ionicon" size={24} />
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `name` | `string` | — *(обяз.)* | Имя иконки в выбранном семействе. |
+| `family` | `IconFamilyType` | `'materialdesignicons'` | Семейство иконок (встроенные алиасы или зарегистрированные через `registerIconFamily`). |
+| `size` | `number` | `20` | Размер иконки в пикселях. |
+| `color` | `string` | `theme.colors.icon` | Цвет иконки. |
+| `IconComponent` | `ComponentType<any>` | `undefined` | Кастомный компонент иконки (переопределяет `family`). |
+| `style` | `StyleProp<TextStyle>` | `undefined` | Дополнительные стили. |
+| `accessibilityLabel` | `string` | `undefined` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

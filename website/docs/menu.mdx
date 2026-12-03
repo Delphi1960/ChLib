@@ -1,0 +1,111 @@
+---
+sidebar_label: Menu
+title: Menu
+description: Выпадающее меню с автопозиционированием от якоря, группами Menu.Group и пунктами Menu.Item.
+---
+
+import {
+  BasicMenuExample,
+  GroupedMenuExample,
+} from '@site/src/components/MenuDemo';
+
+# Menu
+
+Составной компонент выпадающего меню (`Menu`, `Menu.Group`, `Menu.Item`) с автоматическим позиционированием вверх/вниз от якоря, выделением активного пункта (`selected`) и опасных действий (`destructive`).
+
+## Выпадающее меню от якоря
+
+<BasicMenuExample />
+
+```tsx
+import { Button, Menu } from 'cherrylib-react-native';
+
+const [visible, setVisible] = useState(false);
+const [selected, setSelected] = useState('date');
+
+<Menu
+  visible={visible}
+  onDismiss={() => setVisible(false)}
+  title="Сортировка"
+  anchor={
+    <Button title="Открыть меню" iconName="dots-vertical" onPress={() => setVisible(true)} />
+  }
+>
+  <Menu.Item
+    title="По дате"
+    leadingIcon="calendar"
+    selected={selected === 'date'}
+    onPress={() => setSelected('date')}
+  />
+  <Menu.Item
+    title="По имени"
+    leadingIcon="sort-alphabetical-ascending"
+    selected={selected === 'name'}
+    onPress={() => setSelected('name')}
+  />
+  <Menu.Item title="Удалить всё" leadingIcon="trash-can-outline" destructive onPress={() => {}} />
+</Menu>
+```
+
+## Группы пунктов (`Menu.Group`) по центру экрана
+
+<GroupedMenuExample />
+
+```tsx
+<Menu
+  visible={visible}
+  onDismiss={() => setVisible(false)}
+  position="center"
+  title="Действия с файлом"
+  anchor={<Button mode="outlined" title="Меню с группами" onPress={() => setVisible(true)} />}
+>
+  <Menu.Group title="Основные" bordered showDividers>
+    <Menu.Item title="Переименовать" leadingIcon="pencil-outline" onPress={() => {}} />
+    <Menu.Item title="Поделиться" leadingIcon="share-variant-outline" onPress={() => {}} />
+  </Menu.Group>
+  <Menu.Group title="Опасная зона" bordered>
+    <Menu.Item title="Удалить" leadingIcon="delete-outline" destructive onPress={() => {}} />
+  </Menu.Group>
+</Menu>
+```
+
+## Свойства (Props)
+
+### `Menu`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью меню. |
+| `onDismiss` | `() => void` | — *(обяз.)* | Коллбек закрытия меню. |
+| `anchor` | `ReactNode \| { x, y } \| false \| null` | `undefined` | Якорь или координаты открытия (если не задан — по центру). |
+| `title` | `string` | `undefined` | Опциональный заголовок вверху карточки меню. |
+| `position` | `'auto' \| 'top' \| 'bottom' \| 'center'` | `'auto'` | Направление выпадения меню. |
+| `openAtTouchPoint` | `boolean` | `false` | Открывать меню в точке касания внутри `anchor`. |
+| `anchorOffset` | `number` | `4` | Отступ между якорем и меню в пикселях. |
+| `minWidth` | `number` | `180` | Минимальная ширина меню. |
+| `maxHeight` | `number` | `undefined` | Максимальная высота (при переполнении включается скролл). |
+| `backdropColor` | `string` | `undefined` | Цвет затемнения фона. |
+| `contentStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили карточки меню. |
+
+### `Menu.Item`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | — *(обяз.)* | Текст пункта меню. |
+| `onPress` | `() => void` | `undefined` | Обработчик нажатия. |
+| `leadingIcon` / `trailingIcon` | `string` | `undefined` | Иконки слева и справа от текста. |
+| `left` / `right` | `ReactNode` | `undefined` | Кастомные слоты слева и справа. |
+| `selected` | `boolean` | `false` | Подсвечивает пункт и показывает галочку справа. |
+| `destructive` | `boolean` | `false` | Выделяет пункт цветом ошибки. |
+| `disabled` | `boolean` | `false` | Отключает пункт меню. |
+| `closeOnPress` | `boolean` | `true` | Автоматически закрывать меню при нажатии. |
+| `showDivider` | `boolean` | `false` | Показывает разделитель под пунктом. |
+
+### `Menu.Group`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | `undefined` | Заголовок группы. |
+| `bordered` | `boolean` | `false` | Скруглённая рамка вокруг группы. |
+| `showDividers` | `boolean` | `false` | Автоматические разделители между пунктами группы. |
+| `dividerColor` | `string` | `undefined` | Цвет разделителей. |

@@ -1,0 +1,57 @@
+---
+sidebar_label: Divider
+title: Divider
+description: Горизонтальный и вертикальный разделитель с опциональной текстовой подписью.
+---
+
+import {
+  HorizontalDividerExample,
+  VerticalDividerExample,
+} from '@site/src/components/DividerDemo';
+
+# Divider
+
+Визуальный разделитель в горизонтальной и вертикальной ориентации с поддержкой текстовой подписи (`title`), выравнивания и автоматической адаптации к теме.
+
+## Горизонтальный разделитель и подписи
+
+<HorizontalDividerExample />
+
+```tsx
+import { Divider } from 'cherrylib-react-native';
+
+<Divider thickness={1} />
+<Divider title="ИЛИ" thickness={1} />
+<Divider title="Слева" textPosition="left" color="#6366f1" thickness={2} />
+<Divider title="Справа" textPosition="right" color="#10b981" thickness={2} />
+```
+
+## Вертикальный разделитель
+
+<VerticalDividerExample />
+
+```tsx
+<View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+  <Text>Профиль</Text>
+  <Divider vertical height={24} thickness={1} />
+  <Text>Настройки</Text>
+  <Divider vertical height={24} thickness={2} color="#e11d48" />
+  <Text>Выход</Text>
+</View>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | `undefined` | Опциональный текст внутри разделителя. |
+| `titleStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста `title`. |
+| `color` | `string` | `theme.colors.divider` | Цвет линии разделителя. |
+| `textColor` | `string` | `theme.colors.text` | Цвет текста `title`. |
+| `thickness` | `number` | `StyleSheet.hairlineWidth` | Толщина линии в пикселях. |
+| `vertical` | `boolean` | `false` | Вертикальная ориентация. |
+| `width` | `DimensionValue` | `'100%'` *(или `thickness`)* | Ширина разделителя. |
+| `height` | `DimensionValue` | `thickness` *(или `'100%'`)* | Высота разделителя. |
+| `position` | `'left' \| 'center' \| 'right'` | `'center'` | Выравнивание контейнера (`alignSelf`). |
+| `textPosition` | `'left' \| 'center' \| 'right'` | `'center'` | Расположение текста `title` вдоль линии. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |

@@ -1,0 +1,65 @@
+---
+sidebar_label: TextStroke
+title: TextStroke
+description: Текст с контурной обводкой и опциональной тенью без react-native-svg.
+---
+
+import {
+  BasicTextStrokeExample,
+  SubtleTextStrokeExample,
+} from '@site/src/components/TextStrokeDemo';
+
+# TextStroke
+
+Компонент для отрисовки текста с контурной обводкой и опциональной тенью. Работает на чистых компонентах React Native без `react-native-svg`.
+
+## Обводка и тень
+
+<BasicTextStrokeExample />
+
+```tsx
+import { TextStroke } from 'cherrylib-react-native';
+
+<TextStroke
+  stroke={2}
+  color="#1e293b"
+  textStyle={{ fontSize: 28, fontWeight: '800', color: '#facc15' }}
+>
+  LEVEL UP!
+</TextStroke>
+
+<TextStroke stroke={2.5} color="#7f1d1d" shadow shadowColor="rgba(0,0,0,0.6)">
+  <Text style={{ fontSize: 30, fontWeight: '900', color: '#ffffff' }}>CHERRY LIB</Text>
+</TextStroke>
+```
+
+## Настройка смещения тени (`shadowOffset`)
+
+<SubtleTextStrokeExample />
+
+```tsx
+<TextStroke
+  stroke={1.5}
+  color="#0f766e"
+  shadow
+  shadowOffset={{ width: 3, height: 3 }}
+  textStyle={{ fontSize: 24, fontWeight: '700', color: '#99f6e4' }}
+>
+  Победа +250 XP
+</TextStroke>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — *(обяз.)* | Текст (`<Text>` или обычная строка/число). |
+| `color` | `string` | `theme.colors.textStroke.strokeColor` | Цвет контурной обводки. |
+| `stroke` | `number` | `1` | Толщина обводки в пикселях (`<= 0` отключает обводку). |
+| `steps` | `number` | *авто* | Количество копий по окружности (качество контура). |
+| `shadow` | `boolean` | `false` | Включает тень (автоматически `true`, если задан `shadowColor`). |
+| `shadowColor` | `string` | `'rgba(0, 0, 0, 0.5)'` | Цвет тени. |
+| `shadowOffset` | `{ width: number; height: number }` | `{ width: 2, height: 2 }` | Смещение тени по осям X и Y. |
+| `shadowRadius` | `number` | `3` | Радиус размытия тени. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
+| `textStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста (если в `children` передана строка/число). |

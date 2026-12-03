@@ -1,0 +1,27 @@
+@import '@mdi/font/css/materialdesignicons.min.css';
+
+/**
+ * Фирменная вишнёвая палитра CherryLib.
+ */
+:root {
+  --ifm-color-primary: #c92a54;
+  --ifm-color-primary-dark: #b5264c;
+  --ifm-color-primary-darker: #ab2447;
+  --ifm-color-primary-darkest: #8d1d3b;
+  --ifm-color-primary-light: #d73963;
+  --ifm-color-primary-lighter: #da456d;
+  --ifm-color-primary-lightest: #e36688;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(201, 42, 84, 0.08);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #f0658a;
+  --ifm-color-primary-dark: #ec4874;
+  --ifm-color-primary-darker: #ea3969;
+  --ifm-color-primary-darkest: #d61b4e;
+  --ifm-color-primary-light: #f482a0;
+  --ifm-color-primary-lighter: #f691ab;
+  --ifm-color-primary-lightest: #fabdce;
+  --docusaurus-highlighted-code-line-bg: rgba(240, 101, 138, 0.18);
+}

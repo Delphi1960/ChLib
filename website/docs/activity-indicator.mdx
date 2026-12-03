@@ -1,0 +1,101 @@
+---
+sidebar_label: ActivityIndicator
+title: ActivityIndicator
+description: Круговой индикатор загрузки в стиле Material Design на чистых Animated.View без react-native-svg.
+---
+
+import {
+  ClassicActivityExample,
+  TrackColorActivityExample,
+  DurationActivityExample,
+  ToggleActivityExample,
+} from '@site/src/components/ActivityIndicatorDemo';
+
+# ActivityIndicator
+
+Круговой индикатор загрузки в стиле Material Design. Реализован на чистых `Animated.View` (две полумаски) без `react-native-svg` и вызовов `setState` во время анимации.
+
+## Размеры и цвета
+
+<ClassicActivityExample />
+
+```tsx
+import { ActivityIndicator } from 'cherrylib-react-native';
+
+<ActivityIndicator size="small" />
+<ActivityIndicator size="large" color="#007AFF" />
+<ActivityIndicator size={80} strokeWidth={8} color="#FF9500" />
+```
+
+## С фоновым кольцом (`trackColor`)
+
+<TrackColorActivityExample />
+
+```tsx
+import { ActivityIndicator, useTheme } from 'cherrylib-react-native';
+
+const { theme } = useTheme();
+
+<ActivityIndicator
+  size="large"
+  color="#007AFF"
+  trackColor={theme.colors.progress.inactiveColor}
+/>
+<ActivityIndicator
+  size="large"
+  color="#AF52DE"
+  trackColor={theme.colors.progress.inactiveColor}
+  minArc={0.02}
+  maxArc={0.99}
+/>
+```
+
+## Скорость анимации (`duration`)
+
+<DurationActivityExample />
+
+```tsx
+<ActivityIndicator size={50} color="#FF3B30" duration={1000} />
+<ActivityIndicator size={50} color="#007AFF" duration={1600} />
+<ActivityIndicator size={50} color="#34C759" duration={2400} minArc={0.06} maxArc={1} />
+```
+
+## Управление состоянием (Старт / Стоп)
+
+<ToggleActivityExample />
+
+```tsx
+const [isAnimating, setIsAnimating] = useState(true);
+
+<ActivityIndicator
+  size="large"
+  animating={isAnimating}
+  hidesWhenStopped={false}
+  color="#FF9500"
+/>
+<Button
+  mode="standart"
+  title={isAnimating ? 'Остановить' : 'Запустить'}
+  onPress={() => setIsAnimating(!isAnimating)}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `size` | `'small' \| 'large' \| number` | `'small'` | Размер индикатора: `'small'` (36px), `'large'` (60px) или число в пикселях. |
+| `color` | `string` | `theme.colors.activityIndicator.color` | Основной цвет дуги. |
+| `activeColor` | `string` | `undefined` | Алиас для `color`. |
+| `trackColor` | `string` | `'transparent'` | Цвет фонового кольца. |
+| `inactiveColor` | `string` | `undefined` | Алиас для `trackColor`. |
+| `strokeWidth` | `number` | *авто* | Толщина кольца (вычисляется пропорционально `size`). |
+| `fillHeight` | `number` | `undefined` | Алиас для `strokeWidth`. |
+| `animating` | `boolean` | `true` | Запущена ли анимация. |
+| `hidesWhenStopped` | `boolean` | `true` | Скрывать ли индикатор, когда `animating={false}`. |
+| `duration` | `number` | `1400` | Длительность одного цикла анимации в миллисекундах. |
+| `minArc` | `number` | `0.04` | Минимальная длина дуги (доля от `0` до `1`). |
+| `maxArc` | `number` | `0.96` | Максимальная длина дуги (доля от `0` до `1`). |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
+| `accessibilityLabel` | `string` | `'Загрузка'` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

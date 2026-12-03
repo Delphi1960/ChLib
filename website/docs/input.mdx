@@ -1,0 +1,98 @@
+---
+sidebar_label: Input
+title: Input
+description: Поле ввода с лейблом, подсказкой, ошибкой, кнопкой очистки и иконками слева/справа.
+---
+
+import {
+  BasicInputExample,
+  IconsInputExample,
+  StatesInputExample,
+} from '@site/src/components/InputDemo';
+
+# Input
+
+Поле ввода на базе `TextInput` с поддержкой заголовка (`label`), подсказки (`helperText`), ошибки (`errorText`), кнопки быстрой очистки (`clearable`) и произвольных иконок слева/справа.
+
+## Базовое использование и очистка (`clearable`)
+
+<BasicInputExample />
+
+```tsx
+import { Input } from 'cherrylib-react-native';
+
+const [name, setName] = useState('');
+
+<Input
+  label="Имя пользователя"
+  placeholder="Введите имя"
+  value={name}
+  onChangeText={setName}
+  clearable
+  helperText="Отображается в профиле и комментариях"
+/>
+```
+
+## Иконки и переключение видимости пароля
+
+<IconsInputExample />
+
+```tsx
+import { Icon, Input } from 'cherrylib-react-native';
+
+<Input
+  label="Поиск"
+  placeholder="Найти компонент..."
+  value={search}
+  onChangeText={setSearch}
+  leftIcon={<Icon name="magnify" size={20} />}
+  clearable
+/>
+
+<Input
+  label="Пароль"
+  value={password}
+  onChangeText={setPassword}
+  secureTextEntry={secure}
+  leftIcon={<Icon name="lock-outline" size={20} />}
+  rightIcon={
+    <Pressable onPress={() => setSecure(!secure)}>
+      <Icon name={secure ? 'eye-off-outline' : 'eye-outline'} size={20} />
+    </Pressable>
+  }
+/>
+```
+
+## Ошибка и отключённое состояние
+
+<StatesInputExample />
+
+```tsx
+<Input
+  label="Email"
+  value="not-an-email"
+  errorText="Введите корректный адрес электронной почты"
+/>
+<Input label="Промокод" value="CHERRY2026" disabled />
+```
+
+## Свойства (Props)
+
+Наследует все стандартные `TextInputProps` из React Native, а также добавляет:
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `label` | `string` | `undefined` | Заголовок над полем ввода. |
+| `errorText` | `string` | `undefined` | Текст ошибки под полем (подсвечивает рамку цветом ошибки). |
+| `helperText` | `string` | `undefined` | Подсказка под полем (показывается, если нет `errorText`). |
+| `leftIcon` | `ReactNode` | `undefined` | Иконка или элемент слева внутри поля. |
+| `rightIcon` | `ReactNode` | `undefined` | Иконка или элемент справа внутри поля. |
+| `clearable` | `boolean` | `false` | Показывает кнопку очистки, когда в поле есть текст. |
+| `onClear` | `() => void` | `undefined` | Дополнительный коллбек при нажатии на очистку. |
+| `disabled` | `boolean` | `false` | Отключает поле ввода (`editable = false`). |
+| `containerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
+| `inputContainerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили рамки поля ввода. |
+| `inputStyle` | `StyleProp<TextStyle>` | `undefined` | Стили самого `TextInput`. |
+| `labelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста `label`. |
+| `errorStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста `errorText`. |
+| `helperStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста `helperText`. |

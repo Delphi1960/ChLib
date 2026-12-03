@@ -1,0 +1,89 @@
+---
+sidebar_label: RadioButton
+title: RadioButton
+description: Радиокнопка и RadioButton.Group с плавной анимацией внутренней точки без сторонних зависимостей.
+---
+
+import {
+  VerticalRadioExample,
+  HorizontalRadioExample,
+} from '@site/src/components/RadioButtonDemo';
+
+# RadioButton
+
+Составной компонент радиокнопки (`RadioButton` и `RadioButton.Group`), отрисованный на чистых `View` с плавной анимацией внутренней точки.
+
+## Вертикальная группа
+
+<VerticalRadioExample />
+
+```tsx
+import { RadioButton } from 'cherrylib-react-native';
+
+const [plan, setPlan] = useState('pro');
+
+<RadioButton.Group value={plan} onValueChange={setPlan} gap={10}>
+  <RadioButton value="free" label="Бесплатный тариф" />
+  <RadioButton value="pro" label="Профессиональный" />
+  <RadioButton value="team" label="Командный" />
+  <RadioButton value="enterprise" label="Корпоративный (недоступно)" disabled />
+</RadioButton.Group>
+```
+
+## Горизонтальная группа и кастомный цвет
+
+<HorizontalRadioExample />
+
+```tsx
+const [size, setSize] = useState('m');
+
+<RadioButton.Group
+  value={size}
+  onValueChange={setSize}
+  direction="horizontal"
+  gap={20}
+  color="#e11d48"
+  size={24}
+>
+  <RadioButton value="s" label="S" />
+  <RadioButton value="m" label="M" />
+  <RadioButton value="l" label="L" />
+  <RadioButton value="xl" label="XL" />
+</RadioButton.Group>
+```
+
+## Свойства (Props)
+
+### `RadioButton`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `string \| number` | — *(обяз.)* | Уникальное значение радиокнопки. |
+| `label` | `ReactNode` | `undefined` | Подпись рядом с радиокнопкой. |
+| `checked` | `boolean` | `undefined` | Состояние выбора для автономного использования вне `RadioButton.Group`. |
+| `onPress` | `(value: RadioButtonValue) => void` | `undefined` | Коллбек при нажатии. |
+| `disabled` | `boolean` | `false` | Отключает радиокнопку. |
+| `color` | `string` | *из темы* | Цвет кольца и внутренней точки в выбранном состоянии. |
+| `uncheckedColor` | `string` | *из темы* | Цвет внешнего кольца в невыбранном состоянии. |
+| `size` | `number` | `22` | Диаметр внешнего круга в пикселях. |
+| `borderWidth` | `number` | `2` | Толщина границы внешнего кольца. |
+| `labelPosition` | `'left' \| 'right'` | `'right'` | Расположение подписи. |
+| `animated` | `boolean` | `true` | Плавная анимация появления внутренней точки. |
+| `containerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера радиокнопки. |
+| `labelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста подписи. |
+| `disabledLabelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи при `disabled`. |
+
+### `RadioButton.Group`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `string \| number` | `undefined` | Текущее выбранное значение группы. |
+| `onValueChange` | `(value: RadioButtonValue) => void` | — *(обяз.)* | Коллбек при выборе нового значения. |
+| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | Направление расположения кнопок. |
+| `gap` | `number` | `8` | Отступ между элементами в пикселях. |
+| `disabled` | `boolean` | `false` | Отключает все радиокнопки в группе. |
+| `color` | `string` | `undefined` | Общий активный цвет для всех кнопок группы. |
+| `uncheckedColor` | `string` | `undefined` | Общий неактивный цвет для всех кнопок. |
+| `size` | `number` | `undefined` | Общий размер для всех кнопок. |
+| `labelPosition` | `'left' \| 'right'` | `undefined` | Общее расположение подписи. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера группы. |

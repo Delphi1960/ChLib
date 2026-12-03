@@ -1,0 +1,77 @@
+---
+sidebar_label: Button
+title: Button
+description: Универсальная кнопка с 5 режимами отображения, иконками, изображениями и состоянием загрузки.
+---
+
+import {
+  ButtonModesExample,
+  ButtonIconsExample,
+  ButtonStatesExample,
+} from '@site/src/components/ButtonDemo';
+
+# Button
+
+Универсальный компонент кнопки с поддержкой 5 режимов (`standart`, `outlined`, `text`, `icon`, `image`), векторных иконок, изображений, состояния загрузки (`loading`) и автоматической адаптации к теме.
+
+## Режимы отображения (`mode`)
+
+<ButtonModesExample />
+
+```tsx
+import { Button } from 'cherrylib-react-native';
+
+<Button mode="standart" title="Standart" onPress={() => {}} />
+<Button mode="outlined" title="Outlined" onPress={() => {}} />
+<Button mode="text" title="Text" onPress={() => {}} />
+<Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => {}} />
+```
+
+## Кнопки с иконками
+
+<ButtonIconsExample />
+
+```tsx
+<Button title="Сохранить" iconName="content-save" onPress={() => {}} />
+<Button
+  mode="outlined"
+  title="Далее"
+  iconName="arrow-right"
+  iconPosition="right"
+  onPress={() => {}}
+/>
+```
+
+## Состояния (`loading`, `isActive`, `disabled`)
+
+<ButtonStatesExample />
+
+```tsx
+<Button title="Загрузить" loading={loading} onPress={handleLoad} />
+<Button title="Активная" isActive onPress={() => {}} />
+<Button title="Отключена" disabled onPress={() => {}} />
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | `undefined` | Текст на кнопке. |
+| `mode` | `'standart' \| 'outlined' \| 'text' \| 'icon' \| 'image'` | `'standart'` | Режим отображения кнопки. |
+| `onPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик нажатия. |
+| `onLongPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик долгого нажатия. |
+| `isActive` | `boolean` | `false` | Выделяет кнопку активным цветом фона из темы. |
+| `disabled` | `boolean` | `false` | Отключает кнопку и блокирует нажатия. |
+| `loading` | `boolean` | `false` | Показывает индикатор загрузки и блокирует нажатия. |
+| `iconName` | `string` | `undefined` | Имя векторной иконки. |
+| `iconFamily` | `string` | `undefined` | Семейство иконок (по умолчанию Material Design Icons). |
+| `iconSize` | `number` | `20` | Размер иконки или картинки в пикселях. |
+| `iconColor` | `string` | *из темы* | Цвет иконки. |
+| `iconPosition` | `'left' \| 'right'` | `'left'` | Расположение иконки относительно текста. |
+| `imageSource` | `ImageSourcePropType` | `undefined` | Изображение для иконки-картинки или фона (`mode="image"`). |
+| `imageStyle` | `StyleProp<ImageStyle>` | `undefined` | Стили изображения. |
+| `style` / `buttonStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера кнопки. |
+| `textStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста кнопки. |
+| `styleDisabled` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера в отключённом состоянии. |
+| `accessibilityLabel` | `string` | `undefined` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

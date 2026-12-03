@@ -1,0 +1,58 @@
+---
+sidebar_label: Badge
+title: Badge
+description: Компонент бейджа — счётчик уведомлений, статус-метка или компактная точка.
+---
+
+import {
+  BasicBadgeExample,
+  IconWithBadgeExample,
+} from '@site/src/components/BadgeDemo';
+
+# Badge
+
+Компонент бейджа для счётчиков уведомлений, текстовых меток и компактных точек-индикаторов. Поддерживает ограничение числа (`maxCount`, например `99+`) и автоматическую адаптацию к теме.
+
+## Варианты бейджей
+
+<BasicBadgeExample />
+
+```tsx
+import { Badge } from 'cherrylib-react-native';
+
+<Badge>{3}</Badge>
+<Badge>{42}</Badge>
+<Badge maxCount={99}>{150}</Badge>
+<Badge backgroundColor="#10b981">NEW</Badge>
+<Badge size={18} backgroundColor="#f59e0b" />
+```
+
+## Поверх иконок
+
+<IconWithBadgeExample />
+
+```tsx
+import { Badge, Icon } from 'cherrylib-react-native';
+
+<View style={{ position: 'relative', padding: 4 }}>
+  <Icon name="bell-outline" size={30} />
+  <Badge size={18} style={{ position: 'absolute', top: -4, right: -8 }}>
+    {5}
+  </Badge>
+</View>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | `undefined` | Содержимое бейджа (число, текст или элемент). Если не передано — отображается точка. |
+| `visible` | `boolean` | `true` | Видимость бейджа. При `false` не рендерится. |
+| `size` | `number` | `20` | Базовый размер в пикселях (для точки используется `size / 2`). |
+| `maxCount` | `number` | `undefined` | Максимальное отображаемое число (например `99` → `99+`). |
+| `backgroundColor` | `string` | `theme.colors.badge.background` | Цвет фона бейджа. |
+| `textColor` | `string` | `theme.colors.badge.text` | Цвет текста. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера. |
+| `textStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста. |
+| `accessibilityLabel` | `string` | `undefined` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

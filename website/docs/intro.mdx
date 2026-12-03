@@ -1,0 +1,60 @@
+---
+sidebar_label: Введение
+sidebar_position: 1
+title: CherryLib для React Native
+description: Библиотека UI-компонентов для React Native с поддержкой светлой и тёмной темы и минимумом зависимостей.
+---
+
+# CherryLib (`cherrylib-react-native`)
+
+Богатая библиотека UI-компонентов для **React Native** со встроенной светлой и тёмной темой, без `react-native-svg` и `react-native-linear-gradient`.
+
+## Установка
+
+```bash
+npm install cherrylib-react-native @react-native-vector-icons/material-design-icons
+```
+
+или с `yarn`:
+
+```bash
+yarn add cherrylib-react-native @react-native-vector-icons/material-design-icons
+```
+
+## Быстрый старт
+
+Оберните корневой компонент приложения в `ThemeProvider`:
+
+```tsx
+import React from 'react';
+import { ThemeProvider, Button, ProgressBar } from 'cherrylib-react-native';
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ProgressBar value={0.65} height={12} showValue />
+      <Button title="Начать" onPress={() => {}} />
+    </ThemeProvider>
+  );
+}
+```
+
+### Переключение темы
+
+Внутри любого компонента используйте хук `useTheme()`:
+
+```tsx
+import { useTheme } from 'cherrylib-react-native';
+
+const { theme, themeName, setTheme } = useTheme();
+// setTheme(themeName === 'dark' ? 'light' : 'dark');
+```
+
+## Все компоненты (19)
+
+| Категория | Компоненты |
+| --- | --- |
+| **Кнопки и переключатели** | [Button](./button), [ButtonGroup](./button-group), [ButtonSwitch](./button-switch), [CheckBox](./checkbox), [RadioButton](./radio-button) |
+| **Ввод и прогресс** | [Input](./input), [Slider](./slider), [ProgressBar](./progress-bar), [ActivityIndicator](./activity-indicator) |
+| **Отображение и графика** | [Badge](./badge), [Divider](./divider), [Icon](./icon), [TextStroke](./text-stroke), [LinearGradient](./linear-gradient), [ImageBackground](./image-background) |
+| **Навигация, списки и окна** | [Tabs](./tabs), [List](./list), [Menu](./menu), [ModalDialog](./modal-dialog) |

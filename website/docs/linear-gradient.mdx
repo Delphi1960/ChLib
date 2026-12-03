@@ -1,0 +1,66 @@
+---
+sidebar_label: LinearGradient
+title: LinearGradient
+description: Линейный градиент без нативных зависимостей на базе встроенного backgroundImage из React Native 0.87+.
+---
+
+import {
+  ThemeGradientExample,
+  CustomGradientExample,
+} from '@site/src/components/LinearGradientDemo';
+
+# LinearGradient
+
+Компонент линейного градиента без `react-native-linear-gradient` и нативных модулей. Использует встроенное в React Native 0.87+ свойство `backgroundImage` с API, совместимым с `react-native-linear-gradient`.
+
+## Пресеты из темы (`variant`)
+
+<ThemeGradientExample />
+
+```tsx
+import { LinearGradient } from 'cherrylib-react-native';
+
+<LinearGradient variant="primary" style={styles.card}>
+  <Text style={styles.label}>variant="primary"</Text>
+</LinearGradient>
+
+<LinearGradient variant="secondary" style={styles.card}>
+  <Text style={styles.label}>variant="secondary"</Text>
+</LinearGradient>
+```
+
+## Свои цвета, угол (`angle`) и точки (`start` / `end`)
+
+<CustomGradientExample />
+
+```tsx
+<LinearGradient colors={['#ec4899', '#8b5cf6', '#3b82f6']} angle={90} style={styles.banner}>
+  <Text style={styles.label}>angle={90}</Text>
+</LinearGradient>
+
+<LinearGradient
+  colors={['#f59e0b', '#ef4444']}
+  start={{ x: 0, y: 0 }}
+  end={{ x: 1, y: 1 }}
+  style={styles.banner}
+>
+  <Text style={styles.label}>start=(0,0) → end=(1,1)</Text>
+</LinearGradient>
+```
+
+## Свойства (Props)
+
+Наследует `ViewProps`, а также поддерживает:
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `colors` | `string[]` | *из темы* | Массив цветов градиента (минимум 2 цвета). |
+| `variant` | `'primary' \| 'secondary'` | `'primary'` | Пресет цветов из текущей темы (если `colors` не задан). |
+| `start` | `{ x: number; y: number }` | `{ x: 0.5, y: 0 }` | Начальная точка градиента (`0..1`). |
+| `end` | `{ x: number; y: number }` | `{ x: 0.5, y: 1 }` | Конечная точка градиента (`0..1`). |
+| `locations` | `number[]` | `undefined` | Позиции цветовых остановок (`0..1`). |
+| `angle` | `number` | `undefined` | Угол направления в градусах (`0`, `90`, `180`, `270`...). |
+| `useAngle` | `boolean` | `true` | Применять ли `angle` (совместимость с `react-native-linear-gradient`). |
+| `direction` | `string` | `undefined` | Прямое CSS-направление (`'to right'`, `'45deg'`). Имеет высший приоритет. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера. |
+| `children` | `ReactNode` | `undefined` | Контент поверх градиента. |

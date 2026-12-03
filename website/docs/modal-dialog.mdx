@@ -1,0 +1,79 @@
+---
+sidebar_label: ModalDialog
+title: ModalDialog
+description: Модальное окно с заголовком, сообщением, произвольным контентом и панелью из 1–3 кнопок действий.
+---
+
+import {
+  ConfirmModalExample,
+  CustomBodyModalExample,
+} from '@site/src/components/ModalDialogDemo';
+
+# ModalDialog
+
+Универсальное модальное окно с поддержкой заголовка, сообщения, произвольного содержимого (`children`), гибкой панели из 1–3 кнопок (`onConfirm`, `onNo`, `onCancel`), кнопки закрытия `×` (`onIgnore`) и затемнённого фона.
+
+## Диалог подтверждения
+
+<ConfirmModalExample />
+
+```tsx
+import { Button, ModalDialog } from 'cherrylib-react-native';
+
+const [visible, setVisible] = useState(false);
+
+<Button title="Открыть диалог подтверждения" onPress={() => setVisible(true)} />
+
+<ModalDialog
+  visible={visible}
+  title="Удалить элемент?"
+  message="Это действие нельзя будет отменить. Вы уверены, что хотите продолжить?"
+  confirmText="Удалить"
+  cancelText="Отмена"
+  closeOnBackdropPress
+  onConfirm={() => setVisible(false)}
+  onCancel={() => setVisible(false)}
+  onIgnore={() => setVisible(false)}
+/>
+```
+
+## Диалог с произвольным содержимым (`children`)
+
+<CustomBodyModalExample />
+
+```tsx
+<ModalDialog
+  visible={visible}
+  title="Новая заметка"
+  confirmText="Сохранить"
+  noText="Не сохранять"
+  cancelText="Отмена"
+  onConfirm={() => setVisible(false)}
+  onNo={() => setVisible(false)}
+  onCancel={() => setVisible(false)}
+>
+  <Input label="Текст заметки" value={note} onChangeText={setNote} clearable />
+</ModalDialog>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью окна. |
+| `title` | `string` | `undefined` | Заголовок модального окна. |
+| `message` | `string` | `undefined` | Текст сообщения. |
+| `children` | `ReactNode` | `undefined` | Произвольный контент под сообщением. |
+| `animationType` | `'none' \| 'slide' \| 'fade'` | `'slide'` | Тип анимации появления. |
+| `backdropColor` | `string` | `'rgba(0, 0, 0, 0.5)'` | Цвет затемнения фона. |
+| `closeOnBackdropPress` | `boolean` | `false` | Закрывать ли окно при нажатии на фон. |
+| `onConfirm` / `onNo` / `onCancel` | `() => void` | `undefined` | Обработчики кнопок действий (кнопка отображается, если передан коллбек). |
+| `onIgnore` | `() => void` | `undefined` | Обработчик круглой кнопки `×` в углу. |
+| `confirmText` / `noText` / `cancelText` | `string` | `'Да'` / `'Нет'` / `'Отменить'` | Подписи кнопок действий. |
+| `iconConfirm` / `iconNo` / `iconCancel` | `string` | `'check-all'` / `'close-thick'` / `'cancel'` | Имена иконок на кнопках. |
+| `iconColor` | `string` | *из темы* | Цвет иконок на кнопках. |
+| `modalStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили карточки окна. |
+| `titleStyle` / `messageStyle` | `StyleProp<TextStyle>` | `undefined` | Стили заголовка и сообщения. |
+| `buttonStyleConfirm` / `buttonStyleNo` / `buttonStyleCancel` / `buttonStyleIgnore` | `StyleProp<ViewStyle>` | `undefined` | Стили кнопок. |
+| `textButtonStyle` | `StyleProp<TextStyle>` | `undefined` | Общие стили текста кнопок. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

@@ -1,0 +1,107 @@
+---
+sidebar_label: Slider
+title: Slider
+description: Многослойный слайдер с шагом, шкалой делений и кастомными изображениями трека и ползунка.
+---
+
+import {
+  BasicSliderExample,
+  ScaleSliderExample,
+  CustomThumbSliderExample,
+} from '@site/src/components/SliderDemo';
+
+# Slider
+
+Многослойный настраиваемый слайдер с поддержкой шага (`step`), шкалы делений (`showScale`), кастомных изображений трека и ползунка (`trackImage`, `thumbImage`), слоя-вуали (`overlayColor`) и адаптации к теме.
+
+## Базовый слайдер
+
+<BasicSliderExample />
+
+```tsx
+import { Slider } from 'cherrylib-react-native';
+
+const [val, setVal] = useState(40);
+
+<Slider
+  min={0}
+  max={100}
+  step={1}
+  value={val}
+  onChange={setVal}
+  showCurrentValue
+  formatValue={(v) => `${Math.round(v)}%`}
+/>
+```
+
+## Шкала с делениями (`showScale`) и шаг
+
+<ScaleSliderExample />
+
+```tsx
+<Slider
+  min={0}
+  max={100}
+  step={10}
+  value={val}
+  onChange={setVal}
+  showScale
+  tickCount={5}
+  showCurrentValue
+  activeColor="#10b981"
+  thumbColor="#059669"
+  formatScale={(v) => `${v}`}
+  formatValue={(v) => `Громкость: ${v}`}
+/>
+```
+
+## Кастомный ползунок (`thumbImage`) и тонкая заливка
+
+<CustomThumbSliderExample />
+
+```tsx
+<Slider
+  min={0}
+  max={100}
+  value={val}
+  onChange={setVal}
+  trackHeight={16}
+  fillHeight={10}
+  activeColor="#dc2626"
+  inactiveColor="#334155"
+  thumbImage={require('./assets/scull.png')}
+  thumbSize={34}
+  showCurrentValue
+  formatValue={(v) => `Сложность: ${Math.round(v)}%`}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `number` | `0` | Текущее значение слайдера. |
+| `min` | `number` | `0` | Минимальное значение диапазона. |
+| `max` | `number` | `100` | Максимальное значение диапазона. |
+| `step` | `number` | `1` | Шаг изменения (`<= 0` — плавно без квантования). |
+| `disabled` | `boolean` | `false` | Блокирует взаимодействие (полупрозрачный вид). |
+| `onChange` | `(val: number) => void` | `undefined` | Вызывается при каждом изменении значения. |
+| `onChangeEnd` / `onFinish` | `(val: number) => void` | `undefined` | Вызывается после завершения перетаскивания. |
+| `onStart` | `(val: number) => void` | `undefined` | Вызывается в начале перетаскивания. |
+| `showCurrentValue` | `boolean` | `false` | Показывать текущее значение под слайдером. |
+| `formatValue` | `(progress: number) => string` | `undefined` | Форматирование подписи значения. |
+| `showScale` | `boolean` | `false` | Показывать шкалу с делениями над слайдером. |
+| `tickCount` | `number` | `5` | Количество делений на шкале. |
+| `formatScale` | `(progress: number) => string` | `undefined` | Форматирование подписей шкалы. |
+| `trackHeight` | `number` | `10` | Общая высота трека в пикселях. |
+| `fillHeight` | `number` | `trackHeight` | Высота активной полосы заливки. |
+| `thumbSize` | `number` | `25` | Диаметр ползунка в пикселях. |
+| `activeColor` | `string` | *из темы* | Цвет активной части трека. |
+| `inactiveColor` | `string` | *из темы* | Цвет фона трека. |
+| `overlayColor` | `string` | `'transparent'` | Цвет вуали справа от ползунка. |
+| `thumbColor` | `string` | *из темы* | Цвет ползунка. |
+| `trackPaddingLeft` / `trackPaddingRight` | `number` | `0` | Боковые отступы трека для рамки. |
+| `trackImage` / `thumbImage` | `ImageSourcePropType` | `undefined` | Изображения трека и ползунка. |
+| `style` / `trackStyle` / `fillStyle` / `thumbStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера, трека, заливки и ползунка. |
+| `valueTextStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста значения. |
+| `accessibilityLabel` / `testID` | `string` | `undefined` | Доступность и тестирование. |

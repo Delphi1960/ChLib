@@ -1,0 +1,95 @@
+---
+sidebar_label: ButtonGroup
+title: ButtonGroup
+description: Группа кнопок с одиночным и множественным выбором, горизонтальной и вертикальной ориентацией.
+---
+
+import {
+  SingleSelectButtonGroupExample,
+  MultiSelectButtonGroupExample,
+  VerticalButtonGroupExample,
+} from '@site/src/components/ButtonGroupDemo';
+
+# ButtonGroup
+
+Группа кнопок с поддержкой одиночного (`selectedIndex`) и множественного (`multiSelect`) выбора, горизонтальной или вертикальной ориентации и общих пропсов `Button`.
+
+## Одиночный выбор
+
+<SingleSelectButtonGroupExample />
+
+```tsx
+import { ButtonGroup } from 'cherrylib-react-native';
+
+const [selected, setSelected] = useState(0);
+
+<ButtonGroup
+  buttons={[{ title: 'День' }, { title: 'Неделя' }, { title: 'Месяц' }]}
+  selectedIndex={selected}
+  onPress={(index) => setSelected(index)}
+  mode="outlined"
+  selectedButtonProps={{ mode: 'standart' }}
+  gap={8}
+/>
+```
+
+## Множественный выбор (`multiSelect`)
+
+<MultiSelectButtonGroupExample />
+
+```tsx
+const [selected, setSelected] = useState<number[]>([0, 2]);
+
+<ButtonGroup
+  buttons={[
+    { title: 'Жирный', iconName: 'format-bold' },
+    { title: 'Курсив', iconName: 'format-italic' },
+    { title: 'Подчёркнутый', iconName: 'format-underline' },
+  ]}
+  multiSelect
+  selectedIndexes={selected}
+  onSelectIndexes={setSelected}
+  mode="outlined"
+  selectedButtonProps={{ mode: 'standart' }}
+  gap={8}
+/>
+```
+
+## Вертикальная ориентация и отключённые кнопки
+
+<VerticalButtonGroupExample />
+
+```tsx
+<ButtonGroup
+  orientation="col"
+  buttons={[
+    { title: 'Светлая тема', iconName: 'white-balance-sunny' },
+    { title: 'Тёмная тема', iconName: 'weather-night' },
+    { title: 'Системная (недоступно)', iconName: 'theme-light-dark' },
+  ]}
+  selectedIndex={selected}
+  disabledIndexes={[2]}
+  onPress={(index) => setSelected(index)}
+  mode="outlined"
+  selectedButtonProps={{ mode: 'standart' }}
+  gap={8}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `buttons` | `ButtonGroupItem[]` | — *(обяз.)* | Массив описаний кнопок (наследуют все пропсы `Button`). |
+| `orientation` | `'row' \| 'col'` | `'row'` | Расположение кнопок: в строку или в столбец. |
+| `gap` | `number` | `0` | Расстояние между кнопками в пикселях. |
+| `selectedIndex` | `number` | `undefined` | Индекс выбранной кнопки (одиночный выбор). |
+| `selectedIndexes` | `number[]` | `undefined` | Массив выбранных индексов (для `multiSelect`). |
+| `multiSelect` | `boolean` | `false` | Включает множественный выбор. |
+| `disabledIndexes` | `number[]` | `undefined` | Массив индексов отключённых кнопок. |
+| `selectedButtonProps` | `CommonButtonProps` | `undefined` | Дополнительные пропсы `Button` для выбранных кнопок. |
+| `defaultButtonProps` | `CommonButtonProps` | `undefined` | Общие пропсы по умолчанию для всех кнопок. |
+| `onPress` | `(index: number, button?: ButtonGroupItem) => void` | `undefined` | Общий обработчик нажатия на кнопку. |
+| `onSelectIndexes` | `(indexes: number[]) => void` | `undefined` | Коллбек нового массива выбранных индексов в `multiSelect`. |
+| `style` / `containerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера группы. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

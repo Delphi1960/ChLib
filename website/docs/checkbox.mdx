@@ -1,0 +1,81 @@
+---
+sidebar_label: CheckBox
+title: CheckBox
+description: Компонент флажка с поддержкой кастомных иконок, расположения подписи и тем.
+---
+
+import {
+  BasicCheckBoxExample,
+  CustomCheckBoxExample,
+} from '@site/src/components/CheckBoxDemo';
+
+# CheckBox
+
+Компонент флажка с поддержкой кастомных векторных иконок, режима `radio`, расположения подписи (`left` / `right`) и автоматической адаптации к теме.
+
+## Базовое использование
+
+<BasicCheckBoxExample />
+
+```tsx
+import { CheckBox } from 'cherrylib-react-native';
+
+const [agreed, setAgreed] = useState(true);
+
+<CheckBox
+  checked={agreed}
+  onPress={() => setAgreed(!agreed)}
+  label="Принимаю условия использования"
+/>
+<CheckBox checked={true} disabled label="Обязательный пункт (disabled)" />
+```
+
+## Кастомные иконки и подпись слева
+
+<CustomCheckBoxExample />
+
+```tsx
+<CheckBox
+  checked={favorite}
+  onPress={() => setFavorite(!favorite)}
+  label="В избранном"
+  checkedIconName="star"
+  uncheckedIconName="star-outline"
+  iconColor="#f59e0b"
+  iconSize={28}
+/>
+<CheckBox
+  checked={bookmark}
+  onPress={() => setBookmark(!bookmark)}
+  label="Закладка (подпись слева)"
+  labelPosition="left"
+  checkedIconName="bookmark"
+  uncheckedIconName="bookmark-outline"
+  iconColor="#6366f1"
+  iconSize={28}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | — *(обяз.)* | Текущее состояние выбора. |
+| `onPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик нажатия. |
+| `label` | `ReactNode` | `undefined` | Подпись рядом с чекбоксом. |
+| `labelPosition` | `'left' \| 'right'` | `'right'` | Расположение подписи относительно иконки. |
+| `type` | `'checkbox' \| 'radio'` | `'checkbox'` | Тип иконок по умолчанию. |
+| `checkedIconName` | `string` | `'checkbox-marked'` | Имя иконки в выбранном состоянии. |
+| `uncheckedIconName` | `string` | `'checkbox-blank-outline'` | Имя иконки в невыбранном состоянии. |
+| `iconFamily` | `string` | `'MaterialDesignIcons'` | Семейство иконок. |
+| `iconSize` | `number` | `24` | Размер иконки в пикселях. |
+| `iconColor` | `string` | `theme.colors.checkbox.checkedColor` | Цвет иконки в выбранном состоянии. |
+| `uncheckedColor` | `string` | `theme.colors.checkbox.uncheckedColor` | Цвет иконки в невыбранном состоянии. |
+| `disabled` | `boolean` | `false` | Отключает чекбокс. |
+| `style` / `containerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
+| `boxStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили обёртки вокруг иконки. |
+| `labelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста подписи. |
+| `styleDisabled` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера при `disabled`. |
+| `disabledLabelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи при `disabled`. |
+| `accessibilityLabel` | `string` | `undefined` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

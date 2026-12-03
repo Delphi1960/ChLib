@@ -1,0 +1,134 @@
+---
+sidebar_label: ProgressBar
+title: ProgressBar
+description: Линейный и круговой индикатор прогресса для React Native без сторонних зависимостей.
+---
+
+import ProgressBarDemo, {
+  BasicCircleExample,
+  CustomRangeExample,
+  LiquidTubeExample,
+  LayeredTexturesExample,
+} from '@site/src/components/ProgressBarDemo';
+
+# ProgressBar
+
+Индикатор прогресса в линейном (`bar`) и круговом (`circle`) режимах. Написан на чистых примитивах React Native без `react-native-svg` и сторонних зависимостей. Автоматически адаптируется под светлую и тёмную тему из `ThemeProvider`.
+
+## Живой пример
+
+<ProgressBarDemo />
+
+## Базовое использование
+
+<BasicCircleExample />
+
+```tsx
+import { ProgressBar } from 'cherrylib-react-native';
+
+export function Example() {
+  return (
+    <ProgressBar
+      mode="circle"
+      value={0.65}
+      height={90}
+      fillHeight={10}
+      showValue
+    />
+  );
+}
+```
+
+## Примеры
+
+### Произвольный диапазон и форматирование
+
+По умолчанию `ProgressBar` ожидает `value` в диапазоне от `0` до `1`, но можно задать собственные границы `min` / `max` и кастомный формат подписи через `formatValue`:
+
+<CustomRangeExample />
+
+```tsx
+<ProgressBar
+  min={0}
+  max={250}
+  value={175}
+  height={12}
+  showValue
+  formatValue={(val) => `${val} / 250 МБ`}
+/>
+```
+
+### Эффект «жидкости внутри трубки»
+
+Если задать `fillHeight` меньше, чем `height`, внутренняя полоса прогресса станет уже и автоматически отцентруется по вертикали внутри трека:
+
+<LiquidTubeExample />
+
+```tsx
+<ProgressBar
+  value={0.7}
+  height={20}
+  fillHeight={10}
+  activeColor="#10b981"
+  inactiveColor="#e5e7eb"
+/>
+```
+
+### Кастомные текстуры и рамка (слои)
+
+В линейном режиме компонент поддерживает многослойную отрисовку — удобно для игровых интерфейсов и стилизованных баров:
+
+1. **Нижний слой** — фон трека (`inactiveColor`) и активная заливка (`activeColor` / `fillImage`).
+2. **Средний слой** — полупрозрачная «вуаль» (`overlayColor`) поверх заливки.
+3. **Верхний слой** — PNG-рамка с прозрачностью (`trackImage`), отступы которой можно подстроить через `trackPaddingLeft` и `trackPaddingRight`.
+
+<LayeredTexturesExample />
+
+```tsx
+<ProgressBar
+  value={0.78}
+  height={116}
+  fillHeight={38}
+  trackPaddingLeft={58}
+  trackPaddingRight={58}
+  borderRadius={0}
+  activeColor="#b91c1c"
+  inactiveColor="transparent"
+  trackStyle={{ height: 38, marginTop: -10, backgroundColor: 'rgba(15, 23, 42, 0.85)' }}
+  progressStyle={{ marginTop: -10 }}
+  fillImage={require('./assets/diagonal-stripes.jpg')}
+  fillImageStyle={{ opacity: 0.35 }}
+  trackImage={require('./assets/gothikSlider.png')}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `number` | — *(обяз.)* | Текущее значение прогресса (по умолчанию от `0` до `1`). |
+| `mode` | `'bar' \| 'circle'` | `'bar'` | Режим отображения: линейный или круговой. |
+| `min` | `number` | `0` | Минимальное значение диапазона. |
+| `max` | `number` | `1` | Максимальное значение диапазона. |
+| `height` | `number` | `8` | Общая высота трека (для `mode="circle"` — диаметр круга). |
+| `fillHeight` | `number` | `height` *(или `max(2, height / 10)` для круга)* | Высота внутренней заливки (для `mode="circle"` — толщина кольца). |
+| `activeColor` | `string` | `theme.colors.progress.activeColor` | Цвет активной полосы/дуги прогресса. |
+| `inactiveColor` | `string` | `theme.colors.progress.inactiveColor` | Цвет фона трека (пустой части). |
+| `overlayColor` | `string` | `undefined` | Цвет слоя-вуали поверх заливки, но под `trackImage`. |
+| `borderRadius` | `number` | `height / 2` | Радиус скругления углов в линейном режиме. |
+| `showValue` | `boolean` | `false` | Показывать ли текстовое значение под баром или по центру круга. |
+| `formatValue` | `(value: number) => string` | `` `${Math.round(percent * 100)}%` `` | Функция форматирования отображаемого значения. |
+| `trackPaddingLeft` | `number` | `0` | Левый отступ трека (полезно при использовании `trackImage` с рамкой). |
+| `trackPaddingRight` | `number` | `0` | Правый отступ трека. |
+| `trackImage` | `ImageSourcePropType` | `undefined` | Изображение рамки/трека (верхний слой, PNG с прозрачностью). |
+| `fillImage` | `ImageSourcePropType` | `undefined` | Изображение текстуры заливки. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
+| `trackStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили трека / фонового кольца. |
+| `progressStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили активной заливки / дуги. |
+| `fillStyle` | `StyleProp<ViewStyle>` | `undefined` | Алиас `progressStyle` (для совместимости со `Slider`). |
+| `valueTextStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста значения. |
+| `trackImageStyle` | `StyleProp<ImageStyle>` | `undefined` | Стили изображения `trackImage`. |
+| `fillImageStyle` | `StyleProp<ImageStyle>` | `undefined` | Стили изображения `fillImage`. |
+| `imageStyle` | `StyleProp<ImageStyle>` | `undefined` | Общие стили для изображений (`resizeMode` и т.д.). |
+| `accessibilityLabel` | `string` | `undefined` | Описание компонента для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |

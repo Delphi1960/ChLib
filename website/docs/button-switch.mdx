@@ -1,0 +1,90 @@
+---
+sidebar_label: ButtonSwitch
+title: ButtonSwitch
+description: Кнопка-переключатель на базе векторной иконки с опциональной подписью и двумя состояниями.
+---
+
+import {
+  BasicButtonSwitchExample,
+  ControlledButtonSwitchExample,
+} from '@site/src/components/ButtonSwitchDemo';
+
+# ButtonSwitch
+
+Кнопка-переключатель на базе векторной иконки с опциональной подписью. Поддерживает контролируемый (`pressed`) и неконтролируемый (`defaultPressed`) режимы, а также разные иконки, цвета и тексты для состояний вкл/выкл.
+
+## Неконтролируемый режим
+
+<BasicButtonSwitchExample />
+
+```tsx
+import { ButtonSwitch } from 'cherrylib-react-native';
+
+<ButtonSwitch
+  nameIconOn="bell-ring"
+  nameIconOff="bell-off"
+  textIconOn="Вкл"
+  textIconOff="Выкл"
+  defaultPressed
+/>
+<ButtonSwitch
+  nameIconOn="wifi"
+  nameIconOff="wifi-off"
+  colorIconOn="#10b981"
+  colorIconOff="#94a3b8"
+  textIconOn="Wi-Fi"
+  textIconOff="Офлайн"
+/>
+<ButtonSwitch
+  nameIconOn="heart"
+  nameIconOff="heart-outline"
+  colorIconOn="#e11d48"
+  textIconOn="Нравится"
+  textIconOff="Лайк"
+/>
+```
+
+## Контролируемый режим и `disabled`
+
+<ControlledButtonSwitchExample />
+
+```tsx
+const [muted, setMuted] = useState(false);
+
+<ButtonSwitch
+  pressed={muted}
+  onPress={setMuted}
+  nameIconOn="volume-off"
+  nameIconOff="volume-high"
+  colorIconOn="#ef4444"
+  colorIconOff="#3b82f6"
+  textIconOn="Без звука"
+  textIconOff="Звук вкл"
+  sizeIcon={44}
+/>
+<ButtonSwitch nameIconOn="lock" nameIconOff="lock-open" textIconOff="Отключён" disabled />
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `nameIconOn` | `string` | — *(обяз.)* | Имя иконки во включённом состоянии. |
+| `nameIconOff` | `string` | `nameIconOn` | Имя иконки в выключенном состоянии. |
+| `iconOnFamily` | `IconFamilyType` | `undefined` | Семейство иконки во включённом состоянии. |
+| `iconOffFamily` | `IconFamilyType` | `iconOnFamily` | Семейство иконки в выключенном состоянии. |
+| `colorIconOn` | `string` | `theme.colors.buttonSwitch.colorIconOn` | Цвет иконки во включённом состоянии. |
+| `colorIconOff` | `string` | `theme.colors.buttonSwitch.colorIconOff` | Цвет иконки в выключенном состоянии. |
+| `textIconOn` | `string` | `undefined` | Подпись под иконкой во включённом состоянии. |
+| `textIconOff` | `string` | `undefined` | Подпись под иконкой в выключенном состоянии. |
+| `sizeIcon` | `number` | `40` | Размер иконки в пикселях. |
+| `pressed` | `boolean` | `undefined` | Контролируемое состояние переключения. |
+| `defaultPressed` | `boolean` | `false` | Начальное состояние в неконтролируемом режиме. |
+| `disabled` | `boolean` | `false` | Отключает переключатель. |
+| `onPress` | `(nextPressed: boolean) => void` | `undefined` | Обработчик нажатия с новым состоянием. |
+| `onLongPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик долгого нажатия. |
+| `style` / `buttonStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера кнопки. |
+| `textOnStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи во включённом состоянии. |
+| `textOffStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи в выключенном состоянии. |
+| `accessibilityLabel` | `string` | `undefined` | Описание для скринридеров. |
+| `testID` | `string` | `undefined` | Идентификатор для автотестов. |
