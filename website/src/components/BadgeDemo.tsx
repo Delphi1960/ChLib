@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import { Badge, Icon } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
+import scullImg from '../assets/scull.png';
 
 export function BasicBadgeExample() {
   return (
@@ -33,9 +34,19 @@ export function IconWithBadgeExample() {
             {128}
           </Badge>
         </View>
+
         <View style={styles.iconWrap}>
-          <Icon name="account-circle-outline" size={30} />
+          <Icon name="account-circle-outline" size={32} />
           <Badge size={16} backgroundColor="#22c55e" style={styles.dotBadge} />
+        </View>
+
+        <View style={styles.iconWrap}>
+          <Badge size={50} backgroundColor="skyblue">
+            <Image
+              source={{ uri: scullImg }}
+              style={{ width: 34, height: 34 }}
+            />
+          </Badge>
         </View>
       </View>
     </LivePreview>

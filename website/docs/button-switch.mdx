@@ -6,16 +6,42 @@ description: Кнопка-переключатель на базе вектор�
 
 import {
   BasicButtonSwitchExample,
+  BasicButtonSwitchTextExample,
   ControlledButtonSwitchExample,
+  ButtonSwitchControlExample,
 } from '@site/src/components/ButtonSwitchDemo';
 
 # ButtonSwitch
 
 Кнопка-переключатель на базе векторной иконки с опциональной подписью. Поддерживает контролируемый (`pressed`) и неконтролируемый (`defaultPressed`) режимы, а также разные иконки, цвета и тексты для состояний вкл/выкл.
 
-## Неконтролируемый режим
+## Базовый переключатель (неконтролируемый режим)
 
 <BasicButtonSwitchExample />
+
+```tsx
+import { ButtonSwitch } from 'cherrylib-react-native';
+
+<ButtonSwitch
+  nameIconOff="star-outline"
+  nameIconOn="star"
+  colorIconOn="#FFD700"
+  sizeIcon={40}
+  onPress={() => console.log('Basic pressed')}
+/>
+
+<ButtonSwitch
+  nameIconOff="heart-outline"
+  nameIconOn="heart"
+  colorIconOn="#FF3B30"
+  sizeIcon={40}
+  onPress={() => console.log('Heart pressed')}
+/>
+```
+
+## Переключатель с текстом
+
+<BasicButtonSwitchTextExample />
 
 ```tsx
 import { ButtonSwitch } from 'cherrylib-react-native';
@@ -43,26 +69,73 @@ import { ButtonSwitch } from 'cherrylib-react-native';
   textIconOff="Лайк"
 />
 ```
+## Контролируемый режим
 
-## Контролируемый режим и `disabled`
+<ButtonSwitchControlExample />
+```tsx
+import { ButtonSwitch } from 'cherrylib-react-native';
+
+<View
+        style={[
+          styles.card,
+          {
+            backgroundColor: theme.colors.background,
+            borderColor: theme.colors.divider,
+          },
+        ]}
+      >
+        <ButtonSwitch
+          pressed={controlledState}
+          nameIconOff="lightbulb-outline"
+          nameIconOn="lightbulb-on"
+          colorIconOn="#FFCC00"
+          textIconOff="Свет выключен"
+          textIconOn="Свет включен"
+          textOffStyle={styles.bulbTextOff}
+          textOnStyle={styles.bulbTextOn}
+          sizeIcon={50}
+          onPress={() => setControlledState(!controlledState)}
+        />
+      </View>
+
+      <TouchableOpacity
+        style={[
+          styles.externalButton,
+          { backgroundColor: theme.colors.primary },
+        ]}
+        onPress={() => setControlledState(!controlledState)}
+      >
+        <Text style={styles.externalButtonText}>
+          Внешний переключатель: {controlledState ? 'Вкл' : 'Выкл'}
+        </Text>
+      </TouchableOpacity>
+```
+
 
 <ControlledButtonSwitchExample />
 
 ```tsx
-const [muted, setMuted] = useState(false);
+const { theme } = useTheme();
+const [isDisabled, setIsDisabled] = useState(true);
 
-<ButtonSwitch
-  pressed={muted}
-  onPress={setMuted}
-  nameIconOn="volume-off"
-  nameIconOff="volume-high"
-  colorIconOn="#ef4444"
-  colorIconOff="#3b82f6"
-  textIconOn="Без звука"
-  textIconOff="Звук вкл"
-  sizeIcon={44}
-/>
-<ButtonSwitch nameIconOn="lock" nameIconOff="lock-open" textIconOff="Отключён" disabled />
+<View style={styles.row}>
+  <TouchableOpacity
+    style={[styles.externalButton, { backgroundColor: theme.colors.primary }]}
+    onPress={() => setIsDisabled((prev) => !prev)}
+  >
+    <Text style={styles.externalButtonText}>
+      {isDisabled ? 'Разблокировать' : 'Заблокировать'}
+    </Text>
+  </TouchableOpacity>
+
+  <ButtonSwitch
+    nameIconOn="lock"
+    nameIconOff="lock-open"
+    textIconOn="Закрыто"
+    textIconOff="Открыто"
+    disabled={isDisabled}
+  />
+</View>
 ```
 
 ## Свойства (Props)
