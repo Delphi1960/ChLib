@@ -11,6 +11,15 @@ export function HorizontalDividerExample() {
         <Divider title="ИЛИ" thickness={1} />
         <Divider title="Слева" textPosition="left" color="#6366f1" thickness={2} />
         <Divider title="Справа" textPosition="right" color="#10b981" thickness={2} />
+
+        <Divider
+          title="Свой стиль текста"
+          color="#FF3b30"
+          textColor="#FF3b30"
+          titleStyle={{ fontSize: 18, fontStyle: 'italic', }}
+          style={{ marginVertical: 8 }}
+          thickness={3}
+        />
       </View>
     </LivePreview>
   );

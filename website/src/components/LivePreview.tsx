@@ -24,6 +24,7 @@ function ThemedBox({
   return (
     <ThemeProvider initialTheme={colorMode}>
       <div
+        data-cherry-preview=""
         style={{
           border: '1px solid var(--ifm-color-emphasis-300)',
           borderRadius: 12,

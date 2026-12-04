@@ -4,11 +4,31 @@ title: ImageBackground
 description: Контейнер с фоновым изображением, поддержкой imageStyle и полупрозрачной вуали overlayColor.
 ---
 
-import { OverlayImageBackgroundExample } from '@site/src/components/ImageBackgroundDemo';
+import {
+  BasicImageBackgroundExample,
+  OverlayImageBackgroundExample,
+} from '@site/src/components/ImageBackgroundDemo';
 
 # ImageBackground
 
 Контейнер с фоновым изображением, поддержкой `imageStyle` и опционального слоя-вуали `overlayColor` между картинкой и дочерним контентом.
+
+## Фоновое изображение
+
+<BasicImageBackgroundExample />
+
+```tsx
+import { Button, ImageBackground } from 'cherrylib-react-native';
+
+<ImageBackground
+  source={require('./assets/day40.png')}
+  resizeMode="cover"
+  style={styles.card}
+>
+  <Button title="Активная стандартная кнопка" isActive onPress={() => {}} />
+</ImageBackground>
+```
+
 
 ## Фоновое изображение с затемнением (`overlayColor`)
 

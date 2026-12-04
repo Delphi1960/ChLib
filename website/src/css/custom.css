@@ -25,3 +25,12 @@
   --ifm-color-primary-lightest: #fabdce;
   --docusaurus-highlighted-code-line-bg: rgba(240, 101, 138, 0.18);
 }
+
+/* Убираем стандартную браузерную рамку фокуса (outline) у TextInput из react-native-web */
+[data-cherry-preview] input:focus,
+[data-cherry-preview] textarea:focus,
+input[class*='css-textinput']:focus,
+textarea[class*='css-textinput']:focus {
+  outline: none;
+  box-shadow: none;
+}

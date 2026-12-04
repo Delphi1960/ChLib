@@ -69,16 +69,42 @@ export function IconsInputExample() {
 }
 
 export function StatesInputExample() {
+  const [errorText, setErrorText] = useState('');
+  const validateEmail = (text: string) => {
+    setErrorText(text);
+  };
+
   return (
     <LivePreview>
       <View style={styles.col}>
         <Input
-          label="Email"
-          value="not-an-email"
-          errorText="Введите корректный адрес электронной почты"
+          label="Имя пользователя"
+          placeholder="Только латинские буквы"
+          value={errorText}
+          onChangeText={validateEmail}
+          errorText={
+            errorText.length > 0 && errorText.length < 4
+              ? 'Имя должно быть не менее 4 символов'
+              : undefined
+          }
+          leftIcon={<Icon name="account-outline" family="material-community" size={20} />}
         />
         <Input label="Промокод" value="CHERRY2026" disabled />
       </View>
+    </LivePreview>
+  );
+}
+
+export function MultilineInputExample() {
+  return (
+    <LivePreview>
+      <Input
+        label="О себе"
+        placeholder="Расскажите немного о себе..."
+        multiline={true}
+        numberOfLines={4}
+        textAlignVertical="top"
+      />
     </LivePreview>
   );
 }

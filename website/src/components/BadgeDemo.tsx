@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, View, Image } from 'react-native';
-import { Badge, Icon } from 'cherrylib-react-native';
+import { StyleSheet, View, Image, Text } from 'react-native';
+import { Badge, Icon, useTheme } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 import scullImg from '../assets/scull.png';
 
@@ -19,6 +19,7 @@ export function BasicBadgeExample() {
 }
 
 export function IconWithBadgeExample() {
+  const { theme } = useTheme();
   return (
     <LivePreview>
       <View style={styles.row}>
@@ -44,10 +45,20 @@ export function IconWithBadgeExample() {
           <Badge size={50} backgroundColor="skyblue">
             <Image
               source={{ uri: scullImg }}
-              style={{ width: 34, height: 34 }}
+              style={{ width: 36, height: 27 }}
             />
           </Badge>
         </View>
+
+        <View style={styles.iconWrap}>
+          <Badge visible={true}>Visible</Badge>
+        </View>
+
+        <View style={styles.iconWrap}>
+          <Badge visible={false}>Hidden</Badge>
+          <Text style={{ color: theme.colors.secondaryText }}>(Здесь скрытый бейдж)</Text>
+        </View>
+
       </View>
     </LivePreview>
   );

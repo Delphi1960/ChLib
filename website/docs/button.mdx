@@ -21,13 +21,50 @@ import {
 ```tsx
 import { Button } from 'cherrylib-react-native';
 
-<Button mode="standart" title="Standart" onPress={() => {}} />
-<Button mode="outlined" title="Outlined" onPress={() => {}} />
-<Button mode="text" title="Text" onPress={() => {}} />
-<Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => {}} />
+      <View style={styles.row}>
+        <Button mode="standart" title="Standart" onPress={() => { }} />
+        <Button mode="outlined" title="Outlined" onPress={() => { }} />
+        <Button mode="text" title="Text" onPress={() => { }} />
+        <Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => { }} />
+
+        <View style={styles.iconWithBadge}>
+          <Button
+            mode="icon"
+            iconName="star"
+            iconFamily="FontAwesome"
+            iconColor="red"
+            onPress={() => { }}
+          />
+          <Badge visible={true} style={styles.badge}>
+            5
+          </Badge>
+        </View>
+      </View>
+
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  iconWithBadge: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    alignSelf: 'center',
+    marginTop: -4,
+  },
+});
+
+
 ```
 
-## Кнопки с иконками
+## Кнопки с иконками и изображениями
 
 <ButtonIconsExample />
 
@@ -40,6 +77,19 @@ import { Button } from 'cherrylib-react-native';
   iconPosition="right"
   onPress={() => {}}
 />
+<Button
+   title="С изображением слева"
+   imageSource={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }}
+   onPress={() => { }}
+ />
+ <Button
+   title="С изображением справа"
+   mode="text"
+   imageSource={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }}
+   iconPosition="right"
+   onPress={() => { }}
+ />
+
 ```
 
 ## Состояния (`loading`, `isActive`, `disabled`)

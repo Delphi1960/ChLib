@@ -1,8 +1,27 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ImageBackground } from 'cherrylib-react-native';
+import { Button, ImageBackground } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 import day40Image from '../assets/day40.png';
+
+export function BasicImageBackgroundExample() {
+  return (
+    <LivePreview minHeight={180}>
+      <ImageBackground
+        source={{ uri: day40Image }}
+        resizeMode="cover"
+        style={[styles.card, styles.centered]}
+      >
+        <Button
+          title="Стандартная кнопка"
+          style={{ width: 180 }}
+          isActive={true}
+          onPress={() => {}}
+        />
+      </ImageBackground>
+    </LivePreview>
+  );
+}
 
 export function OverlayImageBackgroundExample() {
   return (
@@ -30,6 +49,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
     padding: 16,
+  },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   title: {
     color: '#ffffff',

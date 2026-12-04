@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View, Text } from 'react-native';
-import { ButtonSwitch, useTheme } from 'cherrylib-react-native';
+import { StyleSheet, View } from 'react-native';
+import { Button, ButtonSwitch, useTheme } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 
 export function BasicButtonSwitchExample() {
@@ -93,17 +93,11 @@ function ButtonSwitchControlContent() {
         />
       </View>
 
-      <TouchableOpacity
-        style={[
-          styles.externalButton,
-          { backgroundColor: theme.colors.primary },
-        ]}
+      <Button
+        title={`Внешний переключатель: ${controlledState ? 'Вкл' : 'Выкл'}`}
         onPress={() => setControlledState((prev) => !prev)}
-      >
-        <Text style={styles.externalButtonText}>
-          Внешний переключатель: {controlledState ? 'Вкл' : 'Выкл'}
-        </Text>
-      </TouchableOpacity>
+      />
+
     </View>
   );
 }
@@ -125,17 +119,12 @@ function ControlledContent() {
 
   return (
     <View style={styles.row}>
-      <TouchableOpacity
-        style={[
-          styles.externalButton,
-          { backgroundColor: theme.colors.primary },
-        ]}
+
+      <Button
+        title={`${isDisabled ? 'Разблокировать' : 'Заблокировать'}`}
         onPress={() => setIsDisabled((prev) => !prev)}
-      >
-        <Text style={styles.externalButtonText}>
-          {isDisabled ? 'Разблокировать' : 'Заблокировать'}
-        </Text>
-      </TouchableOpacity>
+      />
+
       <ButtonSwitch
         nameIconOn="lock"
         nameIconOff="lock-open"

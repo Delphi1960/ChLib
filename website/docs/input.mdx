@@ -8,6 +8,7 @@ import {
   BasicInputExample,
   IconsInputExample,
   StatesInputExample,
+  MultilineInputExample,
 } from '@site/src/components/InputDemo';
 
 # Input
@@ -66,6 +67,19 @@ import { Icon, Input } from 'cherrylib-react-native';
 ## Ошибка и отключённое состояние
 
 <StatesInputExample />
+
+```tsx
+<Input
+  label="Email"
+  value="not-an-email"
+  errorText="Введите корректный адрес электронной почты"
+/>
+<Input label="Промокод" value="CHERRY2026" disabled />
+```
+
+## Многострочный ввод (Multiline)
+
+<MultilineInputExample />
 
 ```tsx
 <Input
