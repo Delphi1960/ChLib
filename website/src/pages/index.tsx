@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
@@ -19,9 +20,11 @@ const QUICK_LINKS = [
 
 function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
+  const logoUrl = useBaseUrl('/img/CherryLib.png');
   return (
     <header className={clsx('hero', styles.heroBanner)}>
       <div className="container">
+        <img src={logoUrl} alt="CherryLib Logo" className={styles.heroLogo} />
         <div className={styles.badge}>
           <i className="mdi mdi-fruit-cherries" aria-hidden="true" />
           <span>19 готовых компонентов · React Native</span>

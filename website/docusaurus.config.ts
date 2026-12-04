@@ -6,7 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: 'CherryLib',
   tagline: 'UI-компоненты для React Native без лишних зависимостей',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/CherryLib.png',
 
   future: {
     v4: true,
@@ -57,6 +57,10 @@ const config: Config = {
                   __dirname,
                   'src/shims/MaterialDesignIcons.tsx'
                 ),
+                [path.resolve(
+                  __dirname,
+                  'node_modules/cherrylib-react-native/dist/components/LinearGradient.js'
+                )]: path.resolve(__dirname, 'src/shims/LinearGradient.tsx'),
               },
               extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js'],
             },
@@ -66,7 +70,7 @@ const config: Config = {
     },
   ],
   themeConfig: {
-    image: 'img/docusaurus-social-card.jpg',
+    image: 'img/CherryLib.png',
     colorMode: {
       respectPrefersColorScheme: true,
     },
@@ -74,7 +78,7 @@ const config: Config = {
       title: 'CherryLib',
       logo: {
         alt: 'CherryLib Logo',
-        src: 'img/logo.svg',
+        src: 'img/CherryLib.png',
       },
       items: [
         {
