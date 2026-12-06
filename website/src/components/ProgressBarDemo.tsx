@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import { useColorMode } from '@docusaurus/theme-common';
 import { ProgressBar, ThemeProvider } from 'cherrylib-react-native';
@@ -7,6 +7,31 @@ import gothikSlider from '../assets/gothikSlider.png';
 import diagonalStripes from '../assets/diagonal-stripes.jpg';
 
 type ProgressMode = 'bar' | 'circle';
+
+// Общее состояние прогресса (0..1), чтобы все примеры на странице двигались синхронно
+let sharedProgress = 0.65;
+const listeners = new Set<() => void>();
+
+function setSharedProgress(next: number) {
+    sharedProgress = Math.min(1, Math.max(0, next));
+    listeners.forEach((listener) => listener());
+}
+
+function subscribeProgress(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
+
+function useSharedProgress(): [number, (next: number) => void] {
+    const value = useSyncExternalStore(
+        subscribeProgress,
+        () => sharedProgress,
+        () => 0.65
+    );
+    return [value, setSharedProgress];
+}
 
 const COLOR_PRESETS: Array<{ label: string; value: string | undefined; swatch: string }> = [
     { label: 'По теме', value: undefined, swatch: 'linear-gradient(135deg, #6366f1, #ec4899)' },
@@ -19,10 +44,10 @@ const COLOR_PRESETS: Array<{ label: string; value: string | undefined; swatch: s
 function ProgressBarPlayground() {
     const { colorMode } = useColorMode();
     const [mode, setMode] = useState<ProgressMode>('bar');
-    const [value, setValue] = useState(0.65);
+    const [value, setValue] = useSharedProgress();
     const [barHeight, setBarHeight] = useState(14);
     const [barFillHeight, setBarFillHeight] = useState(14);
-    const [circleSize, setCircleSize] = useState(96);
+    const [circleSize, setCircleSize] = useState(90);
     const [circleStroke, setCircleStroke] = useState(10);
     const [showValue, setShowValue] = useState(true);
     const [activeColor, setActiveColor] = useState<string | undefined>(undefined);
@@ -53,12 +78,14 @@ function ProgressBarPlayground() {
                     background: 'var(--ifm-background-surface-color)',
                 }}
             >
-                {/* Область превью */}
+                {/* Область превью: линейный и круговой прогрессбары рядом */}
                 <div
                     style={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        flexWrap: 'wrap',
+                        gap: 32,
                         minHeight: 160,
                         padding: '28px 24px',
                         borderBottom: '1px solid var(--ifm-color-emphasis-200)',
@@ -66,17 +93,28 @@ function ProgressBarPlayground() {
                 >
                     <div
                         style={{
-                            width: mode === 'bar' ? '100%' : 'auto',
-                            maxWidth: 420,
+                            flex: '1 1 240px',
+                            maxWidth: 380,
                             display: 'flex',
                             justifyContent: 'center',
                         }}
                     >
                         <ProgressBar
-                            mode={mode}
+                            mode="bar"
                             value={value}
-                            height={height}
-                            fillHeight={fillHeight}
+                            height={barHeight}
+                            fillHeight={Math.min(barFillHeight, barHeight)}
+                            activeColor={activeColor}
+                            showValue={showValue}
+                        />
+                    </div>
+
+                    <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+                        <ProgressBar
+                            mode="circle"
+                            value={value}
+                            height={circleSize}
+                            fillHeight={circleStroke}
                             activeColor={activeColor}
                             showValue={showValue}
                         />
@@ -93,10 +131,10 @@ function ProgressBarPlayground() {
                         borderBottom: '1px solid var(--ifm-color-emphasis-200)',
                     }}
                 >
-                    {/* Режим */}
+                    {/* Режим для настроек и JSX */}
                     <div>
                         <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, opacity: 0.75 }}>
-                            Режим (mode)
+                            Настройки и код (mode)
                         </div>
                         <div style={{ display: 'inline-flex', gap: 6 }}>
                             {(['bar', 'circle'] as const).map((item) => {
@@ -124,7 +162,7 @@ function ProgressBarPlayground() {
                         </div>
                     </div>
 
-                    {/* Прогресс */}
+                    {/* Прогресс (управляет всеми примерами на странице) */}
                     <div>
                         <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 6, opacity: 0.75 }}>
                             Значение (value): {Math.round(value * 100)}%
@@ -152,7 +190,13 @@ function ProgressBarPlayground() {
                                 max={140}
                                 step={2}
                                 value={circleSize}
-                                onChange={(e) => setCircleSize(parseInt(e.target.value, 10))}
+                                onChange={(e) => {
+                                    const next = parseInt(e.target.value, 10);
+                                    setCircleSize(next);
+                                    const nextBarH = Math.round(6 + ((next - 48) / (140 - 48)) * (32 - 6));
+                                    setBarHeight(nextBarH);
+                                    if (barFillHeight > nextBarH) setBarFillHeight(nextBarH);
+                                }}
                                 style={{ width: '100%', cursor: 'pointer' }}
                             />
                         ) : (
@@ -166,6 +210,8 @@ function ProgressBarPlayground() {
                                     const next = parseInt(e.target.value, 10);
                                     setBarHeight(next);
                                     if (barFillHeight > next) setBarFillHeight(next);
+                                    const nextCircle = Math.round(48 + ((next - 6) / (32 - 6)) * (140 - 48));
+                                    setCircleSize(nextCircle);
                                 }}
                                 style={{ width: '100%', cursor: 'pointer' }}
                             />
@@ -186,7 +232,11 @@ function ProgressBarPlayground() {
                                 max={20}
                                 step={1}
                                 value={circleStroke}
-                                onChange={(e) => setCircleStroke(parseInt(e.target.value, 10))}
+                                onChange={(e) => {
+                                    const next = parseInt(e.target.value, 10);
+                                    setCircleStroke(next);
+                                    setBarFillHeight(Math.min(barHeight, next));
+                                }}
                                 style={{ width: '100%', cursor: 'pointer' }}
                             />
                         ) : (
@@ -196,7 +246,11 @@ function ProgressBarPlayground() {
                                 max={barHeight}
                                 step={1}
                                 value={fillHeight}
-                                onChange={(e) => setBarFillHeight(parseInt(e.target.value, 10))}
+                                onChange={(e) => {
+                                    const next = parseInt(e.target.value, 10);
+                                    setBarFillHeight(next);
+                                    setCircleStroke(Math.min(20, Math.max(4, next)));
+                                }}
                                 style={{ width: '100%', cursor: 'pointer' }}
                             />
                         )}
@@ -274,20 +328,23 @@ export default function ProgressBarDemo() {
 }
 
 export function BasicCircleExample() {
+    const [value] = useSharedProgress();
     return (
         <LivePreview minHeight={132}>
-            <ProgressBar mode="circle" value={0.65} height={90} fillHeight={10} showValue />
+            <ProgressBar mode="circle" value={value} height={90} fillHeight={10} showValue />
         </LivePreview>
     );
 }
 
 export function CustomRangeExample() {
+    const [value] = useSharedProgress();
+    const mb = Math.round(value * 250);
     return (
         <LivePreview>
             <ProgressBar
                 min={0}
                 max={250}
-                value={175}
+                value={mb}
                 height={12}
                 showValue
                 formatValue={(val) => `${val} / 250 МБ`}
@@ -297,10 +354,11 @@ export function CustomRangeExample() {
 }
 
 export function LiquidTubeExample() {
+    const [value] = useSharedProgress();
     return (
         <LivePreview>
             <ProgressBar
-                value={0.7}
+                value={value}
                 height={20}
                 fillHeight={10}
                 activeColor="#10b981"
@@ -311,10 +369,11 @@ export function LiquidTubeExample() {
 }
 
 export function LayeredTexturesExample() {
+    const [value] = useSharedProgress();
     return (
         <LivePreview minHeight={160}>
             <ProgressBar
-                value={0.78}
+                value={value}
                 height={116}
                 fillHeight={38}
                 trackPaddingLeft={58}
@@ -331,4 +390,3 @@ export function LayeredTexturesExample() {
         </LivePreview>
     );
 }
-

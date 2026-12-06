@@ -69,10 +69,19 @@ import { Icon, Input } from 'cherrylib-react-native';
 <StatesInputExample />
 
 ```tsx
+const [errorText, setErrorText] = useState('');
+
 <Input
-  label="Email"
-  value="not-an-email"
-  errorText="Введите корректный адрес электронной почты"
+  label="Имя пользователя"
+  placeholder="Только латинские буквы"
+  value={errorText}
+  onChangeText={setErrorText}
+  errorText={
+    errorText.length > 0 && errorText.length < 4
+      ? 'Имя должно быть не менее 4 символов'
+      : undefined
+  }
+  leftIcon={<Icon name="account-outline" family="material-community" size={20} />}
 />
 <Input label="Промокод" value="CHERRY2026" disabled />
 ```
@@ -83,11 +92,12 @@ import { Icon, Input } from 'cherrylib-react-native';
 
 ```tsx
 <Input
-  label="Email"
-  value="not-an-email"
-  errorText="Введите корректный адрес электронной почты"
+  label="О себе"
+  placeholder="Расскажите немного о себе..."
+  multiline
+  numberOfLines={4}
+  textAlignVertical="top"
 />
-<Input label="Промокод" value="CHERRY2026" disabled />
 ```
 
 ## Свойства (Props)

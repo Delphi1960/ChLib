@@ -29,44 +29,38 @@ export function BasicNotificationModal() {
 }
 
 
-function ConfirmModalContent() {
+export function ConfirmModalExample() {
   const [visible, setVisible] = useState(false);
   const [result, setResult] = useState('Ожидание действия');
   const { theme } = useTheme();
 
   return (
-    <View style={styles.col}>
-      <Button title="Открыть диалог подтверждения" onPress={() => setVisible(true)} />
-      <Text style={{ fontSize: 13, color: theme.colors.secondaryText }}>Результат: {result}</Text>
-
-      <ModalDialog
-        visible={visible}
-        title="Удалить элемент?"
-        message="Это действие нельзя будет отменить. Вы уверены, что хотите продолжить?"
-        confirmText="Удалить"
-        cancelText="Отмена"
-        closeOnBackdropPress
-        onConfirm={() => {
-          setResult('Подтверждено');
-          setVisible(false);
-        }}
-        onCancel={() => {
-          setResult('Отменено');
-          setVisible(false);
-        }}
-        onIgnore={() => {
-          setResult('Закрыто крестиком');
-          setVisible(false);
-        }}
-      />
-    </View>
-  );
-}
-
-export function ConfirmModalExample() {
-  return (
     <LivePreview title="2. Подтверждение (2 кнопки + крестик ×)">
-      <ConfirmModalContent />
+      <View style={styles.col}>
+        <Button title="Открыть диалог подтверждения" onPress={() => setVisible(true)} />
+        <Text style={{ fontSize: 13, color: theme.colors.secondaryText }}>Результат: {result}</Text>
+
+        <ModalDialog
+          visible={visible}
+          title="Удалить элемент?"
+          message="Это действие нельзя будет отменить. Вы уверены, что хотите продолжить?"
+          confirmText="Удалить"
+          cancelText="Отмена"
+          closeOnBackdropPress
+          onConfirm={() => {
+            setResult('Подтверждено');
+            setVisible(false);
+          }}
+          onCancel={() => {
+            setResult('Отменено');
+            setVisible(false);
+          }}
+          onIgnore={() => {
+            setResult('Закрыто крестиком');
+            setVisible(false);
+          }}
+        />
+      </View>
     </LivePreview>
   );
 }
@@ -102,60 +96,54 @@ export function ImageBodyModalExample() {
   )
 }
 
-function CustomBodyModalContent() {
+export function CustomBodyModalExample() {
   const [visible, setVisible] = useState(false);
   const [note, setNote] = useState('');
   const [clicked, setClicked] = useState(false);
   const { theme } = useTheme();
 
   return (
-    <View style={styles.col}>
-      <Button mode="outlined" title="Диалог с формой" onPress={() => setVisible(true)} />
-      <ModalDialog
-        visible={visible}
-        title="Новая заметка"
-        confirmText="Сохранить"
-        noText="Не сохранять"
-        cancelText="Отмена"
-        onConfirm={() => setVisible(false)}
-        onNo={() => setVisible(false)}
-        onCancel={() => setVisible(false)}
-      >
-        <View
-          style={[
-            styles.customComponent,
-            {
-              backgroundColor: theme.colors.background,
-              borderColor: theme.colors.divider,
-            },
-          ]}
-        >
-          <Text style={[styles.customComponentText, { color: theme.colors.text }]}>
-            {clicked ? 'Кнопка внутри модалки нажата!' : 'Это кастомный компонент внутри модалки'}
-          </Text>
-          <Input
-            label="Текст заметки"
-            placeholder="Введите текст..."
-            value={note}
-            onChangeText={setNote}
-            clearable
-          />
-          <Button
-            mode="standart"
-            title="Внутреннее действие"
-            buttonStyle={styles.customButton}
-            onPress={() => setClicked((prev) => !prev)}
-          />
-        </View>
-      </ModalDialog>
-    </View>
-  );
-}
-
-export function CustomBodyModalExample() {
-  return (
     <LivePreview title="4. Окно с кастомным компонентом">
-      <CustomBodyModalContent />
+      <View style={styles.col}>
+        <Button mode="outlined" title="Диалог с формой" onPress={() => setVisible(true)} />
+        <ModalDialog
+          visible={visible}
+          title="Новая заметка"
+          confirmText="Сохранить"
+          noText="Не сохранять"
+          cancelText="Отмена"
+          onConfirm={() => setVisible(false)}
+          onNo={() => setVisible(false)}
+          onCancel={() => setVisible(false)}
+        >
+          <View
+            style={[
+              styles.customComponent,
+              {
+                backgroundColor: theme.colors.background,
+                borderColor: theme.colors.divider,
+              },
+            ]}
+          >
+            <Text style={[styles.customComponentText, { color: theme.colors.text }]}>
+              {clicked ? 'Кнопка внутри модалки нажата!' : 'Это кастомный компонент внутри модалки'}
+            </Text>
+            <Input
+              label="Текст заметки"
+              placeholder="Введите текст..."
+              value={note}
+              onChangeText={setNote}
+              clearable
+            />
+            <Button
+              mode="standart"
+              title="Внутреннее действие"
+              buttonStyle={styles.customButton}
+              onPress={() => setClicked((prev) => !prev)}
+            />
+          </View>
+        </ModalDialog>
+      </View>
     </LivePreview>
   );
 }

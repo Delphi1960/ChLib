@@ -21,11 +21,17 @@ import {
 import { CheckBox } from 'cherrylib-react-native';
 
 const [agreed, setAgreed] = useState(true);
+const [news, setNews] = useState(false);
 
 <CheckBox
   checked={agreed}
   onPress={() => setAgreed(!agreed)}
   label="Принимаю условия использования"
+/>
+<CheckBox
+  checked={news}
+  onPress={() => setNews(!news)}
+  label="Получать новости и обновления"
 />
 <CheckBox checked={true} disabled label="Обязательный пункт (disabled)" />
 ```

@@ -16,7 +16,7 @@ export function HorizontalDividerExample() {
           title="Свой стиль текста"
           color="#FF3b30"
           textColor="#FF3b30"
-          titleStyle={{ fontSize: 18, fontStyle: 'italic', }}
+          titleStyle={{ fontSize: 18, fontStyle: 'italic' }}
           style={{ marginVertical: 8 }}
           thickness={3}
         />
@@ -25,25 +25,19 @@ export function HorizontalDividerExample() {
   );
 }
 
-function VerticalDividerContent() {
+export function VerticalDividerExample() {
   const { theme } = useTheme();
   const textStyle = { color: theme.colors.text, fontSize: 14 };
 
   return (
-    <View style={styles.row}>
-      <Text style={textStyle}>Профиль</Text>
-      <Divider vertical height={24} thickness={1} />
-      <Text style={textStyle}>Настройки</Text>
-      <Divider vertical height={24} thickness={2} color="#e11d48" />
-      <Text style={textStyle}>Выход</Text>
-    </View>
-  );
-}
-
-export function VerticalDividerExample() {
-  return (
     <LivePreview>
-      <VerticalDividerContent />
+      <View style={styles.row}>
+        <Text style={textStyle}>Профиль</Text>
+        <Divider vertical height={24} thickness={1} />
+        <Text style={textStyle}>Настройки</Text>
+        <Divider vertical height={24} thickness={2} color="#e11d48" />
+        <Text style={textStyle}>Выход</Text>
+      </View>
     </LivePreview>
   );
 }

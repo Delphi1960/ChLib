@@ -64,85 +64,70 @@ export function BasicButtonSwitchTextExample() {
     </LivePreview>
   );
 }
-function ButtonSwitchControlContent() {
+export function ButtonSwitchControlExample() {
   const { theme } = useTheme();
   const [controlledState, setControlledState] = useState(false);
 
-  return (
-    <View style={{ alignItems: 'center', width: '100%' }}>
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: theme.colors.background,
-            borderColor: theme.colors.divider,
-          },
-        ]}
-      >
-        <ButtonSwitch
-          pressed={controlledState}
-          nameIconOff="lightbulb-outline"
-          nameIconOn="lightbulb-on"
-          colorIconOn="#FFCC00"
-          textIconOff="Свет выключен"
-          textIconOn="Свет включен"
-          textOffStyle={styles.bulbTextOff}
-          textOnStyle={styles.bulbTextOn}
-          sizeIcon={50}
-          onPress={() => setControlledState((prev) => !prev)}
-        />
-      </View>
-
-      <Button
-        title={`Внешний переключатель: ${controlledState ? 'Вкл' : 'Выкл'}`}
-        onPress={() => setControlledState((prev) => !prev)}
-      />
-
-    </View>
-  );
-}
-
-export function ButtonSwitchControlExample() {
   return (
     <LivePreview
       title="3. Контролируемый режим"
       description="Состояние pressed передается снаружи. Нажмите на переключатель или на кнопку ниже, чтобы изменить состояние обоих."
     >
-      <ButtonSwitchControlContent />
+      <View style={{ alignItems: 'center', width: '100%' }}>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.colors.background,
+              borderColor: theme.colors.divider,
+            },
+          ]}
+        >
+          <ButtonSwitch
+            pressed={controlledState}
+            nameIconOff="lightbulb-outline"
+            nameIconOn="lightbulb-on"
+            colorIconOn="#FFCC00"
+            textIconOff="Свет выключен"
+            textIconOn="Свет включен"
+            textOffStyle={styles.bulbTextOff}
+            textOnStyle={styles.bulbTextOn}
+            sizeIcon={50}
+            onPress={() => setControlledState((prev) => !prev)}
+          />
+        </View>
+
+        <Button
+          title={`Внешний переключатель: ${controlledState ? 'Вкл' : 'Выкл'}`}
+          onPress={() => setControlledState((prev) => !prev)}
+        />
+      </View>
     </LivePreview>
   );
 }
 
-function ControlledContent() {
-  const { theme } = useTheme();
+export function ControlledButtonSwitchExample() {
   const [isDisabled, setIsDisabled] = useState(true);
 
-  return (
-    <View style={styles.row}>
-
-      <Button
-        title={`${isDisabled ? 'Разблокировать' : 'Заблокировать'}`}
-        onPress={() => setIsDisabled((prev) => !prev)}
-      />
-
-      <ButtonSwitch
-        nameIconOn="lock"
-        nameIconOff="lock-open"
-        textIconOn="Закрыто"
-        textIconOff="Открыто"
-        disabled={isDisabled}
-      />
-    </View>
-  );
-}
-
-export function ControlledButtonSwitchExample() {
   return (
     <LivePreview
       title="4. Блокировка (disabled)"
       description="Нажмите кнопку слева, чтобы заблокировать или разблокировать переключатель."
     >
-      <ControlledContent />
+      <View style={styles.row}>
+        <Button
+          title={isDisabled ? 'Разблокировать' : 'Заблокировать'}
+          onPress={() => setIsDisabled((prev) => !prev)}
+        />
+
+        <ButtonSwitch
+          nameIconOn="lock"
+          nameIconOff="lock-open"
+          textIconOn="Закрыто"
+          textIconOff="Открыто"
+          disabled={isDisabled}
+        />
+      </View>
     </LivePreview>
   );
 }

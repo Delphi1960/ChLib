@@ -110,20 +110,55 @@ type SortMode = 'name' | 'date' | 'size';
 <GroupedMenuExample />
 
 ```tsx
+const [groupedVisible, setGroupedVisible] = useState(false);
+const [bookStatus, setBookStatus] = useState<'new' | 'open' | 'done'>('new');
+
+<Button
+  title="Меню книги (по центру)"
+  iconName="book-open-variant"
+  onPress={() => setGroupedVisible(true)}
+/>
+
 <Menu
-  visible={visible}
-  onDismiss={() => setVisible(false)}
-  position="center"
-  title="Действия с файлом"
-  anchor={<Button mode="outlined" title="Меню с группами" onPress={() => setVisible(true)} />}
+  visible={groupedVisible}
+  onDismiss={() => setGroupedVisible(false)}
+  anchor={false}
+  title="Принцип оборотня"
 >
-  <Menu.Group title="Основные" bordered showDividers>
-    <Menu.Item title="Переименовать" leadingIcon="pencil-outline" onPress={() => {}} />
-    <Menu.Item title="Поделиться" leadingIcon="share-variant-outline" onPress={() => {}} />
+  <Menu.Group title="Изменить статус книги" showDividers>
+    <Menu.Item
+      title="Новая"
+      leadingIcon="book-plus-outline"
+      selected={bookStatus === 'new'}
+      onPress={() => setBookStatus('new')}
+    />
+    <Menu.Item
+      title="Открытая"
+      leadingIcon="book-open-page-variant-outline"
+      selected={bookStatus === 'open'}
+      onPress={() => setBookStatus('open')}
+    />
+    <Menu.Item
+      title="Прослушанная"
+      leadingIcon="book-check-outline"
+      selected={bookStatus === 'done'}
+      onPress={() => setBookStatus('done')}
+    />
   </Menu.Group>
-  <Menu.Group title="Опасная зона" bordered>
-    <Menu.Item title="Удалить" leadingIcon="delete-outline" destructive onPress={() => {}} />
+
+  <Menu.Group title="Действия" showDividers>
+    <Menu.Item title="Добавить в плейлист" leadingIcon="playlist-plus" onPress={() => {}} />
+    <Menu.Item title="Найти обложку в интернете" leadingIcon="image-search-outline" onPress={() => {}} />
+    <Menu.Item title="Сбросить обложку" leadingIcon="image-off-outline" destructive onPress={() => {}} />
   </Menu.Group>
+
+  <Menu.Group>
+    <Menu.Item title="Удалить книгу" leadingIcon="skull-outline" destructive onPress={() => {}} />
+  </Menu.Group>
+
+  <View style={styles.closeBtnWrap}>
+    <Button title="Закрыть" iconName="check-all" onPress={() => setGroupedVisible(false)} />
+  </View>
 </Menu>
 ```
 ## Контекстное меню прямо от точки касания

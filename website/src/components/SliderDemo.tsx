@@ -2,85 +2,125 @@ import React, { useState } from 'react';
 import { Slider } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 import scullThumb from '../assets/scull.png';
+import gothikSlider from '../assets/gothikSlider.png';
+import { StyleSheet, View } from 'react-native';
 
-function BasicSliderContent() {
+export function BasicSliderExample() {
   const [val, setVal] = useState(40);
 
   return (
-    <Slider
-      min={0}
-      max={100}
-      step={1}
-      value={val}
-      onChange={setVal}
-      showCurrentValue
-      formatValue={(v) => `${Math.round(v)}%`}
-    />
-  );
-}
+    <LivePreview
+      title="1. Базовый слайдер"
+      description="Простой ползунок со стандартными цветами от 0 до 100."
+    >
+      <View style={styles.sliderContainer}>
+        <Slider
+          min={0}
+          max={100}
+          step={1}
+          value={val}
+          onChange={setVal}
+          showCurrentValue
+          formatValue={(v) => `${Math.round(v)}%`}
+        />
 
-export function BasicSliderExample() {
-  return (
-    <LivePreview>
-      <BasicSliderContent />
+        <Slider
+          min={0}
+          max={100}
+          value={30}
+          disabled={true}
+          activeColor="#9E9E9E"
+          thumbColor="#757575"
+        />
+      </View>
     </LivePreview>
-  );
-}
-
-function ScaleSliderContent() {
-  const [val, setVal] = useState(50);
-
-  return (
-    <Slider
-      min={0}
-      max={100}
-      step={10}
-      value={val}
-      onChange={setVal}
-      showScale
-      tickCount={5}
-      showCurrentValue
-      activeColor="#10b981"
-      thumbColor="#059669"
-      formatScale={(v) => `${v}`}
-      formatValue={(v) => `Громкость: ${v}`}
-    />
   );
 }
 
 export function ScaleSliderExample() {
+  const [val, setVal] = useState(50);
+
   return (
-    <LivePreview minHeight={120}>
-      <ScaleSliderContent />
+    <LivePreview minHeight={120}
+      title="2. Слайдер с шагом и шкалой"
+      description="Значение меняется с шагом 1. Добавлена визуальная шкала (scale)."
+    >
+      <Slider
+        min={0}
+        max={100}
+        step={10}
+        value={val}
+        onChange={setVal}
+        showScale
+        tickCount={5}
+        showCurrentValue
+        activeColor="#10b981"
+        thumbColor="#059669"
+        formatScale={(v) => `${v}`}
+        formatValue={(v) => `Громкость: ${v}`}
+        style={styles.sliderContainer}
+      />
     </LivePreview>
-  );
-}
-
-function CustomThumbSliderContent() {
-  const [val, setVal] = useState(65);
-
-  return (
-    <Slider
-      min={0}
-      max={100}
-      value={val}
-      onChange={setVal}
-      trackHeight={16}
-      fillHeight={10}
-      activeColor="#dc2626"
-      inactiveColor="#334155"
-      thumbImage={{ uri: scullThumb }}
-      thumbSize={34}
-      showCurrentValue
-      formatValue={(v) => `Сложность: ${Math.round(v)}%`}
-    />
   );
 }
 
 export function CustomThumbSliderExample() {
+  const [val, setVal] = useState(65);
+
   return (
-    <LivePreview minHeight={116}>
-      <CustomThumbSliderContent />
+    <LivePreview minHeight={116}
+      title="4. Image Slider"
+      description="Использование `trackImage`"
+    >
+      <Slider
+        min={0}
+        max={100}
+        value={val}
+        onChange={setVal}
+        trackImage={{ uri: gothikSlider }}
+        trackHeight={70}
+        fillHeight={35}
+        activeColor="#dc2626"
+        inactiveColor="transparent"
+        thumbImage={{ uri: scullThumb }}
+        thumbSize={50}
+        showCurrentValue
+        formatValue={(v) => `Сложность: ${Math.round(v)}%`}
+        trackPaddingLeft={55}
+        trackPaddingRight={55}
+        fillStyle={{ borderRadius: 0 }}
+        style={styles.sliderContainer}
+      />
     </LivePreview>
   );
 }
+
+
+export function FractionalStepSliderExample() {
+  const [decimalValue, setDecimalValue] = useState(0.5);
+
+  return (
+    <LivePreview minHeight={116}
+      title="5. Дробный шаг (step={0.1})"
+      description="Точное округление без артефактов плавающей точки (0.1, 0.2, 0.3...)."
+    >
+      <Slider
+        min={0}
+        max={1}
+        step={0.1}
+        value={decimalValue}
+        onChange={setDecimalValue}
+        showCurrentValue
+        formatValue={val => `Прозрачность: ${val}`}
+        style={styles.sliderContainer}
+      />
+    </LivePreview>
+  );
+}
+
+
+const styles = StyleSheet.create({
+  sliderContainer: {
+    width: '100%',
+  },
+});

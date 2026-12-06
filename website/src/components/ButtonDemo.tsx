@@ -58,7 +58,7 @@ export function ButtonIconsExample() {
   );
 }
 
-function ButtonStatesContent() {
+export function ButtonStatesExample() {
   const [loading, setLoading] = useState(false);
 
   const handleLoad = () => {
@@ -67,18 +67,12 @@ function ButtonStatesContent() {
   };
 
   return (
-    <View style={styles.row}>
-      <Button title={loading ? 'Загрузка…' : 'Загрузить'} loading={loading} onPress={handleLoad} />
-      <Button title="Активная" isActive onPress={() => { }} />
-      <Button title="Отключена" disabled onPress={() => { }} />
-    </View>
-  );
-}
-
-export function ButtonStatesExample() {
-  return (
     <LivePreview>
-      <ButtonStatesContent />
+      <View style={styles.row}>
+        <Button title={loading ? 'Загрузка…' : 'Загрузить'} loading={loading} onPress={handleLoad} />
+        <Button title="Активная" isActive onPress={() => {}} />
+        <Button title="Отключена" disabled onPress={() => {}} />
+      </View>
     </LivePreview>
   );
 }

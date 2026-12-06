@@ -23,9 +23,9 @@ import { Button, ImageBackground } from 'cherrylib-react-native';
 <ImageBackground
   source={require('./assets/day40.png')}
   resizeMode="cover"
-  style={styles.card}
+  style={[styles.card, { justifyContent: 'center', alignItems: 'center' }]}
 >
-  <Button title="Активная стандартная кнопка" isActive onPress={() => {}} />
+  <Button title="Стандартная кнопка" style={{ width: 180 }} isActive onPress={() => {}} />
 </ImageBackground>
 ```
 

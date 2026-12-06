@@ -55,52 +55,49 @@ import { LinearGradient } from 'cherrylib-react-native';
 <CustomAnggleGradientExample />
 
 ```tsx
-<LinearGradient colors={['#ec4899', '#8b5cf6', '#3b82f6']} angle={90} style={styles.banner}>
-  <Text style={styles.label}>angle={90}</Text>
-</LinearGradient>
+import { LinearGradient, Slider } from 'cherrylib-react-native';
+
+const [angle, setAngle] = useState(135);
 
 <LinearGradient
-  colors={['#f59e0b', '#ef4444']}
-  start={{ x: 0, y: 0 }}
-  end={{ x: 1, y: 1 }}
-  style={styles.banner}
+  colors={['#F97316', '#EC4899', '#6366F1']}
+  angle={angle}
+  style={styles.tallBox}
 >
-  <Text style={styles.label}>start=(0,0) → end=(1,1)</Text>
+  <Text style={styles.angleLabel}>{angle}°</Text>
 </LinearGradient>
-```
 
+<Slider min={0} max={360} step={5} value={angle} onChange={setAngle} />
+```
 
 <SeverelColorGradientExample />
 
 ```tsx
-<LinearGradient colors={['#ec4899', '#8b5cf6', '#3b82f6']} angle={90} style={styles.banner}>
-  <Text style={styles.label}>angle={90}</Text>
+<LinearGradient
+  colors={['#1E3A8A', '#3B82F6', '#93C5FD', '#FDE047']}
+  locations={[0, 0.45, 0.78, 1]}
+  direction="to right"
+  style={styles.box}
+>
+  <Text style={styles.whiteText}>Закат (locations: 0, 0.45, 0.78, 1)</Text>
 </LinearGradient>
 
- <LinearGradient
-   colors={['#1E3A8A', '#3B82F6', '#93C5FD', '#FDE047']}
-   locations={[0, 0.45, 0.78, 1]}
-   direction="to right"
-   style={styles.box}
->
- <Text style={styles.whiteText}>Закат (locations: 0, 0.45, 0.78, 1)</Text>
- </LinearGradient>
- <View style={styles.row}>
-   <LinearGradient
-     colors={['#EF4444', '#F59E0B', '#10B981']}
-     direction="to bottom right"
-     style={styles.smallCard}
-   >
-     <Text style={styles.whiteText}>to bottom right</Text>
-   </LinearGradient>
-   <LinearGradient
-     colors={['#0F172A', '#334155']}
-     direction="to top"
-     style={styles.smallCard}
-   >
-     <Text style={styles.whiteText}>to top</Text>
-   </LinearGradient>
- </View>
+<View style={styles.row}>
+  <LinearGradient
+    colors={['#EF4444', '#F59E0B', '#10B981']}
+    direction="to bottom right"
+    style={styles.smallCard}
+  >
+    <Text style={styles.whiteText}>to bottom right</Text>
+  </LinearGradient>
+  <LinearGradient
+    colors={['#0F172A', '#72abf7ff']}
+    direction="to top"
+    style={styles.smallCard}
+  >
+    <Text style={styles.whiteText}>to top</Text>
+  </LinearGradient>
+</View>
 ```
 
 ## Свойства (Props)

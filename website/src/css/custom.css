@@ -47,3 +47,15 @@ textarea[class*='css-textinput']:focus {
   outline: none;
   box-shadow: none;
 }
+
+/* Отключаем случайное выделение текста при перетаскивании Slider и кликах внутри превью */
+[data-cherry-preview] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-cherry-preview] input,
+[data-cherry-preview] textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}

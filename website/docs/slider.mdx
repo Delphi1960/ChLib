@@ -8,6 +8,7 @@ import {
   BasicSliderExample,
   ScaleSliderExample,
   CustomThumbSliderExample,
+  FractionalStepSliderExample,
 } from '@site/src/components/SliderDemo';
 
 # Slider
@@ -32,6 +33,14 @@ const [val, setVal] = useState(40);
   showCurrentValue
   formatValue={(v) => `${Math.round(v)}%`}
 />
+<Slider
+  min={0}
+  max={100}
+  value={30}
+  disabled={true}
+  activeColor="#9E9E9E"
+  thumbColor="#757575"
+/>
 ```
 
 ## Шкала с делениями (`showScale`) и шаг
@@ -39,6 +48,8 @@ const [val, setVal] = useState(40);
 <ScaleSliderExample />
 
 ```tsx
+import { Slider } from 'cherrylib-react-native';
+
 <Slider
   min={0}
   max={100}
@@ -60,20 +71,49 @@ const [val, setVal] = useState(40);
 <CustomThumbSliderExample />
 
 ```tsx
+import { Slider } from 'cherrylib-react-native';
+import scullThumb from '../assets/scull.png';
+import gothikSlider from '../assets/gothikSlider.png';
+
 <Slider
   min={0}
   max={100}
   value={val}
   onChange={setVal}
-  trackHeight={16}
-  fillHeight={10}
+  trackImage={{ uri: gothikSlider }}
+  trackHeight={70}
+  fillHeight={35}
   activeColor="#dc2626"
-  inactiveColor="#334155"
-  thumbImage={require('./assets/scull.png')}
-  thumbSize={34}
+  inactiveColor="transparent"
+  thumbImage={{ uri: scullThumb }}
+  thumbSize={50}
   showCurrentValue
   formatValue={(v) => `Сложность: ${Math.round(v)}%`}
+  trackPaddingLeft={55}
+  trackPaddingRight={55}
+  fillStyle={{ borderRadius: 0 }}
+  style={styles.sliderContainer}
 />
+```
+
+## Дробный шаг (`step={0.1}`)
+
+<FractionalStepSliderExample />
+
+```tsx
+  import { Slider } from 'cherrylib-react-native';
+
+  const [decimalValue, setDecimalValue] = useState(0.5);
+
+ <Slider
+   min={0}
+   max={1}
+   step={0.1}
+   value={decimalValue}
+   onChange={setDecimalValue}
+   showCurrentValue
+   formatValue={val => `Прозрачность: ${val}`}
+ />
 ```
 
 ## Свойства (Props)

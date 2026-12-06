@@ -6,141 +6,100 @@ import LivePreview from './LivePreview';
 type SortMode = 'name' | 'date' | 'size';
 type BookStatus = 'new' | 'open' | 'done';
 
-
 const showAction = (label: string) => {
   Alert.alert('Выбран пункт', label);
 };
 
-
-function BasicMenuContent() {
+export function BasicMenuExample() {
   const { theme } = useTheme();
   const [topLeftVisible, setTopLeftVisible] = useState(false);
   const [topRightVisible, setTopRightVisible] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('name');
 
-
-  return (
-    <View style={styles.col}>
-      <View style={styles.edgeRow}>
-        <Menu
-          visible={topLeftVisible}
-          onDismiss={() => setTopLeftVisible(false)}
-          anchor={
-            <Button
-              title="Действия"
-              iconName="dots-vertical"
-              onPress={() => setTopLeftVisible(true)}
-            />
-          }
-        >
-          <Menu.Item
-            title="Редактировать"
-            leadingIcon="pencil-outline"
-            onPress={() => { }}
-          />
-          <Menu.Item
-            title="Дублировать"
-            leadingIcon="content-copy"
-            onPress={() => { }}
-          />
-          <Menu.Item
-            title="Поделиться"
-            leadingIcon="share-variant-outline"
-            showDivider
-            onPress={() => { }}
-          />
-          <Menu.Item
-            title="Архив (недоступно)"
-            leadingIcon="archive-outline"
-            disabled
-          />
-          <Menu.Item
-            title="Удалить"
-            leadingIcon="delete-outline"
-            destructive
-            onPress={() => { }}
-          />
-        </Menu>
-
-        <Menu
-          visible={topRightVisible}
-          onDismiss={() => setTopRightVisible(false)}
-          anchor={
-            <Button
-              title="Сортировка"
-              mode="outlined"
-              iconName="sort"
-              onPress={() => setTopRightVisible(true)}
-            />
-          }
-        >
-          <Menu.Item
-            title="По имени"
-            leadingIcon="sort-alphabetical-ascending"
-            trailingIcon={sortMode === 'name' ? 'check' : undefined}
-            trailingIconColor={theme.colors.primary}
-            onPress={() => setSortMode('name')}
-          />
-          <Menu.Item
-            title="По дате"
-            leadingIcon="calendar-outline"
-            trailingIcon={sortMode === 'date' ? 'check' : undefined}
-            trailingIconColor={theme.colors.primary}
-            onPress={() => setSortMode('date')}
-          />
-          <Menu.Item
-            title="По размеру"
-            leadingIcon="database-outline"
-            trailingIcon={sortMode === 'size' ? 'check' : undefined}
-            trailingIconColor={theme.colors.primary}
-            onPress={() => setSortMode('size')}
-          />
-        </Menu>
-      </View>
-    </View>
-  );
-}
-
-export function BasicMenuExample() {
   return (
     <LivePreview
       title="1. Выпадение вниз и выравнивание по краям"
       description="Левая кнопка открывает меню слева направо, правая автоматически прижимается к правому краю экрана."
     >
-      <BasicMenuContent />
+      <View style={styles.col}>
+        <View style={styles.edgeRow}>
+          <Menu
+            visible={topLeftVisible}
+            onDismiss={() => setTopLeftVisible(false)}
+            anchor={
+              <Button
+                title="Действия"
+                iconName="dots-vertical"
+                onPress={() => setTopLeftVisible(true)}
+              />
+            }
+          >
+            <Menu.Item title="Редактировать" leadingIcon="pencil-outline" onPress={() => {}} />
+            <Menu.Item title="Дублировать" leadingIcon="content-copy" onPress={() => {}} />
+            <Menu.Item
+              title="Поделиться"
+              leadingIcon="share-variant-outline"
+              showDivider
+              onPress={() => {}}
+            />
+            <Menu.Item title="Архив (недоступно)" leadingIcon="archive-outline" disabled />
+            <Menu.Item
+              title="Удалить"
+              leadingIcon="delete-outline"
+              destructive
+              onPress={() => {}}
+            />
+          </Menu>
+
+          <Menu
+            visible={topRightVisible}
+            onDismiss={() => setTopRightVisible(false)}
+            anchor={
+              <Button
+                title="Сортировка"
+                mode="outlined"
+                iconName="sort"
+                onPress={() => setTopRightVisible(true)}
+              />
+            }
+          >
+            <Menu.Item
+              title="По имени"
+              leadingIcon="sort-alphabetical-ascending"
+              trailingIcon={sortMode === 'name' ? 'check' : undefined}
+              trailingIconColor={theme.colors.primary}
+              onPress={() => setSortMode('name')}
+            />
+            <Menu.Item
+              title="По дате"
+              leadingIcon="calendar-outline"
+              trailingIcon={sortMode === 'date' ? 'check' : undefined}
+              trailingIconColor={theme.colors.primary}
+              onPress={() => setSortMode('date')}
+            />
+            <Menu.Item
+              title="По размеру"
+              leadingIcon="database-outline"
+              trailingIcon={sortMode === 'size' ? 'check' : undefined}
+              trailingIconColor={theme.colors.primary}
+              onPress={() => setSortMode('size')}
+            />
+          </Menu>
+        </View>
+      </View>
     </LivePreview>
   );
 }
 
-function GroupedMenuContent() {
-  const [visible, setVisible] = useState(false);
+export function GroupedMenuExample() {
   const [groupedVisible, setGroupedVisible] = useState(false);
   const [bookStatus, setBookStatus] = useState<BookStatus>('new');
 
   return (
-    // <Menu
-    //   visible={visible}
-    //   onDismiss={() => setVisible(false)}
-    //   position="center"
-    //   title="Действия с файлом"
-    //   anchor={
-    //     <Button
-    //       mode="outlined"
-    //       title="Меню с группами"
-    //       iconName="menu"
-    //       onPress={() => setVisible(true)}
-    //     />
-    //   }
-    // >
-    //   <Menu.Group title="Основные" bordered showDividers>
-    //     <Menu.Item title="Переименовать" leadingIcon="pencil-outline" onPress={() => { }} />
-    //     <Menu.Item title="Поделиться" leadingIcon="share-variant-outline" onPress={() => { }} />
-    //   </Menu.Group>
-    //   <Menu.Group title="Опасная зона" bordered>
-    //     <Menu.Item title="Удалить" leadingIcon="delete-outline" destructive onPress={() => { }} />
-    //   </Menu.Group>
-    // </Menu>
-    <>
+    <LivePreview
+      title="2. Большое меню по центру экрана (anchor={false})"
+      description="При anchor={false} (или без anchor) меню открывается по центру экрана с затемнением фона — удобно для больших меню с группами."
+    >
       <Button
         title="Меню книги (по центру)"
         iconName="book-open-variant"
@@ -210,27 +169,18 @@ function GroupedMenuContent() {
           />
         </View>
       </Menu>
-    </>
-  );
-}
-
-export function GroupedMenuExample() {
-  return (
-    <LivePreview
-      title="2. Большое меню по центру экрана (anchor={false})"
-      description="При anchor={false} (или без anchor) меню открывается по центру экрана с затемнением фона — удобно для больших меню с группами."
-    >
-      <GroupedMenuContent />
     </LivePreview>
   );
 }
 
-function AncorMenuContent() {
+export function AncorMenuExample() {
   const { theme } = useTheme();
   const [touchVisible, setTouchVisible] = useState(false);
   const [touchPoint, setTouchPoint] = useState<{ x: number; y: number } | null>(null);
 
-  const handleAreaPress = (e: { nativeEvent?: { clientX?: number; clientY?: number; pageX?: number; pageY?: number } }) => {
+  const handleAreaPress = (e: {
+    nativeEvent?: { clientX?: number; clientY?: number; pageX?: number; pageY?: number };
+  }) => {
     const native = e?.nativeEvent;
     const x = typeof native?.clientX === 'number' ? native.clientX : native?.pageX ?? 0;
     const y = typeof native?.clientY === 'number' ? native.clientY : native?.pageY ?? 0;
@@ -239,61 +189,55 @@ function AncorMenuContent() {
   };
 
   return (
-    <View style={{ width: '100%' }}>
-      <Pressable
-        onPress={handleAreaPress}
-        style={[
-          styles.touchArea,
-          {
-            backgroundColor: theme.colors.background,
-            borderColor: theme.colors.divider,
-          },
-        ]}
-      >
-        <Text style={[styles.touchText, { color: theme.colors.secondaryText }]}>
-          Нажмите в любой точке этой области{'\n'}(верх, низ, левый или правый край)
-        </Text>
-      </Pressable>
-
-      <Menu
-        visible={touchVisible}
-        onDismiss={() => setTouchVisible(false)}
-        anchor={touchPoint}
-      >
-        <Menu.Item
-          title="Создать заметку"
-          titleStyle={{ fontSize: 18, color: 'blue' }}
-          leadingIcon="note-plus-outline"
-          onPress={() => showAction('Создать заметку')}
-        />
-        <Menu.Item
-          title="Вставить из буфера обмена"
-          leadingIcon="clipboard-text-outline"
-          onPress={() => showAction('Вставить')}
-        />
-        <Menu.Item
-          title="Свойства"
-          leadingIcon="information-outline"
-          onPress={() => showAction('Свойства')}
-        />
-        <Menu.Item
-          title="Удалить"
-          destructive
-          leadingIcon="delete-circle"
-          onPress={() => showAction('Удалить')}
-        />
-      </Menu>
-    </View>
-  );
-}
-
-export function AncorMenuExample() {
-  return (
     <LivePreview
       title="3. Открытие в точке касания (openAtTouchPoint)"
       description="Нажмите в любом месте области ниже — Menu откроется прямо в точке клика/касания."
     >
-      <AncorMenuContent />
+      <View style={{ width: '100%' }}>
+        <Pressable
+          onPress={handleAreaPress}
+          style={[
+            styles.touchArea,
+            {
+              backgroundColor: theme.colors.background,
+              borderColor: theme.colors.divider,
+            },
+          ]}
+        >
+          <Text style={[styles.touchText, { color: theme.colors.secondaryText }]}>
+            Нажмите в любой точке этой области{'\n'}(верх, низ, левый или правый край)
+          </Text>
+        </Pressable>
+
+        <Menu
+          visible={touchVisible}
+          onDismiss={() => setTouchVisible(false)}
+          anchor={touchPoint}
+        >
+          <Menu.Item
+            title="Создать заметку"
+            titleStyle={{ fontSize: 18, color: 'blue' }}
+            leadingIcon="note-plus-outline"
+            onPress={() => showAction('Создать заметку')}
+          />
+          <Menu.Item
+            title="Вставить из буфера обмена"
+            leadingIcon="clipboard-text-outline"
+            onPress={() => showAction('Вставить')}
+          />
+          <Menu.Item
+            title="Свойства"
+            leadingIcon="information-outline"
+            onPress={() => showAction('Свойства')}
+          />
+          <Menu.Item
+            title="Удалить"
+            destructive
+            leadingIcon="delete-circle"
+            onPress={() => showAction('Удалить')}
+          />
+        </Menu>
+      </View>
     </LivePreview>
   );
 }
@@ -329,5 +273,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
-
 });
