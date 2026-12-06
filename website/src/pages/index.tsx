@@ -6,6 +6,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import Heading from '@theme/Heading';
+import chlibPkg from 'cherrylib-react-native/package.json';
 
 import styles from './index.module.css';
 
@@ -27,7 +28,7 @@ function HomepageHeader() {
         <img src={logoUrl} alt="CherryLib Logo" className={styles.heroLogo} />
         <div className={styles.badge}>
           <i className="mdi mdi-fruit-cherries" aria-hidden="true" />
-          <span>19 готовых компонентов · React Native</span>
+          <span>v{chlibPkg.version} · 19 готовых компонентов · React Native</span>
         </div>
         <Heading as="h1" className={clsx('hero__title', styles.heroTitle)}>
           {siteConfig.title}

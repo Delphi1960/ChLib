@@ -72,7 +72,8 @@ const config: Config = {
   themeConfig: {
     image: 'img/CherryLib.png',
     colorMode: {
-      respectPrefersColorScheme: true,
+      defaultMode: 'light',
+      respectPrefersColorScheme: false,
     },
     navbar: {
       title: 'CherryLib',

@@ -1,7 +1,33 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Image } from 'react-native';
 import { Button, Input, ModalDialog, useTheme } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
+
+
+export function BasicNotificationModal() {
+  const [modalVisible, setModalVisible] = useState(false);
+  return (
+    <LivePreview
+      title='1. Базовое уведомление (fade + тап по фону)'
+    >
+      <Button
+        title="1. Базовое уведомление (fade + тап по фону)"
+        onPress={() => setModalVisible(true)}
+      />
+      <ModalDialog
+        visible={modalVisible}
+        animationType="fade"
+        closeOnBackdropPress
+        title="Простое уведомление"
+        message="Это простое модальное окно на базе ChModal. Нажмите «ОК» или за пределы окна, чтобы закрыть."
+        onConfirm={() => setModalVisible(false)}
+        onIgnore={() => setModalVisible(false)}
+        confirmText="ОК"
+      />
+    </LivePreview>
+  )
+}
+
 
 function ConfirmModalContent() {
   const [visible, setVisible] = useState(false);
@@ -39,15 +65,48 @@ function ConfirmModalContent() {
 
 export function ConfirmModalExample() {
   return (
-    <LivePreview>
+    <LivePreview title="2. Подтверждение (2 кнопки + крестик ×)">
       <ConfirmModalContent />
     </LivePreview>
   );
 }
 
+export function ImageBodyModalExample() {
+  const [visible, setVisible] = useState(false);
+  return (
+    <LivePreview title="3. Три кнопки (автоматический стек при нехватке ширины) + изображение">
+      <Button
+        title="Три кнопки + изображение"
+        mode="outlined"
+        onPress={() => setVisible(true)}
+      />
+      <ModalDialog
+        visible={visible}
+        title="Сохранить изменения?"
+        message="Кнопки идут в ряд и автоматически переходят в вертикальный стек, если не помещаются по ширине."
+        onConfirm={() => setVisible(false)}
+        onNo={() => setVisible(false)}
+        onCancel={() => setVisible(false)}
+        confirmText="Сохранить"
+        noText="Не сохранять"
+        cancelText="Отмена"
+        iconConfirm="content-save"
+      >
+        <Image
+          source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }}
+          style={styles.modalImage}
+          resizeMode="contain"
+        />
+      </ModalDialog>
+    </LivePreview>
+  )
+}
+
 function CustomBodyModalContent() {
   const [visible, setVisible] = useState(false);
   const [note, setNote] = useState('');
+  const [clicked, setClicked] = useState(false);
+  const { theme } = useTheme();
 
   return (
     <View style={styles.col}>
@@ -62,13 +121,32 @@ function CustomBodyModalContent() {
         onNo={() => setVisible(false)}
         onCancel={() => setVisible(false)}
       >
-        <Input
-          label="Текст заметки"
-          placeholder="Введите текст..."
-          value={note}
-          onChangeText={setNote}
-          clearable
-        />
+        <View
+          style={[
+            styles.customComponent,
+            {
+              backgroundColor: theme.colors.background,
+              borderColor: theme.colors.divider,
+            },
+          ]}
+        >
+          <Text style={[styles.customComponentText, { color: theme.colors.text }]}>
+            {clicked ? 'Кнопка внутри модалки нажата!' : 'Это кастомный компонент внутри модалки'}
+          </Text>
+          <Input
+            label="Текст заметки"
+            placeholder="Введите текст..."
+            value={note}
+            onChangeText={setNote}
+            clearable
+          />
+          <Button
+            mode="standart"
+            title="Внутреннее действие"
+            buttonStyle={styles.customButton}
+            onPress={() => setClicked((prev) => !prev)}
+          />
+        </View>
       </ModalDialog>
     </View>
   );
@@ -76,7 +154,7 @@ function CustomBodyModalContent() {
 
 export function CustomBodyModalExample() {
   return (
-    <LivePreview>
+    <LivePreview title="4. Окно с кастомным компонентом">
       <CustomBodyModalContent />
     </LivePreview>
   );
@@ -87,4 +165,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  modalImage: {
+    width: 96,
+    height: 96,
+    alignSelf: 'center',
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  customComponent: {
+    width: '100%',
+    padding: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    marginVertical: 12,
+    gap: 10,
+  },
+  customComponentText: {
+    fontSize: 15,
+    textAlign: 'center',
+  },
+  customButton: {
+    width: '100%',
+  },
+
 });

@@ -6,7 +6,10 @@ import LivePreview from './LivePreview';
 export function ThemeGradientExample() {
   const { theme } = useTheme();
   return (
-    <LivePreview title='Градиенты из текущей темы '>
+    <LivePreview
+      title="1. Пресеты из темы (primary / secondary)"
+      description="Если colors не передан, градиент берёт цвета из theme.colors.gradient и автоматически меняется при смене темы."
+    >
       <View style={styles.row}>
         <LinearGradient variant="primary" style={styles.card}>
           <Text style={[styles.label, { color: theme.colors.text }]}>variant="primary"</Text>
@@ -22,7 +25,9 @@ export function ThemeGradientExample() {
 export function CustomGradientExample() {
   return (
     <LivePreview
-      title='Направление (start / end)'>
+      title="2. Направление (start / end)"
+      description="API совместим с react-native-linear-gradient."
+    >
       <View style={styles.col}>
         <LinearGradient
           colors={['#ec4899', '#8b5cf6', '#3b82f6']}

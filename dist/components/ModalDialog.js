@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { memo } from "react";
-import { Modal, View, Text, Pressable, StyleSheet, } from "react-native";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Modal, View, Text, Pressable, StyleSheet, useWindowDimensions, } from "react-native";
 import Button from "./Button";
 import { useTheme } from "../theme/chlibTheme";
 /**
@@ -10,9 +10,38 @@ import { useTheme } from "../theme/chlibTheme";
  */
 function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0, 0, 0, 0.5)", closeOnBackdropPress = false, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }) {
     const { theme } = useTheme();
+    const { width: screenWidth } = useWindowDimensions();
     const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
-    const isStackedList = buttonCount >= 3;
-    const isParallelList = buttonCount === 2;
+    const buttonLayoutsRef = useRef({});
+    const [uniformButtonWidth, setUniformButtonWidth] = useState(null);
+    useEffect(() => {
+        buttonLayoutsRef.current = {};
+        setUniformButtonWidth(null);
+    }, [visible, screenWidth, buttonCount, confirmText, cancelText, noText]);
+    const handleButtonLayout = useCallback((key, e) => {
+        if (uniformButtonWidth !== null || buttonCount < 2)
+            return;
+        const { y, width } = e.nativeEvent.layout;
+        buttonLayoutsRef.current[key] = { y, width: Math.ceil(width) };
+        const measured = Object.values(buttonLayoutsRef.current);
+        if (measured.length < buttonCount)
+            return;
+        // Считаем количество уникальных строк (с допуском 4px)
+        const rowYs = [];
+        for (const item of measured) {
+            if (!rowYs.some((ry) => Math.abs(ry - item.y) <= 4)) {
+                rowYs.push(item.y);
+            }
+        }
+        // Если каждая кнопка оказалась на своей отдельной строке (чистый вертикальный столбец) —
+        // выравниваем все кнопки по ширине самой широкой
+        if (rowYs.length === buttonCount) {
+            const maxWidth = Math.max(...measured.map((m) => m.width));
+            if (maxWidth > 0) {
+                setUniformButtonWidth(maxWidth);
+            }
+        }
+    }, [uniformButtonWidth, buttonCount]);
     const resolvedIconConfirm = iconConfirm ?? iconCoonfirm ?? "check-all";
     const resolvedIconColor = iconColor || theme.colors.button.textColor;
     const dismissHandler = onCancel || onIgnore;
@@ -39,57 +68,54 @@ function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0
                                         styles.message,
                                         { color: theme.colors.modal.button.text },
                                         messageStyle,
-                                    ], children: message })) : null] })) : null, children, buttonCount > 0 ? (_jsxs(View, { style: [
-                                styles.buttonsContainer,
-                                isStackedList && styles.stackedButtons,
-                            ], children: [onConfirm ? (_jsx(Button, { title: confirmText, buttonStyle: [
-                                        styles.actionButton,
-                                        {
-                                            backgroundColor: theme.colors.modal.button.yes,
-                                            borderColor: theme.colors.modal.button.yes,
-                                        },
-                                        isParallelList && styles.parallelButton,
-                                        buttonStyleConfirm,
-                                    ], textStyle: [
-                                        styles.buttonText,
-                                        { color: theme.colors.button.textColor },
-                                        textButtonStyle,
-                                    ], onPress: onConfirm, iconName: resolvedIconConfirm, iconColor: resolvedIconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 })) : null, onCancel ? (_jsx(Button, { title: cancelText, buttonStyle: [
-                                        styles.actionButton,
-                                        {
-                                            backgroundColor: theme.colors.modal.button.no,
-                                            borderColor: theme.colors.modal.button.no,
-                                        },
-                                        isParallelList && styles.parallelButton,
-                                        buttonStyleCancel,
-                                    ], textStyle: [
-                                        styles.buttonText,
-                                        { color: theme.colors.button.textColor },
-                                        textButtonStyle,
-                                    ], onPress: onCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: resolvedIconColor, iconSize: 20 })) : null, onNo ? (_jsx(Button, { title: noText, buttonStyle: [
-                                        styles.actionButton,
-                                        {
-                                            backgroundColor: theme.colors.modal.button.no,
-                                            borderColor: theme.colors.modal.button.no,
-                                        },
-                                        isParallelList && styles.parallelButton,
-                                        buttonStyleNo,
-                                    ], textStyle: [
-                                        styles.buttonText,
-                                        { color: theme.colors.button.textColor },
-                                        textButtonStyle,
-                                    ], onPress: onNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: resolvedIconColor, iconSize: 20 })) : null] })) : null] })] }) }));
+                                    ], children: message })) : null] })) : null, children, buttonCount > 0 ? (_jsxs(View, { style: styles.buttonsContainer, children: [onConfirm ? (_jsx(View, { onLayout: (e) => handleButtonLayout("confirm", e), children: _jsx(Button, { title: confirmText, buttonStyle: [
+                                            styles.actionButton,
+                                            uniformButtonWidth !== null && { width: uniformButtonWidth },
+                                            {
+                                                backgroundColor: theme.colors.modal.button.yes,
+                                                borderColor: theme.colors.modal.button.yes,
+                                            },
+                                            buttonStyleConfirm,
+                                        ], textStyle: [
+                                            styles.buttonText,
+                                            { color: theme.colors.button.textColor },
+                                            textButtonStyle,
+                                        ], onPress: onConfirm, iconName: resolvedIconConfirm, iconColor: resolvedIconColor, iconFamily: "MaterialDesignIcons", iconSize: 20 }) })) : null, onCancel ? (_jsx(View, { onLayout: (e) => handleButtonLayout("cancel", e), children: _jsx(Button, { title: cancelText, buttonStyle: [
+                                            styles.actionButton,
+                                            uniformButtonWidth !== null && { width: uniformButtonWidth },
+                                            {
+                                                backgroundColor: theme.colors.modal.button.no,
+                                                borderColor: theme.colors.modal.button.no,
+                                            },
+                                            buttonStyleCancel,
+                                        ], textStyle: [
+                                            styles.buttonText,
+                                            { color: theme.colors.button.textColor },
+                                            textButtonStyle,
+                                        ], onPress: onCancel, iconFamily: "MaterialDesignIcons", iconName: iconCancel || "cancel", iconColor: resolvedIconColor, iconSize: 20 }) })) : null, onNo ? (_jsx(View, { onLayout: (e) => handleButtonLayout("no", e), children: _jsx(Button, { title: noText, buttonStyle: [
+                                            styles.actionButton,
+                                            uniformButtonWidth !== null && { width: uniformButtonWidth },
+                                            {
+                                                backgroundColor: theme.colors.modal.button.no,
+                                                borderColor: theme.colors.modal.button.no,
+                                            },
+                                            buttonStyleNo,
+                                        ], textStyle: [
+                                            styles.buttonText,
+                                            { color: theme.colors.button.textColor },
+                                            textButtonStyle,
+                                        ], onPress: onNo, iconFamily: "MaterialDesignIcons", iconName: iconNo || "close-thick", iconColor: resolvedIconColor, iconSize: 20 }) })) : null] })) : null] })] }) }));
 }
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: 20,
+        paddingHorizontal: 16,
     },
     defaultModalStyle: {
-        width: "90%",
-        maxWidth: 420,
+        width: "100%",
+        maxWidth: 400,
         borderRadius: 16,
         borderWidth: 1,
         padding: 20,
@@ -119,21 +145,12 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         flexWrap: "wrap",
         justifyContent: "center",
-        gap: 10,
+        gap: 8,
         marginTop: 20,
     },
-    stackedButtons: {
-        flexDirection: "column",
-        flexWrap: "nowrap",
-        alignItems: "stretch",
-        alignSelf: "center",
-        width: "80%",
-    },
     actionButton: {
-        minWidth: 70,
-    },
-    parallelButton: {
-        flex: 1,
+        minWidth: 64,
+        paddingHorizontal: 10,
     },
     buttonText: {
         fontSize: 16,

@@ -30,6 +30,15 @@
   border-radius: 6px;
 }
 
+/* Более компактные заголовки внутри страниц документации */
+.markdown h2 {
+  --ifm-h2-font-size: 1.4rem;
+}
+
+.markdown h3 {
+  --ifm-h3-font-size: 1.15rem;
+}
+
 /* Убираем стандартную браузерную рамку фокуса (outline) у TextInput из react-native-web */
 [data-cherry-preview] input:focus,
 [data-cherry-preview] textarea:focus,

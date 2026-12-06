@@ -7,6 +7,7 @@ description: Выпадающее меню с автопозиционирова
 import {
   BasicMenuExample,
   GroupedMenuExample,
+  AncorMenuExample,
 } from '@site/src/components/MenuDemo';
 
 # Menu
@@ -18,33 +19,90 @@ import {
 <BasicMenuExample />
 
 ```tsx
-import { Button, Menu } from 'cherrylib-react-native';
+import { Button, Menu, useTheme } from 'cherrylib-react-native';
 
-const [visible, setVisible] = useState(false);
-const [selected, setSelected] = useState('date');
+type SortMode = 'name' | 'date' | 'size';
+
+
+  const { theme } = useTheme();
+  const [topLeftVisible, setTopLeftVisible] = useState(false);
+  const [topRightVisible, setTopRightVisible] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('name');
 
 <Menu
-  visible={visible}
-  onDismiss={() => setVisible(false)}
-  title="Сортировка"
+  visible={topLeftVisible}
+  onDismiss={() => setTopLeftVisible(false)}
   anchor={
-    <Button title="Открыть меню" iconName="dots-vertical" onPress={() => setVisible(true)} />
+    <Button
+      title="Действия"
+      iconName="dots-vertical"
+      onPress={() => setTopLeftVisible(true)}
+    />
   }
 >
   <Menu.Item
-    title="По дате"
-    leadingIcon="calendar"
-    selected={selected === 'date'}
-    onPress={() => setSelected('date')}
+    title="Редактировать"
+    leadingIcon="pencil-outline"
+    onPress={() => { }}
   />
+  <Menu.Item
+    title="Дублировать"
+    leadingIcon="content-copy"
+    onPress={() => { }}
+  />
+  <Menu.Item
+    title="Поделиться"
+    leadingIcon="share-variant-outline"
+    showDivider
+    onPress={() => { }}
+  />
+  <Menu.Item
+    title="Архив (недоступно)"
+    leadingIcon="archive-outline"
+    disabled
+  />
+  <Menu.Item
+    title="Удалить"
+    leadingIcon="delete-outline"
+    destructive
+    onPress={() => { }}
+  />
+</Menu>
+<Menu
+  visible={topRightVisible}
+  onDismiss={() => setTopRightVisible(false)}
+  anchor={
+    <Button
+      title="Сортировка"
+      mode="outlined"
+      iconName="sort"
+      onPress={() => setTopRightVisible(true)}
+    />
+  }
+>
   <Menu.Item
     title="По имени"
     leadingIcon="sort-alphabetical-ascending"
-    selected={selected === 'name'}
-    onPress={() => setSelected('name')}
+    trailingIcon={sortMode === 'name' ? 'check' : undefined}
+    trailingIconColor={theme.colors.primary}
+    onPress={() => setSortMode('name')}
   />
-  <Menu.Item title="Удалить всё" leadingIcon="trash-can-outline" destructive onPress={() => {}} />
+  <Menu.Item
+    title="По дате"
+    leadingIcon="calendar-outline"
+    trailingIcon={sortMode === 'date' ? 'check' : undefined}
+    trailingIconColor={theme.colors.primary}
+    onPress={() => setSortMode('date')}
+  />
+  <Menu.Item
+    title="По размеру"
+    leadingIcon="database-outline"
+    trailingIcon={sortMode === 'size' ? 'check' : undefined}
+    trailingIconColor={theme.colors.primary}
+    onPress={() => setSortMode('size')}
+  />
 </Menu>
+
 ```
 
 ## Группы пунктов (`Menu.Group`) по центру экрана
@@ -67,6 +125,56 @@ const [selected, setSelected] = useState('date');
     <Menu.Item title="Удалить" leadingIcon="delete-outline" destructive onPress={() => {}} />
   </Menu.Group>
 </Menu>
+```
+## Контекстное меню прямо от точки касания
+
+<AncorMenuExample/>
+
+```tsx
+<View style={{ width: '100%' }}>
+ <Pressable
+   onPress={handleAreaPress}
+   style={[
+     styles.touchArea,
+     {
+       backgroundColor: theme.colors.background,
+       borderColor: theme.colors.divider,
+     },
+   ]}
+ >
+   <Text style={[styles.touchText, { color: theme.colors.secondaryText }]}>
+     Нажмите в любой точке этой области{'\n'}(верх, низ, левый или правый край)
+   </Text>
+ </Pressable>
+ <Menu
+   visible={touchVisible}
+   onDismiss={() => setTouchVisible(false)}
+   anchor={touchPoint}
+ >
+   <Menu.Item
+     title="Создать заметку"
+     titleStyle={{ fontSize: 18, color: 'blue' }}
+     leadingIcon="note-plus-outline"
+     onPress={() => showAction('Создать заметку')}
+   />
+   <Menu.Item
+     title="Вставить из буфера обмена"
+     leadingIcon="clipboard-text-outline"
+     onPress={() => showAction('Вставить')}
+   />
+   <Menu.Item
+     title="Свойства"
+     leadingIcon="information-outline"
+     onPress={() => showAction('Свойства')}
+   />
+   <Menu.Item
+     title="Удалить"
+     destructive
+     leadingIcon="delete-circle"
+     onPress={() => showAction('Удалить')}
+   />
+ </Menu>
+</View>
 ```
 
 ## Свойства (Props)
