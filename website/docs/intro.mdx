@@ -23,7 +23,26 @@ yarn add cherrylib-react-native @react-native-vector-icons/material-design-icons
 
 ## Быстрый старт
 
-Оберните корневой компонент приложения в `ThemeProvider`:
+Все компоненты работают сразу «из коробки» — оборачивать приложение в `ThemeProvider` **не обязательно**. Без провайдера используется светлая тема по умолчанию (`lightTheme`), а цвета и стили всегда можно переопределить через пропсы.
+
+```tsx
+import React from 'react';
+import { View } from 'react-native';
+import { Button, ProgressBar } from 'cherrylib-react-native';
+
+export default function App() {
+  return (
+    <View>
+      <ProgressBar value={0.65} height={12} showValue />
+      <Button title="Начать" onPress={() => {}} />
+    </View>
+  );
+}
+```
+
+### Светлая и тёмная тема (опционально)
+
+Если вы хотите, чтобы компоненты автоматически подстраивались под системную тему устройства или переключались между светлой и тёмной темой программно, оберните корневой компонент приложения в `ThemeProvider`:
 
 ```tsx
 import React from 'react';
@@ -39,9 +58,7 @@ export default function App() {
 }
 ```
 
-### Переключение темы
-
-Внутри любого компонента используйте хук `useTheme()`:
+Внутри `ThemeProvider` доступен хук `useTheme()` для чтения и переключения темы:
 
 ```tsx
 import { useTheme } from 'cherrylib-react-native';
