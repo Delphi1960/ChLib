@@ -1,0 +1,139 @@
+---
+sidebar_label: StackNavigation
+title: StackNavigation
+description: Типизированный стековый навигатор по ParamList на чистом React Native с хуками useNavigation, useRoute, анимациями и встроенной шапкой.
+---
+
+import { BasicStackNavigationExample } from '@site/src/components/StackNavigationDemo';
+
+# StackNavigation
+
+Типизированный стековый навигатор на чистом React Native **без сторонних библиотек навигации**. Описываете экраны и их параметры в одном `ParamList` — и получаете автодополнение, проверку типов, анимации (`slide`, `modal`, `fade`, `none`), сохранение состояния предыдущих экранов, встроенную шапку с темой, хуки `useNavigation()` / `useRoute()` и поддержку аппаратной кнопки «Назад» на Android.
+
+## Связка `StackNavigation` + `BottomNavigation`
+
+<BasicStackNavigationExample />
+
+```tsx
+import React from 'react';
+import {
+  StackNavigation,
+  StackScreenProps,
+  useNavigation,
+  useRoute,
+  Button,
+} from 'cherrylib-react-native';
+
+// 1. Описываем карту всех экранов и их параметров
+export type RootStackParamList = {
+  MainTabs: undefined;
+  BookDetails: { bookId: number; title: string };
+  PlayerModal: { title: string };
+  Settings: { section?: string } | undefined;
+};
+
+// 2. В любом компоненте внутри стека используем useNavigation()
+function BookCard() {
+  const navigation = useNavigation<RootStackParamList>();
+
+  return (
+    <Button
+      title="Открыть «Дюна»"
+      onPress={() =>
+        navigation.navigate('BookDetails', { bookId: 1, title: 'Дюна' })
+      }
+    />
+  );
+}
+
+// 3. В самом экране параметры доступны из пропсов или useRoute()
+function BookDetailsScreen({
+  route,
+  navigation,
+}: StackScreenProps<RootStackParamList, 'BookDetails'>) {
+  const { bookId, title } = route.params;
+
+  return (
+    <Button
+      title={`Слушать «${title}» (#${bookId})`}
+      onPress={() => navigation.navigate('PlayerModal', { title })}
+    />
+  );
+}
+
+// 4. Регистрируем экраны в StackNavigation
+export default function App() {
+  return (
+    <StackNavigation<RootStackParamList>
+      initialRouteName="MainTabs"
+      screens={{
+        MainTabs: {
+          component: MainTabsScreen,
+          options: { headerShown: false },
+        },
+        BookDetails: {
+          component: BookDetailsScreen,
+          options: ({ route }) => ({
+            title: route.params.title,
+            animation: 'slide',
+          }),
+        },
+        PlayerModal: {
+          component: PlayerModalScreen,
+          options: { title: 'Плеер', animation: 'modal' },
+        },
+        Settings: {
+          component: SettingsScreen,
+          options: { title: 'Настройки', animation: 'fade' },
+        },
+      }}
+    />
+  );
+}
+```
+
+## Свойства (Props)
+
+### `StackNavigation<ParamList>`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `screens` | `StackScreenMap<ParamList>` | — *(обяз.)* | Карта экранов: `{ Name: Component }` или `{ Name: { component, options? } }`. |
+| `initialRouteName` | `keyof ParamList` | первый ключ | Имя начального экрана стека. |
+| `initialParams` | `ParamList[keyof ParamList]` | `undefined` | Начальные параметры для `initialRouteName`. |
+| `screenOptions` | `StackScreenOptions` | `undefined` | Общие настройки шапки и анимации для всех экранов стека. |
+| `handleHardwareBack` | `boolean` | `true` | Закрывать верхний экран по аппаратной кнопке «Назад» на Android. |
+| `onRouteChange` | `(route: StackRouteEntry<ParamList>) => void` | `undefined` | Колбэк при изменении активного маршрута. |
+| `style` / `testID` | `StyleProp<ViewStyle>` / `string` | `undefined` | Стили контейнера и идентификатор для тестов. |
+
+### Методы `navigation` (`StackNavigationHelpers`)
+
+| Метод | Описание |
+| --- | --- |
+| `navigate(screen, params?)` | Переходит на экран (если уже есть в стеке — возвращается к нему и обновляет `params`; если экран в родительском стеке — поднимает переход наверх). |
+| `push(screen, params?)` | Всегда добавляет новый экземпляр экрана на вершину стека. |
+| `replace(screen, params?)` | Заменяет текущий верхний экран стека. |
+| `goBack()` | Возвращает на предыдущий экран (или делегирует родительскому стеку). |
+| `pop(count?)` | Закрывает `count` верхних экранов стека (по умолчанию `1`). |
+| `popToTop()` | Возвращает к первому экрану стека. |
+| `reset(screen, params?)` | Сбрасывает стек до одного указанного экрана. |
+| `setParams(params)` | Сливает новые поля в `route.params` текущего экрана. |
+| `setOptions(options)` | Динамически обновляет `options` (например, `title`, `headerRight`) текущего экрана. |
+| `canGoBack()` / `getCurrentRoute()` | Проверяет возможность возврата и возвращает текущий маршрут. |
+
+### `StackScreenOptions`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` / `headerTitle` | `string` / `ReactNode` | имя маршрута | Заголовок в шапке экрана. |
+| `headerShown` | `boolean` | `true` | Показывать ли встроенную шапку экрана. |
+| `headerLeft` / `headerRight` | `ReactNode \| ((props) => ReactNode)` | кнопка «Назад» / `null` | Кастомные элементы слева и справа в шапке. |
+| `headerBackgroundColor` / `headerTintColor` | `string` | из темы | Цвет фона шапки и цвет заголовка/стрелки «Назад». |
+| `headerStyle` / `headerTitleStyle` | `StyleProp<ViewStyle>` / `StyleProp<TextStyle>` | `undefined` | Дополнительные стили шапки и текста заголовка. |
+| `animation` | `'slide' \| 'modal' \| 'fade' \| 'none'` | `'slide'` | Анимация открытия и закрытия экрана. |
+| `topInset` | `number` | `0` | Верхний системный отступ для шапки (например, `insets.top`). |
+
+### Хуки
+
+- `useNavigation<ParamList>()` — возвращает типизированный объект `navigation` из любого вложенного компонента.
+- `useRoute<ParamList, RouteName>()` — возвращает текущий маршрут `{ key, name, params }` внутри экрана.

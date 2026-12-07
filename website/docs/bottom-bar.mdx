@@ -1,0 +1,111 @@
+---
+sidebar_label: BottomBar
+title: BottomBar
+description: Нижняя панель вкладок на чистом React Native с поддержкой иконок, бейджей, режимов default и floating и анимированных индикаторов.
+---
+
+import {
+  BasicBottomBarExample,
+  FloatingBottomBarExample,
+  CustomColorsBottomBarExample,
+} from '@site/src/components/BottomBarDemo';
+
+# BottomBar
+
+Нижняя панель вкладок без сторонних зависимостей. Поддерживает иконки (`iconName` / `activeIconName` / кастомный `icon`), подписи, встроенный `Badge`, режимы `'default'` и `'floating'`, анимированный индикатор (`'pill'`, `'line'`, `'none'`) и автоматическую адаптацию под светлую/тёмную тему.
+
+## Классический режим (`default`)
+
+<BasicBottomBarExample />
+
+```tsx
+import React, { useState } from 'react';
+import { BottomBar, BottomBarItem } from 'cherrylib-react-native';
+
+const items: BottomBarItem[] = [
+  { key: 'home', label: 'Главная', iconName: 'home-outline', activeIconName: 'home' },
+  { key: 'search', label: 'Поиск', iconName: 'magnify' },
+  { key: 'chat', label: 'Чаты', iconName: 'chat-outline', activeIconName: 'chat', badge: 12 },
+  { key: 'alerts', label: 'События', iconName: 'bell-outline', activeIconName: 'bell', badge: true },
+  { key: 'profile', label: 'Профиль', iconName: 'account-outline', activeIconName: 'account', badge: 128 },
+];
+
+export function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <BottomBar
+      items={items}
+      activeKey={active}
+      onChange={(key) => setActive(key)}
+      indicatorStyle="pill"
+      showLabels={true}
+    />
+  );
+}
+```
+
+## Парящая панель (`floating`)
+
+<FloatingBottomBarExample />
+
+```tsx
+<BottomBar
+  variant="floating"
+  items={items}
+  activeKey={active}
+  onChange={(key) => setActive(key)}
+  showLabels="active-only"
+/>
+```
+
+## Кастомные цвета и верхний индикатор
+
+<CustomColorsBottomBarExample />
+
+```tsx
+<BottomBar
+  items={items}
+  activeKey={active}
+  onChange={(key) => setActive(key)}
+  indicatorStyle="line"
+  backgroundColor="#0F172A"
+  borderColor="#1E293B"
+  activeColor="#38BDF8"
+  inactiveColor="#64748B"
+/>
+```
+
+## Свойства (Props)
+
+### `BottomBar`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `items` | `BottomBarItem[]` | — *(обяз.)* | Список вкладок нижней панели. |
+| `activeKey` | `string` | — *(обяз.)* | Ключ текущей активной вкладки. |
+| `onChange` | `(key: string, index: number) => void` | — *(обяз.)* | Колбэк при выборе вкладки. |
+| `onLongPress` | `(key: string, index: number) => void` | `undefined` | Колбэк при долгом нажатии на вкладку. |
+| `variant` | `'default' \| 'floating'` | `'default'` | Классическая панель во всю ширину или парящая капсула. |
+| `indicatorStyle` | `'pill' \| 'line' \| 'none'` | `'pill'` | Стиль индикатора активной вкладки. |
+| `showLabels` | `boolean \| 'active-only'` | `true` | Показывать подписи всегда, только у активной вкладки или скрыть. |
+| `activeColor` / `inactiveColor` | `string` | из темы | Цвета активной и неактивной вкладки. |
+| `backgroundColor` / `borderColor` / `indicatorColor` | `string` | из темы | Цвета фона панели, границы и индикатора. |
+| `iconSize` / `height` | `number` | `24` / `64` | Размер иконок и базовая высота панели. |
+| `bottomInset` | `number` | `0` | Дополнительный нижний отступ (например, `insets.bottom`). |
+| `animated` | `boolean` | `true` | Плавная анимация индикатора. |
+| `style` / `itemStyle` | `StyleProp<ViewStyle>` | `undefined` | Дополнительные стили панели и каждой вкладки. |
+| `labelStyle` / `activeLabelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи и активной подписи. |
+
+### `BottomBarItem`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `key` | `string` | — *(обяз.)* | Уникальный ключ вкладки. |
+| `label` | `string` | `undefined` | Подпись под иконкой. |
+| `iconName` / `activeIconName` | `string` | `undefined` | Иконка по умолчанию и отдельная иконка для активного состояния. |
+| `iconFamily` | `string` | `undefined` | Семейство векторных иконок. |
+| `icon` | `ReactNode \| ((active, color, size) => ReactNode)` | `undefined` | Кастомный рендер иконки. |
+| `badge` | `number \| string \| boolean` | `undefined` | Бейдж: `true` — точка, число > 0 / строка — текст, `false`/`0` — скрыт. |
+| `badgeMaxCount` / `badgeBackgroundColor` | `number` / `string` | `99` / из темы | Максимальное число (`99+`) и цвет фона бейджа. |
+| `disabled` | `boolean` | `false` | Отключает нажатие на вкладку. |

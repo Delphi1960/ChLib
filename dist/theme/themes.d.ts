@@ -108,6 +108,26 @@ export type ThemeStyle = {
             strokeColor: string;
             shadowColor: string;
         };
+        bottomBar: {
+            background: string;
+            border: string;
+            activeColor: string;
+            inactiveColor: string;
+            indicatorBackground: string;
+        };
+        bottomMenu: {
+            background: string;
+            border: string;
+            handle: string;
+            backdrop: string;
+            title: string;
+            subtitle: string;
+            itemText: string;
+            itemDescription: string;
+            itemIcon: string;
+            destructive: string;
+            cancelBackground: string;
+        };
         gradient: {
             colorPrimary: string[];
             colorSecondary: string[];

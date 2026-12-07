@@ -1,0 +1,150 @@
+---
+sidebar_label: BottomMenu
+title: BottomMenu
+description: Выдвижное нижнее меню (Bottom Sheet / Action Sheet) с анимацией, свайпом вниз, массивом items, BottomMenu.Item и произвольным контентом.
+---
+
+import {
+  ActionSheetBottomMenuExample,
+  SelectableBottomMenuExample,
+  CustomContentBottomMenuExample,
+} from '@site/src/components/BottomMenuDemo';
+
+# BottomMenu
+
+Составной компонент выдвижного нижнего меню (`BottomMenu`, `BottomMenu.Item`) на чистом React Native. Поддерживает плавную анимацию выезда, закрытие свайпом вниз за шапку/ручку, тапом по фону или кнопкой «Назад», быстрый режим Action Sheet через массив `items` и произвольный контент (`children`).
+
+## Action Sheet (через `items`)
+
+<ActionSheetBottomMenuExample />
+
+```tsx
+import React, { useState } from 'react';
+import { BottomMenu, Button } from 'cherrylib-react-native';
+
+export function Example() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button title="Открыть меню действий" onPress={() => setVisible(true)} />
+
+      <BottomMenu
+        visible={visible}
+        onClose={() => setVisible(false)}
+        title="Действия с документом"
+        subtitle="Отчёт_2026.pdf"
+        showCancelButton
+        items={[
+          {
+            key: 'share',
+            title: 'Поделиться',
+            description: 'Отправить ссылку или файл',
+            iconName: 'share-variant-outline',
+            onPress: () => {},
+          },
+          {
+            key: 'edit',
+            title: 'Переименовать',
+            iconName: 'pencil-outline',
+            onPress: () => {},
+          },
+          {
+            key: 'delete',
+            title: 'Удалить документ',
+            description: 'Действие нельзя отменить',
+            iconName: 'trash-can-outline',
+            destructive: true,
+            onPress: () => {},
+          },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+## Выбор опции (`<BottomMenu.Item />`)
+
+<SelectableBottomMenuExample />
+
+```tsx
+<BottomMenu
+  visible={visible}
+  onClose={() => setVisible(false)}
+  title="Сортировка"
+>
+  <BottomMenu.Item
+    title="По дате изменения"
+    iconName="clock-outline"
+    selected={sortBy === 'date'}
+    divider
+    onPress={() => setSortBy('date')}
+  />
+  <BottomMenu.Item
+    title="По названию (А–Я)"
+    iconName="sort-alphabetical-ascending"
+    selected={sortBy === 'name'}
+    divider
+    onPress={() => setSortBy('name')}
+  />
+  <BottomMenu.Item
+    title="По размеру файла"
+    iconName="harddisk"
+    selected={sortBy === 'size'}
+    onPress={() => setSortBy('size')}
+  />
+</BottomMenu>
+```
+
+## Произвольное содержимое (Bottom Sheet)
+
+<CustomContentBottomMenuExample />
+
+```tsx
+<BottomMenu
+  visible={visible}
+  onClose={() => setVisible(false)}
+  title="Фильтры поиска"
+  subtitle={`Макс. цена: ${maxPrice} ₽`}
+  headerRight={<Button title="Сброс" mode="text" onPress={resetFilters} />}
+  contentStyle={{ paddingHorizontal: 20, paddingVertical: 14, gap: 16 }}
+>
+  <CheckBox label="Только в наличии" checked={onlyAvailable} onPress={toggle} />
+  <Slider value={maxPrice} min={100} max={1000} step={50} onChange={setMaxPrice} />
+  <Button title="Применить" onPress={() => setVisible(false)} />
+</BottomMenu>
+```
+
+## Свойства (Props)
+
+### `BottomMenu`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью шторки. |
+| `onClose` | `() => void` | — *(обяз.)* | Колбэк закрытия меню. |
+| `title` / `subtitle` | `string` | `undefined` | Заголовок и подзаголовок в шапке шторки. |
+| `headerRight` | `ReactNode` | `undefined` | Дополнительный элемент справа в шапке. |
+| `items` | `BottomMenuItemConfig[]` | `undefined` | Массив пунктов меню для быстрого рендера Action Sheet. |
+| `children` | `ReactNode` | `undefined` | Декларативные `<BottomMenu.Item />` или произвольный контент. |
+| `showHandle` | `boolean` | `true` | Показывать полоску-ручку сверху. |
+| `swipeToClose` | `boolean` | `true` | Разрешить закрытие свайпом вниз за шапку/ручку. |
+| `closeOnBackdropPress` | `boolean` | `true` | Закрывать при нажатии на затемнённый фон. |
+| `showCancelButton` / `cancelText` | `boolean` / `string` | `false` / `'Отмена'` | Кнопка отмены внизу шторки. |
+| `maxHeight` / `scrollable` | `DimensionValue` / `boolean` | `'80%'` / `true` | Максимальная высота и авто-скролл содержимого. |
+| `bottomInset` | `number` | `0` | Нижний системный отступ (например, `insets.bottom`). |
+| `style` / `contentStyle` / `backdropColor` | `StyleProp<ViewStyle>` / `string` | из темы | Стили шторки, содержимого и цвет затемнения. |
+
+### `BottomMenu.Item` / `BottomMenuItemConfig`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `key` *(в `items`)* | `string` | индекс | Уникальный ключ пункта. |
+| `title` / `description` | `string` | — / `undefined` | Заголовок пункта и дополнительное описание под ним. |
+| `iconName` / `iconFamily` / `iconSize` / `iconColor` | `string` / `number` | размер `22` | Векторная иконка слева. |
+| `left` / `right` | `ReactNode` | `undefined` | Кастомные слоты слева и справа. |
+| `selected` / `destructive` / `disabled` | `boolean` | `false` | Выделение галочкой, опасное действие (красный), отключённое состояние. |
+| `divider` | `boolean` | `false` | Показывать разделитель снизу (в `items` включён автоматически между пунктами). |
+| `closeOnPress` | `boolean` | `true` | Автоматически закрывать `BottomMenu` после нажатия. |
+| `onPress` | `() => void` | `undefined` | Обработчик нажатия. |

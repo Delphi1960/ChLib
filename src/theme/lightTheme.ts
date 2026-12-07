@@ -136,6 +136,30 @@ export const lightTheme: ThemeStyle = {
       shadowColor: "rgba(0, 0, 0, 0.5)",
     },
 
+    // Нижняя панель и навигация (BottomBar / BottomNavigation) ====
+    bottomBar: {
+      background: "#FFFFFF",
+      border: "#E5E7EB",
+      activeColor: "#2563EB",
+      inactiveColor: "#64748B",
+      indicatorBackground: "#2563EB18",
+    },
+
+    // Выдвижное нижнее меню (BottomMenu) ==========================
+    bottomMenu: {
+      background: "#FFFFFF",
+      border: "#E5E7EB",
+      handle: "#CBD5E1",
+      backdrop: "rgba(15, 23, 42, 0.45)",
+      title: "#111827",
+      subtitle: "#6B7280",
+      itemText: "#111827",
+      itemDescription: "#6B7280",
+      itemIcon: "#4B5563",
+      destructive: "#DC2626",
+      cancelBackground: "#F3F4F6",
+    },
+
     // Градиенты ===================================================
     gradient: {
       colorPrimary: ['#b2e3f0ff', '#ecf8d1ff', '#cbfaddff'],

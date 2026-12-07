@@ -136,6 +136,30 @@ export const darkTheme: ThemeStyle = {
       shadowColor: "rgba(0, 0, 0, 0.7)",
     },
 
+    // Нижняя панель и навигация (BottomBar / BottomNavigation) ====
+    bottomBar: {
+      background: "#181B20",
+      border: "#2D333B",
+      activeColor: "#60A5FA",
+      inactiveColor: "#9CA3AF",
+      indicatorBackground: "#3B82F626",
+    },
+
+    // Выдвижное нижнее меню (BottomMenu) ==========================
+    bottomMenu: {
+      background: "#1C1F26",
+      border: "#2D333B",
+      handle: "#4B5563",
+      backdrop: "rgba(0, 0, 0, 0.65)",
+      title: "#F3F4F6",
+      subtitle: "#9CA3AF",
+      itemText: "#F3F4F6",
+      itemDescription: "#9CA3AF",
+      itemIcon: "#D1D5DB",
+      destructive: "#EF4444",
+      cancelBackground: "#272B33",
+    },
+
     // Градиенты ===================================================
     gradient: {
       colorPrimary: ['#2c373aff', '#3e4137ff', '#3f4e45ff'],

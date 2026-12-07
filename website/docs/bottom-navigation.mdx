@@ -1,0 +1,102 @@
+---
+sidebar_label: BottomNavigation
+title: BottomNavigation
+description: Полноценная нижняя навигация экранов без сторонних зависимостей с сохранением состояния, ленивым монтированием и поддержкой кнопки «Назад».
+---
+
+import { BasicBottomNavigationExample } from '@site/src/components/BottomNavigationDemo';
+
+# BottomNavigation
+
+Полноценная нижняя навигация на чистых примитивах React Native: объединяет контейнер экранов (с сохранением состояния и скролла, ленивым монтированием и плавной анимацией) и настраиваемую нижнюю панель [`BottomBar`](./bottom-bar).
+
+## Интерактивный пример
+
+<BasicBottomNavigationExample />
+
+```tsx
+import React, { useMemo, useState } from 'react';
+import { BottomNavigation, BottomNavigationRoute, Button } from 'cherrylib-react-native';
+
+export function AppTabs() {
+  const [unread, setUnread] = useState(4);
+
+  const routes = useMemo<BottomNavigationRoute[]>(
+    () => [
+      {
+        key: 'home',
+        label: 'Главная',
+        iconName: 'home-outline',
+        activeIconName: 'home',
+        renderScene: ({ jumpTo }) => (
+          <Button title="В профиль →" onPress={() => jumpTo('profile')} />
+        ),
+      },
+      {
+        key: 'messages',
+        label: 'Чаты',
+        iconName: 'chat-outline',
+        activeIconName: 'chat',
+        badge: unread,
+        renderScene: () => <MessagesScreen onReadAll={() => setUnread(0)} />,
+      },
+      {
+        key: 'profile',
+        label: 'Профиль',
+        iconName: 'account-outline',
+        activeIconName: 'account',
+        component: ProfileScreen,
+      },
+    ],
+    [unread],
+  );
+
+  return (
+    <BottomNavigation
+      routes={routes}
+      defaultActiveKey="home"
+      backBehavior="initialRoute"
+      barProps={{ variant: 'default', indicatorStyle: 'pill' }}
+    />
+  );
+}
+```
+
+:::tip Связка с переходами на другие экраны
+Если из вкладки нужно открыть отдельный экран поверх нижней панели (например, детали объекта или плеер), оберните `BottomNavigation` в [`StackNavigation`](./stack-navigation).
+:::
+
+## Свойства (Props)
+
+### `BottomNavigation`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `routes` | `BottomNavigationRoute[]` | — *(обяз.)* | Список вкладок-маршрутов и их экранов. |
+| `activeKey` / `defaultActiveKey` | `string` | первый маршрут | Контролируемый или начальный ключ активной вкладки. |
+| `onChange` | `(key: string, index: number) => void` | `undefined` | Колбэк при переключении вкладки. |
+| `lazy` | `boolean` | `true` | Монтировать экран только при первом переходе на него. |
+| `unmountOnBlur` | `boolean` | `false` | При `false` неактивные экраны остаются смонтированными (сохраняется state и скролл). |
+| `animation` | `'fade' \| 'none'` | `'fade'` | Анимация переключения экранов. |
+| `backBehavior` | `'initialRoute' \| 'history' \| 'none'` | `'initialRoute'` | Поведение аппаратной кнопки «Назад» на Android. |
+| `hideOnKeyboard` | `boolean` | `false` | Автоматически скрывать нижнюю панель при открытии клавиатуры. |
+| `barProps` | `Omit<BottomBarProps, 'items' \| 'activeKey' \| 'onChange'>` | `undefined` | Дополнительные настройки встроенного `BottomBar`. |
+| `renderBar` | `(props: BottomBarProps) => ReactNode` | `undefined` | Кастомный рендер нижней панели вместо стандартного `BottomBar`. |
+| `style` / `sceneContainerStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили корневого контейнера и области экранов. |
+
+### `BottomNavigationRoute`
+
+Наследует все поля [`BottomBarItem`](./bottom-bar#bottombaritem) и добавляет:
+
+| Свойство | Тип | Описание |
+| --- | --- | --- |
+| `renderScene` | `(props: BottomNavigationSceneProps) => ReactNode` | Функция рендера содержимого экрана. |
+| `component` | `ComponentType<BottomNavigationSceneProps>` | Компонент экрана (альтернатива `renderScene`). |
+
+### `BottomNavigationSceneProps`
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| `route` | `BottomNavigationRoute` | Объект текущего маршрута. |
+| `isActive` | `boolean` | Активна ли эта вкладка в данный момент. |
+| `jumpTo` | `(key: string) => void` | Программный переход на другую вкладку по её `key`. |

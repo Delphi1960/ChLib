@@ -17,6 +17,9 @@
     "paths": {
       "@site/*": [
         "./*"
+      ],
+      "cherrylib-react-native": [
+        "../dist/index.d.ts"
       ]
     },
     "skipLibCheck": true,
