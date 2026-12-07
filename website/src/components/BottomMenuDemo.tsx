@@ -150,7 +150,7 @@ export function CustomContentBottomMenuExample() {
     >
       <View style={styles.col}>
         <Button
-          title={`Фильтры (до ${maxPrice} ₽)`}
+          title={`Фильтры (до ${maxPrice} $)`}
           iconName="tune"
           onPress={() => setVisible(true)}
         />
@@ -159,7 +159,7 @@ export function CustomContentBottomMenuExample() {
           visible={visible}
           onClose={() => setVisible(false)}
           title="Фильтры поиска"
-          subtitle={`Макс. цена: ${maxPrice} ₽`}
+          subtitle={`Макс. цена: ${maxPrice} $`}
           headerRight={
             <Button
               title="Сброс"
@@ -179,7 +179,7 @@ export function CustomContentBottomMenuExample() {
           />
           <View style={styles.sliderBlock}>
             <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>
-              Цена до: {maxPrice} ₽
+              Цена до: {maxPrice} $
             </Text>
             <Slider
               value={maxPrice}
