@@ -7,8 +7,14 @@ export function ButtonModesExample() {
   return (
     <LivePreview>
       <View style={styles.row}>
-        <Button mode="standart" title="Standart" onPress={() => { }} />
-        <Button mode="outlined" title="Outlined" onPress={() => { }} />
+        <Button mode="standart" title="Standart" onPress={() => { }}
+          buttonStyle={{
+            boxShadow: '3px 3px 6px rgba(0, 0, 0, 0.4)',
+          }} />
+        <Button mode="outlined" title="Outlined" onPress={() => { }}
+          buttonStyle={{
+            boxShadow: '3px 3px 6px rgba(0, 0, 0, 0.4)',
+          }} />
         <Button mode="text" title="Text" onPress={() => { }} />
         <Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => { }} />
 
@@ -31,7 +37,7 @@ export function ButtonModesExample() {
 
 export function ButtonIconsExample() {
   return (
-    <LivePreview>
+    <LivePreview maxWidth={760}>
       <View style={styles.row}>
         <Button title="Сохранить" iconName="content-save" onPress={() => { }} />
         <Button
@@ -70,8 +76,8 @@ export function ButtonStatesExample() {
     <LivePreview>
       <View style={styles.row}>
         <Button title={loading ? 'Загрузка…' : 'Загрузить'} loading={loading} onPress={handleLoad} />
-        <Button title="Активная" isActive onPress={() => {}} />
-        <Button title="Отключена" disabled onPress={() => {}} />
+        <Button title="Активная" isActive onPress={() => { }} />
+        <Button title="Отключена" disabled onPress={() => { }} />
       </View>
     </LivePreview>
   );
@@ -79,6 +85,7 @@ export function ButtonStatesExample() {
 
 const styles = StyleSheet.create({
   row: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

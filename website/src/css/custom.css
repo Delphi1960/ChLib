@@ -59,3 +59,20 @@ textarea[class*='css-textinput']:focus {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* Адаптивность превью на мобильных экранах */
+[data-cherry-preview-body] {
+  padding: 20px 24px;
+  overflow-x: auto;
+}
+
+[data-cherry-preview-inner] > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  [data-cherry-preview-body] {
+    padding: 16px 12px;
+  }
+}

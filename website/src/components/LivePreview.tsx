@@ -13,7 +13,7 @@ function PreviewBox({
   children,
   title,
   description,
-  maxWidth = 420,
+  maxWidth = 640,
   minHeight = 88,
 }: LivePreviewProps) {
   const hasHeader = Boolean(title || description);
@@ -55,8 +55,8 @@ function PreviewBox({
       )}
 
       <div
+        data-cherry-preview-body=""
         style={{
-          padding: '20px 24px',
           minHeight,
           display: 'flex',
           alignItems: 'center',
@@ -64,10 +64,13 @@ function PreviewBox({
         }}
       >
         <div
+          data-cherry-preview-inner=""
           style={{
             width: '100%',
             maxWidth,
+            minWidth: 0,
             display: 'flex',
+            flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
           }}
