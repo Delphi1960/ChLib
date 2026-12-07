@@ -7,8 +7,23 @@ import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import Heading from '@theme/Heading';
 import chlibPkg from 'cherrylib-react-native/package.json';
+import sidebars from '@site/sidebars';
 
 import styles from './index.module.css';
+
+const COMPONENT_COUNT = Array.isArray(sidebars.tutorialSidebar)
+  ? sidebars.tutorialSidebar.filter((item) => item !== 'intro').length
+  : 0;
+
+function pluralComponents(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} готовый компонент`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} готовых компонента`;
+  }
+  return `${count} готовых компонентов`;
+}
 
 const QUICK_LINKS = [
   { name: 'Button', desc: '5 режимов, иконки и loading', to: '/docs/button', icon: 'gesture-tap-button' },
@@ -28,7 +43,7 @@ function HomepageHeader() {
         <img src={logoUrl} alt="CherryLib Logo" className={styles.heroLogo} />
         <div className={styles.badge}>
           <i className="mdi mdi-fruit-cherries" aria-hidden="true" />
-          <span>v{chlibPkg.version} · 19 готовых компонентов · React Native</span>
+          <span>v{chlibPkg.version} · {pluralComponents(COMPONENT_COUNT)} · React Native</span>
         </div>
         <Heading as="h1" className={clsx('hero__title', styles.heroTitle)}>
           {siteConfig.title}

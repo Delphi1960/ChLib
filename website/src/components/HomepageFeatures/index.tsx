@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
+import sidebars from '@site/sidebars';
 import styles from './styles.module.css';
+
+const COMPONENT_COUNT = Array.isArray(sidebars.tutorialSidebar)
+  ? sidebars.tutorialSidebar.filter((item) => item !== 'intro').length
+  : 0;
 
 type FeatureItem = {
   title: string;
@@ -27,7 +32,7 @@ const FeatureList: FeatureItem[] = [
     description: (
       <>
         Встроенный <code>ThemeProvider</code> и хук <code>useTheme()</code> автоматически адаптируют
-        цвета всех 19 компонентов под системную или выбранную тему.
+        цвета всех {COMPONENT_COUNT} компонентов под системную или выбранную тему.
       </>
     ),
   },
