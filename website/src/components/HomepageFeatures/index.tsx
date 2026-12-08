@@ -21,8 +21,8 @@ const FeatureList: FeatureItem[] = [
     description: (
       <>
         <code>ProgressBar</code>, <code>ActivityIndicator</code>, <code>LinearGradient</code>,{' '}
-        <code>RadioButton</code> и <code>TextStroke</code> работают на чистых примитивах React Native
-        без <code>react-native-svg</code>.
+        <code>StackNavigation</code>, <code>BottomNavigation</code> и <code>BottomMenu</code>{' '}
+        работают на чистых примитивах React Native без <code>react-native-svg</code> и лишних пакетов.
       </>
     ),
   },

@@ -25,13 +25,30 @@ function pluralComponents(count: number): string {
   return `${count} готовых компонентов`;
 }
 
-const QUICK_LINKS = [
-  { name: 'Button', desc: '5 режимов, иконки и loading', to: '/docs/button', icon: 'gesture-tap-button' },
-  { name: 'ProgressBar', desc: 'Линейный, круговой и слои', to: '/docs/progress-bar', icon: 'progress-check' },
-  { name: 'Slider', desc: 'Шкала, шаг и текстуры', to: '/docs/slider', icon: 'tune-variant' },
-  { name: 'Input', desc: 'Лейбл, ошибки и иконки', to: '/docs/input', icon: 'form-textbox' },
-  { name: 'Tabs', desc: 'Вкладки и свайп-страницы', to: '/docs/tabs', icon: 'tab' },
-  { name: 'ModalDialog', desc: 'Диалоги с 1–3 кнопками', to: '/docs/modal-dialog', icon: 'card-text-outline' },
+const ALL_COMPONENTS = [
+  { name: 'ActivityIndicator', desc: 'Круговой индикатор загрузки Material', to: '/docs/activity-indicator', icon: 'loading' },
+  { name: 'Badge', desc: 'Счётчики, метки и точки статуса', to: '/docs/badge', icon: 'numeric-5-circle-outline' },
+  { name: 'BottomBar', desc: 'Нижняя панель вкладок с индикатором', to: '/docs/bottom-bar', icon: 'dock-bottom' },
+  { name: 'BottomMenu', desc: 'Выдвижной Bottom Sheet и Action Sheet', to: '/docs/bottom-menu', icon: 'menu-up-outline' },
+  { name: 'BottomNavigation', desc: 'Навигация с экранами и нижней панелью', to: '/docs/bottom-navigation', icon: 'navigation-variant-outline' },
+  { name: 'Button', desc: '5 режимов, иконки, картинки и loading', to: '/docs/button', icon: 'gesture-tap-button' },
+  { name: 'ButtonGroup', desc: 'Одиночный и множественный выбор', to: '/docs/button-group', icon: 'view-sequential-outline' },
+  { name: 'ButtonSwitch', desc: 'Кнопка-переключатель на базе иконки', to: '/docs/button-switch', icon: 'toggle-switch-outline' },
+  { name: 'CheckBox', desc: 'Флажок с кастомными иконками', to: '/docs/checkbox', icon: 'checkbox-marked-outline' },
+  { name: 'Divider', desc: 'Горизонтальный и вертикальный разделитель', to: '/docs/divider', icon: 'minus' },
+  { name: 'Icon', desc: 'Векторные иконки и реестр семейств', to: '/docs/icon', icon: 'emoticon-outline' },
+  { name: 'ImageBackground', desc: 'Фоновое изображение с вуалью overlayColor', to: '/docs/image-background', icon: 'image-outline' },
+  { name: 'Input', desc: 'Поле ввода с лейблом, ошибкой и очисткой', to: '/docs/input', icon: 'form-textbox' },
+  { name: 'LinearGradient', desc: 'Нативный линейный градиент без зависимостей', to: '/docs/linear-gradient', icon: 'gradient-horizontal' },
+  { name: 'List', desc: 'Списки, строки и аккордеоны', to: '/docs/list', icon: 'format-list-bulleted' },
+  { name: 'Menu', desc: 'Выпадающее меню с группами и якорем', to: '/docs/menu', icon: 'menu' },
+  { name: 'ModalDialog', desc: 'Модальные окна с адаптивными кнопками', to: '/docs/modal-dialog', icon: 'card-text-outline' },
+  { name: 'ProgressBar', desc: 'Линейный, круговой и многослойные текстуры', to: '/docs/progress-bar', icon: 'progress-check' },
+  { name: 'RadioButton', desc: 'Анимированные радиокнопки и группы', to: '/docs/radio-button', icon: 'radiobox-marked' },
+  { name: 'Slider', desc: 'Слайдер со шкалой, шагом и текстурами', to: '/docs/slider', icon: 'tune-variant' },
+  { name: 'StackNavigation', desc: 'Стековая навигация с экранами и шапкой', to: '/docs/stack-navigation', icon: 'layers-outline' },
+  { name: 'Tabs', desc: 'Вкладки и свайпаемые страницы TabView', to: '/docs/tabs', icon: 'tab' },
+  { name: 'TextStroke', desc: 'Текст с контурной обводкой и тенью', to: '/docs/text-stroke', icon: 'format-text-variant' },
 ];
 
 function HomepageHeader() {
@@ -72,10 +89,10 @@ function ComponentsShowcase() {
     <section className={styles.showcase}>
       <div className="container">
         <Heading as="h2" className={styles.sectionTitle}>
-          Популярные компоненты
+          Все компоненты ({COMPONENT_COUNT})
         </Heading>
         <div className={styles.grid}>
-          {QUICK_LINKS.map((item) => (
+          {ALL_COMPONENTS.map((item) => (
             <Link key={item.name} to={item.to} className={styles.card}>
               <div className={styles.cardIcon}>
                 <i className={`mdi mdi-${item.icon}`} aria-hidden="true" />

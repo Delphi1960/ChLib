@@ -8,45 +8,89 @@ import { BasicStackNavigationExample } from '@site/src/components/StackNavigatio
 
 # StackNavigation
 
-Типизированный стековый навигатор на чистом React Native **без сторонних библиотек навигации**. Описываете экраны и их параметры в одном `ParamList` — и получаете автодополнение, проверку типов, анимации (`slide`, `modal`, `fade`, `none`), сохранение состояния предыдущих экранов, встроенную шапку с темой, хуки `useNavigation()` / `useRoute()` и поддержку аппаратной кнопки «Назад» на Android.
+Типизированный стековый навигатор на чистом React Native **без сторонних библиотек навигации** (`@react-navigation` и нативные зависимости не требуются). Описываете экраны и их параметры в одном типе `ParamList` — и получаете автодополнение, строгую проверку типов, анимации (`slide`, `modal`, `fade`, `none`), сохранение состояния предыдущих экранов, встроенную шапку с поддержкой темы, хуки `useNavigation()` / `useRoute()` и обработку аппаратной кнопки «Назад» на Android.
 
-## Связка `StackNavigation` + `BottomNavigation`
+## Живой пример (`StackNavigation` + `BottomNavigation`)
 
 <BasicStackNavigationExample />
 
-```tsx
-import React from 'react';
-import {
-  StackNavigation,
-  StackScreenProps,
-  useNavigation,
-  useRoute,
-  Button,
-} from 'cherrylib-react-native';
+## Пошаговое подключение
 
-// 1. Описываем карту всех экранов и их параметров
+### 1. Опишите карту экранов (`ParamList`)
+
+Для каждого экрана укажите тип его `params`:
+- `undefined` — экран не принимает параметров;
+- `{ bookId: number; title: string }` — обязательные параметры (TypeScript потребует передать второй аргумент в `navigate`);
+- `{ section?: string } | undefined` — опциональные параметры (можно вызывать `navigate('Settings')` и `navigate('Settings', { section: 'theme' })`).
+
+```tsx
 export type RootStackParamList = {
   MainTabs: undefined;
   BookDetails: { bookId: number; title: string };
   PlayerModal: { title: string };
   Settings: { section?: string } | undefined;
 };
+```
 
-// 2. В любом компоненте внутри стека используем useNavigation()
-function BookCard() {
-  const navigation = useNavigation<RootStackParamList>();
+### 2. Зарегистрируйте экраны в `<StackNavigation>`
+
+В `screens` каждый экран можно передать **короткой записью** (просто компонент) или **объектом** `{ component, options }`. Поле `options` может быть статическим объектом или функцией `({ route, navigation }) => ({ ... })`, если заголовок зависит от `route.params`.
+
+```tsx
+import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StackNavigation } from 'cherrylib-react-native';
+
+export default function App() {
+  const insets = useSafeAreaInsets();
 
   return (
-    <Button
-      title="Открыть «Дюна»"
-      onPress={() =>
-        navigation.navigate('BookDetails', { bookId: 1, title: 'Дюна' })
-      }
+    <StackNavigation<RootStackParamList>
+      initialRouteName="MainTabs"
+      screenOptions={{
+        topInset: insets.top, // учёт статус-бара / «чёлки» для всех шапок
+        animation: 'slide',
+      }}
+      onRouteChange={(route) => console.log('Текущий экран:', route.name)}
+      screens={{
+        // Расширенная запись: скрываем шапку для экрана с вкладками
+        MainTabs: {
+          component: MainTabsScreen,
+          options: { headerShown: false },
+        },
+        // Динамический заголовок из route.params
+        BookDetails: {
+          component: BookDetailsScreen,
+          options: ({ route }) => ({
+            title: route.params.title,
+          }),
+        },
+        // Модальный выезд снизу вверх
+        PlayerModal: {
+          component: PlayerModalScreen,
+          options: { title: 'Плеер', animation: 'modal' },
+        },
+        // Короткая запись (возьмёт screenOptions и заголовок 'Settings')
+        Settings: SettingsScreen,
+      }}
     />
   );
 }
+```
 
-// 3. В самом экране параметры доступны из пропсов или useRoute()
+---
+
+## Пропсы экрана vs хуки `useNavigation()` и `useRoute()`
+
+Получить `navigation` и `route` можно двумя способами.
+
+### Способ 1. Из пропсов экрана *(для самих экранов)*
+
+Каждый компонент, указанный в `screens`, **автоматически** получает `{ navigation, route }`. Типизируйте его через `StackScreenProps<ParamList, 'ИмяЭкрана'>` — вызывать хуки здесь не обязательно:
+
+```tsx
+import { StackScreenProps, Button } from 'cherrylib-react-native';
+
 function BookDetailsScreen({
   route,
   navigation,
@@ -60,37 +104,110 @@ function BookDetailsScreen({
     />
   );
 }
+```
 
-// 4. Регистрируем экраны в StackNavigation
-export default function App() {
+### Способ 2. Через хуки *(для любых вложенных компонентов)*
+
+Когда кнопка или карточка находится глубоко внутри дерева (например, в списке книг, в карточке или внутри `BottomNavigation`), пробрасывать `navigation` через пропсы неудобно. Вызывайте хуки прямо там, где они нужны:
+
+```tsx
+import { useNavigation, useRoute, Button } from 'cherrylib-react-native';
+
+// В любом дочернем компоненте внутри StackNavigation:
+function BookCard({ bookId, title }: { bookId: number; title: string }) {
+  const navigation = useNavigation<RootStackParamList>();
+
   return (
-    <StackNavigation<RootStackParamList>
-      initialRouteName="MainTabs"
-      screens={{
-        MainTabs: {
-          component: MainTabsScreen,
-          options: { headerShown: false },
-        },
-        BookDetails: {
-          component: BookDetailsScreen,
-          options: ({ route }) => ({
-            title: route.params.title,
-            animation: 'slide',
-          }),
-        },
-        PlayerModal: {
-          component: PlayerModalScreen,
-          options: { title: 'Плеер', animation: 'modal' },
-        },
-        Settings: {
-          component: SettingsScreen,
-          options: { title: 'Настройки', animation: 'fade' },
-        },
-      }}
+    <Button
+      title={`Открыть «${title}»`}
+      onPress={() => navigation.navigate('BookDetails', { bookId, title })}
     />
   );
 }
+
+// Чтение параметров текущего экрана в дочернем компоненте:
+function BookMetaInfo() {
+  const route = useRoute<RootStackParamList, 'BookDetails'>();
+  return <Text>ID книги: {route.params.bookId}</Text>;
+}
 ```
+
+:::caution Где нельзя вызывать хуки
+- `useNavigation()` работает **только внутри** `<StackNavigation>`. Если вызвать его в самом `App` (выше `<StackNavigation>`), будет выброшена ошибка `useNavigation() must be used inside a <StackNavigation> component`.
+- `useRoute()` работает **только внутри экрана**, отрендеренного `StackNavigation`.
+:::
+
+---
+
+## Какой метод навигации выбрать
+
+| Задача | Метод | Как работает |
+| --- | --- | --- |
+| Обычный переход на экран | `navigation.navigate('BookDetails', params)` | Если экран **уже есть в стеке** — вернётся к нему и обновит его `params` (не плодит дубликаты). Если его нет — откроет поверх. |
+| Открыть ещё один экземпляр того же экрана | `navigation.push('BookDetails', { bookId: 2, ... })` | Всегда добавляет **новый** экран на вершину стека. Удобно, когда из карточки одной книги открывают похожую книгу. |
+| Заменить текущий экран без возврата к нему | `navigation.replace('MainTabs')` | Меняет только верхний экран стека (например, `Splash → Home`). |
+| Полностью очистить историю | `navigation.reset('MainTabs')` | Сбрасывает весь стек до одного экрана. Используйте после входа/выхода из аккаунта, чтобы кнопка «Назад» не возвращала на экран логина. |
+| Вернуться назад | `navigation.goBack()` | Плавно закрывает верхний экран. |
+| Вернуться на N экранов / в начало | `navigation.pop(2)` / `navigation.popToTop()` | Закрывает `count` экранов или возвращает сразу к корневому экрану стека. |
+
+---
+
+## Динамическая шапка (`setOptions`) и обновление параметров (`setParams`)
+
+### `navigation.setOptions(...)`
+
+Используйте внутри `useEffect`, когда заголовок или кнопки в шапке зависят от состояния экрана (например, кнопка «Избранное», счётчик выбранных элементов или заголовок, загруженный с сервера):
+
+```tsx
+import React, { useEffect, useState } from 'react';
+import { Button, StackScreenProps } from 'cherrylib-react-native';
+
+function BookDetailsScreen({
+  route,
+  navigation,
+}: StackScreenProps<RootStackParamList, 'BookDetails'>) {
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: isFavorite ? `★ ${route.params.title}` : route.params.title,
+      headerRight: ({ tintColor }) => (
+        <Button
+          mode="icon"
+          iconName={isFavorite ? 'heart' : 'heart-outline'}
+          iconColor={isFavorite ? '#e11d48' : tintColor}
+          onPress={() => setIsFavorite((prev) => !prev)}
+        />
+      ),
+    });
+  }, [navigation, route.params.title, isFavorite]);
+
+  return null;
+}
+```
+
+### `navigation.setParams(...)`
+
+Частично обновляет (сливает) `route.params` текущего экрана без перезагрузки и без повторной анимации:
+
+```tsx
+navigation.setParams({ title: 'Новое название книги' });
+```
+
+---
+
+## Особенности работы
+
+- **Сохранение состояния экранов**: предыдущие экраны остаются смонтированными в стеке, поэтому позиция скролла и локальный `useState` сохраняются при возврате через `goBack()`.
+- **Вложенные стеки**: если вложить один `<StackNavigation>` внутрь другого (или внутрь вкладки `BottomNavigation`), то при вызове `navigation.navigate('PlayerModal', ...)` экран сначала ищется в текущем стеке, а если его там нет — переход автоматически поднимается в родительский стек. То же работает для `goBack()`, когда дочерний стек уже на корневом экране.
+- **Кнопка «Назад» на Android**: по умолчанию `handleHardwareBack={true}` перехватывает системную кнопку «Назад» и вызывает `goBack()`, пока в стеке больше одного экрана. На корневом экране событие пропускается дальше системе (сворачивание/выход из приложения).
+- **Анимации (`animation`)**:
+  - `'slide'` *(по умолчанию)* — выезд справа налево;
+  - `'modal'` — выезд снизу вверх (удобно для плеера, фильтров, форм создания);
+  - `'fade'` — плавное проявление;
+  - `'none'` — мгновенное переключение.
+
+---
 
 ## Свойства (Props)
 
@@ -135,5 +252,5 @@ export default function App() {
 
 ### Хуки
 
-- `useNavigation<ParamList>()` — возвращает типизированный объект `navigation` из любого вложенного компонента.
-- `useRoute<ParamList, RouteName>()` — возвращает текущий маршрут `{ key, name, params }` внутри экрана.
+- `useNavigation<ParamList>()` — возвращает типизированный объект `navigation` из любого вложенного компонента внутри `<StackNavigation>`.
+- `useRoute<ParamList, RouteName>()` — возвращает текущий маршрут `{ key, name, params }` внутри экрана `StackNavigation`.
