@@ -78,8 +78,8 @@ export function CustomThumbSliderExample() {
         value={val}
         onChange={setVal}
         trackImage={{ uri: gothikSlider }}
-        trackHeight={70}
-        fillHeight={35}
+        trackHeight={100}
+        fillHeight={50}
         activeColor="#dc2626"
         inactiveColor="transparent"
         thumbImage={{ uri: scullThumb }}
