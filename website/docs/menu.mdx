@@ -166,6 +166,20 @@ const [bookStatus, setBookStatus] = useState<'new' | 'open' | 'done'>('new');
 <AncorMenuExample/>
 
 ```tsx
+ const { theme } = useTheme();
+  const [touchVisible, setTouchVisible] = useState(false);
+  const [touchPoint, setTouchPoint] = useState<{ x: number; y: number } | null>(null);
+
+  const handleAreaPress = (e: {
+    nativeEvent?: { clientX?: number; clientY?: number; pageX?: number; pageY?: number };
+  }) => {
+    const native = e?.nativeEvent;
+    const x = typeof native?.clientX === 'number' ? native.clientX : native?.pageX ?? 0;
+    const y = typeof native?.clientY === 'number' ? native.clientY : native?.pageY ?? 0;
+    setTouchPoint({ x, y });
+    setTouchVisible(true);
+  };
+
 <View style={{ width: '100%' }}>
  <Pressable
    onPress={handleAreaPress}

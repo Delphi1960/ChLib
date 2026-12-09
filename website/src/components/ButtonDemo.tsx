@@ -4,6 +4,7 @@ import { Badge, Button } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 
 export function ButtonModesExample() {
+  const [badge, setBadge] = useState(0);
   return (
     <LivePreview>
       <View style={styles.row}>
@@ -16,6 +17,7 @@ export function ButtonModesExample() {
             boxShadow: '3px 3px 6px rgba(0, 0, 0, 0.4)',
           }} />
         <Button mode="text" title="Text" onPress={() => { }} />
+
         <Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => { }} />
 
         <View style={styles.iconWithBadge}>
@@ -24,10 +26,10 @@ export function ButtonModesExample() {
             iconName="star"
             iconFamily="FontAwesome"
             iconColor="red"
-            onPress={() => { }}
+            onPress={() => setBadge((b) => b + 1)}
           />
           <Badge visible={true} style={styles.badge}>
-            5
+            {badge}
           </Badge>
         </View>
       </View>

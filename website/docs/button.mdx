@@ -21,9 +21,17 @@ import {
 ```tsx
 import { Button } from 'cherrylib-react-native';
 
-      <View style={styles.row}>
-        <Button mode="standart" title="Standart" onPress={() => { }} />
-        <Button mode="outlined" title="Outlined" onPress={() => { }} />
+const [badge, setBadge] = useState(0);
+
+     <View style={styles.row}>
+        <Button mode="standart" title="Standart" onPress={() => { }}
+          buttonStyle={{
+            boxShadow: '3px 3px 6px rgba(0, 0, 0, 0.4)',
+          }} />
+        <Button mode="outlined" title="Outlined" onPress={() => { }}
+          buttonStyle={{
+            boxShadow: '3px 3px 6px rgba(0, 0, 0, 0.4)',
+          }} />
         <Button mode="text" title="Text" onPress={() => { }} />
         <Button mode="icon" iconName="heart" iconSize={26} iconColor="#e11d48" onPress={() => { }} />
 
@@ -33,12 +41,13 @@ import { Button } from 'cherrylib-react-native';
             iconName="star"
             iconFamily="FontAwesome"
             iconColor="red"
-            onPress={() => { }}
+            onPress={() => setBadge((b) => b + 1)}
           />
           <Badge visible={true} style={styles.badge}>
-            5
+            {badge}
           </Badge>
         </View>
+      </View>
       </View>
 
 

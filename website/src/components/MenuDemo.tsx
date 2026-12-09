@@ -34,20 +34,20 @@ export function BasicMenuExample() {
               />
             }
           >
-            <Menu.Item title="Редактировать" leadingIcon="pencil-outline" onPress={() => {}} />
-            <Menu.Item title="Дублировать" leadingIcon="content-copy" onPress={() => {}} />
+            <Menu.Item title="Редактировать" leadingIcon="pencil-outline" onPress={() => { }} />
+            <Menu.Item title="Дублировать" leadingIcon="content-copy" onPress={() => { }} />
             <Menu.Item
               title="Поделиться"
               leadingIcon="share-variant-outline"
               showDivider
-              onPress={() => {}}
+              onPress={() => { }}
             />
             <Menu.Item title="Архив (недоступно)" leadingIcon="archive-outline" disabled />
             <Menu.Item
               title="Удалить"
               leadingIcon="delete-outline"
               destructive
-              onPress={() => {}}
+              onPress={() => { }}
             />
           </Menu>
 
