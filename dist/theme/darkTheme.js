@@ -142,6 +142,16 @@ export const darkTheme = {
             destructive: "#EF4444",
             cancelBackground: "#272B33",
         },
+        // Карточка (Card) =============================================
+        card: {
+            background: "#1C1F26",
+            outlinedBackground: "#1C1F26",
+            filledBackground: "#232730",
+            border: "#2D333B",
+            title: "#F3F4F6",
+            subtitle: "#9CA3AF",
+            content: "#D1D5DB",
+        },
         // Градиенты ===================================================
         gradient: {
             colorPrimary: ['#2c373aff', '#3e4137ff', '#3f4e45ff'],

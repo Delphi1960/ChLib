@@ -1,0 +1,124 @@
+---
+sidebar_label: Card
+title: Card
+description: Составная карточка (Card, Card.Header, Card.Cover, Card.Content, Card.Actions) с вариантами elevated, outlined, filled и поддержкой нажатия.
+---
+
+import {
+  CardVariantsExample,
+  ComposedCardExample,
+  InteractiveCardExample,
+} from '@site/src/components/CardDemo';
+
+# Card
+
+Универсальная карточка (`Card`, `Card.Header`, `Card.Cover`, `Card.Content`, `Card.Actions`) с тремя вариантами оформления (`elevated`, `outlined`, `filled`), поддержкой интерактивного нажатия (`onPress`) и автоматической адаптацией под светлую и тёмную тему.
+
+## Варианты оформления (`variant`)
+
+<CardVariantsExample />
+
+```tsx
+import { Card } from 'cherrylib-react-native';
+
+<Card variant="elevated" title="Elevated" subtitle="Мягкая тень">
+  <Card.Content>
+    <Text>Ключевой блок контента.</Text>
+  </Card.Content>
+</Card>
+
+<Card variant="outlined" title="Outlined" subtitle="Рамка без тени">
+  <Card.Content>
+    <Text>Хорошо смотрится в списках и формах.</Text>
+  </Card.Content>
+</Card>
+
+<Card variant="filled" title="Filled" subtitle="Мягкая заливка фона">
+  <Card.Content>
+    <Text>Информационный блок без обводки.</Text>
+  </Card.Content>
+</Card>
+```
+
+## Составная карточка (`Cover`, `Header`, `Content`, `Actions`)
+
+<ComposedCardExample />
+
+```tsx
+<Card variant="elevated">
+  <Card.Cover
+    source={{ uri: 'https://...' }}
+    height={170}
+    overlay={<Badge backgroundColor="#16A34A">Новинка</Badge>}
+  />
+  <Card.Header
+    title="Горный маршрут"
+    subtitle="Альпы · 14 км · 4 часа"
+    iconName="image-filter-hdr"
+    right={<Button mode="icon" iconName="heart-outline" onPress={() => {}} />}
+    divider
+  />
+  <Card.Content>
+    <Text>Живописная тропа через сосновый лес к высокогорному озеру.</Text>
+  </Card.Content>
+  <Card.Actions divider align="between">
+    <Button title="Поделиться" mode="text" onPress={() => {}} />
+    <Button title="Открыть" onPress={() => {}} />
+  </Card.Actions>
+</Card>
+```
+
+## Интерактивная карточка (`onPress`)
+
+<InteractiveCardExample />
+
+```tsx
+<Card variant="outlined" onPress={() => setTapCount((c) => c + 1)}>
+  <Card.Header
+    title="Нажми на карточку"
+    subtitle={`Нажатий: ${tapCount}`}
+    iconName="gesture-tap"
+    right={<Badge>{tapCount}</Badge>}
+  />
+</Card>
+```
+
+## Свойства (Props)
+
+### `Card`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `variant` | `'elevated' \| 'outlined' \| 'filled'` | `'elevated'` | Вариант оформления карточки. |
+| `radius` | `number` | `14` | Радиус скругления углов в пикселях. |
+| `padding` | `number` | `undefined` | Внутренний отступ для простых карточек без `Card.Content`. |
+| `title` / `subtitle` | `string` | `undefined` | Быстрый заголовок и подзаголовок (рендерит `Card.Header`). |
+| `onPress` / `onLongPress` | `(event) => void` | `undefined` | Делает карточку кликабельной (`Pressable`). |
+| `disabled` | `boolean` | `false` | Отключает нажатие на интерактивную карточку. |
+| `backgroundColor` / `borderColor` / `elevation` | `string` / `number` | из темы / `3` | Переопределение фона, рамки и тени на Android. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Дополнительные стили внешнего контейнера. |
+
+### `Card.Header`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `title` / `subtitle` | `string \| ReactNode` | — / `undefined` | Заголовок и подзаголовок шапки. |
+| `iconName` / `iconFamily` / `iconSize` / `iconColor` | `string` / `number` | размер `24` | Векторная иконка слева. |
+| `left` / `right` | `ReactNode` | `undefined` | Кастомные слоты слева и справа (`left` перекрывает `iconName`). |
+| `divider` | `boolean` | `false` | Тонкий разделитель снизу шапки. |
+
+### `Card.Cover`
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `source` | `ImageSourcePropType` | — *(обяз.)* | Источник изображения (`{ uri }` или `require(...)`). |
+| `height` / `resizeMode` | `number` / `ImageResizeMode` | `180` / `'cover'` | Высота обложки и режим масштабирования. |
+| `overlay` | `ReactNode` | `undefined` | Элемент поверх изображения (например, `Badge`). |
+
+### `Card.Content` и `Card.Actions`
+
+| Компонент / Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `Card.Content`: `gap` / `style` | `number` / `StyleProp<ViewStyle>` | `8` / `undefined` | Вертикальный отступ между элементами и стили. |
+| `Card.Actions`: `align` | `'left' \| 'right' \| 'center' \| 'between'` | `'right'` | Горизонтальное выравнивание кнопок. |
+| `Card.Actions`: `gap` / `divider` | `number` / `boolean` | `8` / `false` | Расстояние между кнопками и разделитель сверху. |

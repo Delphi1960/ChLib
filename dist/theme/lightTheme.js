@@ -142,6 +142,16 @@ export const lightTheme = {
             destructive: "#DC2626",
             cancelBackground: "#F3F4F6",
         },
+        // Карточка (Card) =============================================
+        card: {
+            background: "#FFFFFF",
+            outlinedBackground: "#FFFFFF",
+            filledBackground: "#F8FAFC",
+            border: "#E5E7EB",
+            title: "#111827",
+            subtitle: "#6B7280",
+            content: "#374151",
+        },
         // Градиенты ===================================================
         gradient: {
             colorPrimary: ['#b2e3f0ff', '#ecf8d1ff', '#cbfaddff'],

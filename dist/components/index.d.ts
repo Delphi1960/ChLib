@@ -46,3 +46,5 @@ export { default as BottomMenu } from './BottomMenu';
 export * from './BottomMenu';
 export { default as StackNavigation } from './StackNavigation';
 export * from './StackNavigation';
+export { default as Card } from './Card';
+export * from './Card';

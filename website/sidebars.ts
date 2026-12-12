@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
     },
     'activity-indicator',
     'badge',
+    'card',
     'checkbox',
     'divider',
     'icon',

@@ -128,6 +128,15 @@ export type ThemeStyle = {
             destructive: string;
             cancelBackground: string;
         };
+        card: {
+            background: string;
+            outlinedBackground: string;
+            filledBackground: string;
+            border: string;
+            title: string;
+            subtitle: string;
+            content: string;
+        };
         gradient: {
             colorPrimary: string[];
             colorSecondary: string[];

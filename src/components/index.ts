@@ -68,3 +68,6 @@ export * from './BottomMenu';
 // StackNavigation
 export { default as StackNavigation } from './StackNavigation';
 export * from './StackNavigation';
+// Card
+export { default as Card } from './Card';
+export * from './Card';
