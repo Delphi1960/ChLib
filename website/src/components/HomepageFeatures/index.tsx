@@ -4,8 +4,25 @@ import Heading from '@theme/Heading';
 import sidebars from '@site/sidebars';
 import styles from './styles.module.css';
 
+function countSidebarDocs(items: unknown[]): number {
+  let total = 0;
+  for (const item of items) {
+    if (typeof item === 'string') {
+      if (item !== 'intro') total += 1;
+    } else if (
+      typeof item === 'object' &&
+      item !== null &&
+      'items' in item &&
+      Array.isArray((item as { items: unknown[] }).items)
+    ) {
+      total += countSidebarDocs((item as { items: unknown[] }).items);
+    }
+  }
+  return total;
+}
+
 const COMPONENT_COUNT = Array.isArray(sidebars.tutorialSidebar)
-  ? sidebars.tutorialSidebar.filter((item) => item !== 'intro').length
+  ? countSidebarDocs(sidebars.tutorialSidebar)
   : 0;
 
 type FeatureItem = {

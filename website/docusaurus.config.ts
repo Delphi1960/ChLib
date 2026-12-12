@@ -58,6 +58,7 @@ const config: Config = {
                   'src/shims/MaterialDesignIcons.tsx'
                 ),
                 'cherrylib-react-native$': path.resolve(__dirname, '../dist/index.js'),
+                'cherrylib-react-native/package.json$': path.resolve(__dirname, '../package.json'),
                 [path.resolve(
                   __dirname,
                   '../dist/components/LinearGradient.js'

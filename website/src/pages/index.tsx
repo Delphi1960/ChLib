@@ -11,8 +11,25 @@ import sidebars from '@site/sidebars';
 
 import styles from './index.module.css';
 
+function countSidebarDocs(items: unknown[]): number {
+  let total = 0;
+  for (const item of items) {
+    if (typeof item === 'string') {
+      if (item !== 'intro') total += 1;
+    } else if (
+      typeof item === 'object' &&
+      item !== null &&
+      'items' in item &&
+      Array.isArray((item as { items: unknown[] }).items)
+    ) {
+      total += countSidebarDocs((item as { items: unknown[] }).items);
+    }
+  }
+  return total;
+}
+
 const COMPONENT_COUNT = Array.isArray(sidebars.tutorialSidebar)
-  ? sidebars.tutorialSidebar.filter((item) => item !== 'intro').length
+  ? countSidebarDocs(sidebars.tutorialSidebar)
   : 0;
 
 function pluralComponents(count: number): string {
@@ -34,6 +51,7 @@ const ALL_COMPONENTS = [
   { name: 'Button', desc: '5 режимов, иконки, картинки и loading', to: '/docs/button', icon: 'gesture-tap-button' },
   { name: 'ButtonGroup', desc: 'Одиночный и множественный выбор', to: '/docs/button-group', icon: 'view-sequential-outline' },
   { name: 'ButtonSwitch', desc: 'Кнопка-переключатель на базе иконки', to: '/docs/button-switch', icon: 'toggle-switch-outline' },
+  { name: 'Card', desc: 'Карточка с обложкой, шапкой, контентом и действиями', to: '/docs/card', icon: 'card-outline' },
   { name: 'CheckBox', desc: 'Флажок с кастомными иконками', to: '/docs/checkbox', icon: 'checkbox-marked-outline' },
   { name: 'Divider', desc: 'Горизонтальный и вертикальный разделитель', to: '/docs/divider', icon: 'minus' },
   { name: 'Icon', desc: 'Векторные иконки и реестр семейств', to: '/docs/icon', icon: 'emoticon-outline' },

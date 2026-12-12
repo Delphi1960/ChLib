@@ -20,6 +20,9 @@
       ],
       "cherrylib-react-native": [
         "../dist/index.d.ts"
+      ],
+      "cherrylib-react-native/package.json": [
+        "../package.json"
       ]
     },
     "skipLibCheck": true,
