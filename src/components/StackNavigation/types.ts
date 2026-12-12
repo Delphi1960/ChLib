@@ -213,6 +213,13 @@ export interface StackNavigationProps<
    */
   handleHardwareBack?: boolean;
 
+  /**
+   * Автоматически сбрасывать стек к корневому экрану (`popToTop`) при нажатии
+   * на родительскую вкладку в `BottomNavigation`.
+   * @default false
+   */
+  popToTopOnTabPress?: boolean;
+
   /** Колбэк при изменении активного маршрута. */
   onRouteChange?: (route: StackRouteEntry<ParamList, keyof ParamList>) => void;
 

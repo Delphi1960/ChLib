@@ -20,7 +20,12 @@ import {
 import Icon from '../Icon';
 import { useTheme } from '../../theme/chlibTheme';
 import {
+  BottomNavigationContext,
+  BottomNavigationSceneContext,
+} from '../BottomNavigationContext';
+import {
   InternalStackContextValue,
+  StackFocusContext,
   StackNavigationContext,
   StackRouteContext,
 } from './StackContext';
@@ -137,6 +142,7 @@ interface StackScreenCardProps {
   options: StackScreenOptions;
   navigation: StackNavigationHelpers<ParamListBase>;
   isTop: boolean;
+  isFocused: boolean;
   isInitial: boolean;
   isClosing: boolean;
   canGoBack: boolean;
@@ -152,6 +158,7 @@ const StackScreenCard = memo(function StackScreenCard({
   options,
   navigation,
   isTop,
+  isFocused,
   isInitial,
   isClosing,
   canGoBack,
@@ -231,17 +238,19 @@ const StackScreenCard = memo(function StackScreenCard({
       ]}
     >
       <StackRouteContext.Provider value={entry}>
-        {headerShown && (
-          <StackHeader
-            title={entry.name}
-            options={options}
-            canGoBack={canGoBack}
-            onGoBack={onGoBack}
-          />
-        )}
-        <View style={styles.screenBody}>
-          <Component route={entry} navigation={navigation} />
-        </View>
+        <StackFocusContext.Provider value={isFocused}>
+          {headerShown && (
+            <StackHeader
+              title={entry.name}
+              options={options}
+              canGoBack={canGoBack}
+              onGoBack={onGoBack}
+            />
+          )}
+          <View style={styles.screenBody}>
+            <Component route={entry} navigation={navigation} />
+          </View>
+        </StackFocusContext.Provider>
       </StackRouteContext.Provider>
     </Animated.View>
   );
@@ -280,11 +289,15 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
   initialParams,
   screenOptions,
   handleHardwareBack = true,
+  popToTopOnTabPress = false,
   onRouteChange,
   style,
   testID,
 }: StackNavigationProps<ParamList>) {
   const parentStack = useContext(StackNavigationContext);
+  const bottomNav = useContext(BottomNavigationContext);
+  const tabScene = useContext(BottomNavigationSceneContext);
+  const isTabActive = tabScene ? tabScene.isActive : true;
   const { theme } = useTheme();
 
   const screenKeys = useMemo(() => Object.keys(screens), [screens]);
@@ -329,6 +342,9 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
 
   const parentStackRef = useRef(parentStack);
   parentStackRef.current = parentStack;
+
+  const bottomNavRef = useRef(bottomNav);
+  bottomNavRef.current = bottomNav;
 
   const onRouteChangeRef = useRef(onRouteChange);
   onRouteChangeRef.current = onRouteChange;
@@ -376,6 +392,10 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
           parentStackRef.current.navigation.navigate(
             ...(args as [string, object | undefined]),
           );
+          return;
+        }
+        if (bottomNavRef.current?.hasTab(name)) {
+          bottomNavRef.current.jumpTo(name);
           return;
         }
         if (__DEV__) {
@@ -532,9 +552,19 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
     };
   }, [hasScreen, makeEntry]);
 
-  // Аппаратная кнопка «Назад» на Android
+  // Сброс стека к корневому экрану при нажатии на родительскую вкладку
+  const tabPressCount = tabScene?.tabPressCount ?? 0;
+  const prevTabPressCountRef = useRef(tabPressCount);
   useEffect(() => {
-    if (!handleHardwareBack) return;
+    if (popToTopOnTabPress && tabPressCount > prevTabPressCountRef.current) {
+      navigation.popToTop();
+    }
+    prevTabPressCountRef.current = tabPressCount;
+  }, [popToTopOnTabPress, tabPressCount, navigation]);
+
+  // Аппаратная кнопка «Назад» на Android (только для активной вкладки)
+  useEffect(() => {
+    if (!handleHardwareBack || !isTabActive) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (stackRef.current.length > 1) {
         navigation.goBack();
@@ -543,7 +573,7 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
       return false;
     });
     return () => sub.remove();
-  }, [handleHardwareBack, navigation]);
+  }, [handleHardwareBack, isTabActive, navigation]);
 
   const contextValue = useMemo<InternalStackContextValue>(
     () => ({ navigation, hasScreen }),
@@ -594,6 +624,7 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
           };
 
           const isTop = idx === stack.length - 1;
+          const isFocused = isTop && entry.key !== closingKey && isTabActive;
           const canGoBackForEntry =
             idx > 0 || Boolean(parentStack?.navigation.canGoBack());
 
@@ -607,6 +638,7 @@ function StackNavigation<ParamList extends ParamListBase = ParamListBase>({
               options={mergedOptions}
               navigation={navigation}
               isTop={isTop}
+              isFocused={isFocused}
               isInitial={entry.key === initialKeyRef.current}
               isClosing={entry.key === closingKey}
               canGoBack={canGoBackForEntry}

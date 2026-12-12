@@ -9,6 +9,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import BottomBar, { BottomBarItem, BottomBarProps } from './BottomBar';
+import {
+  BottomNavigationContext,
+  BottomNavigationContextValue,
+  BottomNavigationSceneContext,
+} from './BottomNavigationContext';
 import { useTheme } from '../theme/chlibTheme';
 
 /**
@@ -34,6 +39,12 @@ export interface BottomNavigationRoute extends BottomBarItem {
 
   /** Компонент экрана (альтернатива `renderScene`). */
   component?: React.ComponentType<BottomNavigationSceneProps>;
+
+  /** Скрыть вкладку из нижней панели (экран остаётся доступен программно через `jumpTo` / `navigate`). @default false */
+  hidden?: boolean;
+
+  /** Кастомное действие при нажатии на элемент в нижней панели (вместо переключения вкладки). */
+  onPress?: () => void;
 }
 
 /**
@@ -133,6 +144,11 @@ function BottomNavigation({
 
   // История переходов для backBehavior="history"
   const historyRef = useRef<string[]>(currentKey ? [currentKey] : []);
+
+  // Счётчик нажатий на каждую вкладку (для popToTopOnTabPress в StackNavigation)
+  const [tabPressCounts, setTabPressCounts] = useState<Record<string, number>>(
+    {},
+  );
 
   // Скрытие панели при открытой клавиатуре
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -234,23 +250,46 @@ function BottomNavigation({
     return () => sub.remove();
   }, [backBehavior, initialKey, currentKey, selectKey]);
 
+  const hasTab = useCallback(
+    (key: string) => routes.some((r) => r.key === key && !r.onPress),
+    [routes],
+  );
+
+  const navContextValue = useMemo<BottomNavigationContextValue>(
+    () => ({ activeKey: currentKey, jumpTo, hasTab }),
+    [currentKey, jumpTo, hasTab],
+  );
+
   const barItems = useMemo<BottomBarItem[]>(
     () =>
-      routes.map(
-        ({
-          renderScene: _renderScene,
-          component: _component,
-          ...itemProps
-        }) => itemProps,
-      ),
+      routes
+        .filter((route) => !route.hidden)
+        .map(
+          ({
+            renderScene: _renderScene,
+            component: _component,
+            hidden: _hidden,
+            onPress: _onPress,
+            ...itemProps
+          }) => itemProps,
+        ),
     [routes],
   );
 
   const handleBarChange = useCallback(
     (key: string) => {
+      const target = routes.find((r) => r.key === key);
+      if (target?.onPress) {
+        target.onPress();
+        return;
+      }
+      setTabPressCounts((prev) => ({
+        ...prev,
+        [key]: (prev[key] ?? 0) + 1,
+      }));
       selectKey(key, true);
     },
-    [selectKey],
+    [routes, selectKey],
   );
 
   const mergedBarProps: BottomBarProps = {
@@ -261,55 +300,81 @@ function BottomNavigation({
   };
 
   return (
-    <View
-      testID={testID}
-      style={[
-        styles.container,
-        { backgroundColor: theme.colors.background },
-        style,
-      ]}
-    >
-      {/* Контейнер экранов */}
-      <View style={[styles.sceneContainer, sceneContainerStyle]}>
-        {routes.map((route) => {
-          const isActive = route.key === currentKey;
-          const isVisited = visitedKeys.includes(route.key);
+    <BottomNavigationContext.Provider value={navContextValue}>
+      <View
+        testID={testID}
+        style={[
+          styles.container,
+          { backgroundColor: theme.colors.background },
+          style,
+        ]}
+      >
+        {/* Контейнер экранов */}
+        <View style={[styles.sceneContainer, sceneContainerStyle]}>
+          {routes.map((route) => {
+            if (route.onPress && !route.renderScene && !route.component) {
+              return null;
+            }
 
-          if (unmountOnBlur && !isActive) {
-            return null;
-          }
-          if (lazy && !isVisited && !isActive) {
-            return null;
-          }
+            const isActive = route.key === currentKey;
+            const isVisited = visitedKeys.includes(route.key);
 
-          const SceneComponent = route.component;
-          const content = route.renderScene
-            ? route.renderScene({ route, isActive, jumpTo })
-            : SceneComponent
-              ? React.createElement(SceneComponent, { route, isActive, jumpTo })
-              : null;
+            if (unmountOnBlur && !isActive) {
+              return null;
+            }
+            if (lazy && !isVisited && !isActive) {
+              return null;
+            }
 
-          return (
-            <Animated.View
-              key={route.key}
-              accessibilityElementsHidden={!isActive}
-              importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
-              style={[
-                styles.scene,
-                isActive ? styles.sceneActive : styles.sceneHidden,
-                isActive && animation === 'fade' ? { opacity: fadeAnim } : null,
-              ]}
-            >
-              {content}
-            </Animated.View>
-          );
-        })}
+            const SceneComponent = route.component;
+            const content = route.renderScene
+              ? route.renderScene({ route, isActive, jumpTo })
+              : SceneComponent
+                ? React.createElement(SceneComponent, {
+                    route,
+                    isActive,
+                    jumpTo,
+                  })
+                : null;
+
+            return (
+              <BottomNavigationSceneContext.Provider
+                key={route.key}
+                value={{
+                  tabKey: route.key,
+                  isActive,
+                  tabPressCount: tabPressCounts[route.key] ?? 0,
+                }}
+              >
+                <Animated.View
+                  accessibilityElementsHidden={!isActive}
+                  importantForAccessibility={
+                    isActive ? 'auto' : 'no-hide-descendants'
+                  }
+                  style={[
+                    styles.scene,
+                    isActive ? styles.sceneActive : styles.sceneHidden,
+                    isActive && animation === 'fade'
+                      ? { opacity: fadeAnim }
+                      : null,
+                  ]}
+                >
+                  {content}
+                </Animated.View>
+              </BottomNavigationSceneContext.Provider>
+            );
+          })}
+        </View>
+
+        {/* Нижняя панель */}
+        {!keyboardVisible &&
+          (renderBar ? (
+            renderBar(mergedBarProps)
+          ) : (
+            <BottomBar {...mergedBarProps} />
+          ))}
       </View>
-
-      {/* Нижняя панель */}
-      {!keyboardVisible &&
-        (renderBar ? renderBar(mergedBarProps) : <BottomBar {...mergedBarProps} />)}
-    </View>
+    </BottomNavigationContext.Provider>
   );
 }
 

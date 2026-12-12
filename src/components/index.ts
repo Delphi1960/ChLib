@@ -60,6 +60,8 @@ export type {
   BottomNavigationSceneProps,
   BottomNavigationBackBehavior,
 } from './BottomNavigation';
+export { useTabNavigation } from './BottomNavigationContext';
+export type { BottomNavigationContextValue } from './BottomNavigationContext';
 // BottomMenu
 export { default as BottomMenu } from './BottomMenu';
 export * from './BottomMenu';

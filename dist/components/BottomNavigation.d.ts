@@ -20,6 +20,10 @@ export interface BottomNavigationRoute extends BottomBarItem {
     renderScene?: (props: BottomNavigationSceneProps) => React.ReactNode;
     /** Компонент экрана (альтернатива `renderScene`). */
     component?: React.ComponentType<BottomNavigationSceneProps>;
+    /** Скрыть вкладку из нижней панели (экран остаётся доступен программно через `jumpTo` / `navigate`). @default false */
+    hidden?: boolean;
+    /** Кастомное действие при нажатии на элемент в нижней панели (вместо переключения вкладки). */
+    onPress?: () => void;
 }
 /**
  * Поведение системной кнопки «Назад» (Android) в `BottomNavigation`.

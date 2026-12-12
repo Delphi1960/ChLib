@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Keyboard, StyleSheet, View, } from 'react-native';
 import BottomBar from './BottomBar';
+import { BottomNavigationContext, BottomNavigationSceneContext, } from './BottomNavigationContext';
 import { useTheme } from '../theme/chlibTheme';
 /**
  * Полноценная нижняя навигация (`BottomNavigation`) без сторонних зависимостей:
@@ -18,6 +19,8 @@ function BottomNavigation({ routes, activeKey: controlledActiveKey, defaultActiv
     const [visitedKeys, setVisitedKeys] = useState(() => currentKey ? [currentKey] : []);
     // История переходов для backBehavior="history"
     const historyRef = useRef(currentKey ? [currentKey] : []);
+    // Счётчик нажатий на каждую вкладку (для popToTopOnTabPress в StackNavigation)
+    const [tabPressCounts, setTabPressCounts] = useState({});
     // Скрытие панели при открытой клавиатуре
     const [keyboardVisible, setKeyboardVisible] = useState(false);
     // Плавное появление активного экрана
@@ -95,42 +98,68 @@ function BottomNavigation({ routes, activeKey: controlledActiveKey, defaultActiv
         });
         return () => sub.remove();
     }, [backBehavior, initialKey, currentKey, selectKey]);
-    const barItems = useMemo(() => routes.map(({ renderScene: _renderScene, component: _component, ...itemProps }) => itemProps), [routes]);
+    const hasTab = useCallback((key) => routes.some((r) => r.key === key && !r.onPress), [routes]);
+    const navContextValue = useMemo(() => ({ activeKey: currentKey, jumpTo, hasTab }), [currentKey, jumpTo, hasTab]);
+    const barItems = useMemo(() => routes
+        .filter((route) => !route.hidden)
+        .map(({ renderScene: _renderScene, component: _component, hidden: _hidden, onPress: _onPress, ...itemProps }) => itemProps), [routes]);
     const handleBarChange = useCallback((key) => {
+        const target = routes.find((r) => r.key === key);
+        if (target?.onPress) {
+            target.onPress();
+            return;
+        }
+        setTabPressCounts((prev) => ({
+            ...prev,
+            [key]: (prev[key] ?? 0) + 1,
+        }));
         selectKey(key, true);
-    }, [selectKey]);
+    }, [routes, selectKey]);
     const mergedBarProps = {
         ...barProps,
         items: barItems,
         activeKey: currentKey,
         onChange: handleBarChange,
     };
-    return (_jsxs(View, { testID: testID, style: [
-            styles.container,
-            { backgroundColor: theme.colors.background },
-            style,
-        ], children: [_jsx(View, { style: [styles.sceneContainer, sceneContainerStyle], children: routes.map((route) => {
-                    const isActive = route.key === currentKey;
-                    const isVisited = visitedKeys.includes(route.key);
-                    if (unmountOnBlur && !isActive) {
-                        return null;
-                    }
-                    if (lazy && !isVisited && !isActive) {
-                        return null;
-                    }
-                    const SceneComponent = route.component;
-                    const content = route.renderScene
-                        ? route.renderScene({ route, isActive, jumpTo })
-                        : SceneComponent
-                            ? React.createElement(SceneComponent, { route, isActive, jumpTo })
-                            : null;
-                    return (_jsx(Animated.View, { accessibilityElementsHidden: !isActive, importantForAccessibility: isActive ? 'auto' : 'no-hide-descendants', style: [
-                            styles.scene,
-                            isActive ? styles.sceneActive : styles.sceneHidden,
-                            isActive && animation === 'fade' ? { opacity: fadeAnim } : null,
-                        ], children: content }, route.key));
-                }) }), !keyboardVisible &&
-                (renderBar ? renderBar(mergedBarProps) : _jsx(BottomBar, { ...mergedBarProps }))] }));
+    return (_jsx(BottomNavigationContext.Provider, { value: navContextValue, children: _jsxs(View, { testID: testID, style: [
+                styles.container,
+                { backgroundColor: theme.colors.background },
+                style,
+            ], children: [_jsx(View, { style: [styles.sceneContainer, sceneContainerStyle], children: routes.map((route) => {
+                        if (route.onPress && !route.renderScene && !route.component) {
+                            return null;
+                        }
+                        const isActive = route.key === currentKey;
+                        const isVisited = visitedKeys.includes(route.key);
+                        if (unmountOnBlur && !isActive) {
+                            return null;
+                        }
+                        if (lazy && !isVisited && !isActive) {
+                            return null;
+                        }
+                        const SceneComponent = route.component;
+                        const content = route.renderScene
+                            ? route.renderScene({ route, isActive, jumpTo })
+                            : SceneComponent
+                                ? React.createElement(SceneComponent, {
+                                    route,
+                                    isActive,
+                                    jumpTo,
+                                })
+                                : null;
+                        return (_jsx(BottomNavigationSceneContext.Provider, { value: {
+                                tabKey: route.key,
+                                isActive,
+                                tabPressCount: tabPressCounts[route.key] ?? 0,
+                            }, children: _jsx(Animated.View, { accessibilityElementsHidden: !isActive, importantForAccessibility: isActive ? 'auto' : 'no-hide-descendants', style: [
+                                    styles.scene,
+                                    isActive ? styles.sceneActive : styles.sceneHidden,
+                                    isActive && animation === 'fade'
+                                        ? { opacity: fadeAnim }
+                                        : null,
+                                ], children: content }) }, route.key));
+                    }) }), !keyboardVisible &&
+                    (renderBar ? (renderBar(mergedBarProps)) : (_jsx(BottomBar, { ...mergedBarProps })))] }) }));
 }
 const styles = StyleSheet.create({
     container: {

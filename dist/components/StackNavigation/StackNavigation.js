@@ -3,7 +3,8 @@ import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, } 
 import { Animated, BackHandler, Dimensions, Pressable, StyleSheet, Text, View, } from 'react-native';
 import Icon from '../Icon';
 import { useTheme } from '../../theme/chlibTheme';
-import { StackNavigationContext, StackRouteContext, } from './StackContext';
+import { BottomNavigationContext, BottomNavigationSceneContext, } from '../BottomNavigationContext';
+import { StackFocusContext, StackNavigationContext, StackRouteContext, } from './StackContext';
 const StackHeader = memo(function StackHeader({ title, options, canGoBack, onGoBack, }) {
     const { theme } = useTheme();
     const bg = options.headerBackgroundColor ?? theme.colors.surface;
@@ -49,7 +50,7 @@ const StackHeader = memo(function StackHeader({ title, options, canGoBack, onGoB
             options.headerStyle,
         ], children: [_jsx(View, { style: styles.headerLeft, children: leftNode }), _jsx(View, { style: styles.headerCenter, children: renderTitle() }), _jsx(View, { style: styles.headerRight, children: rightNode })] }));
 });
-const StackScreenCard = memo(function StackScreenCard({ entry, Component, options, navigation, isTop, isInitial, isClosing, canGoBack, containerWidth, containerHeight, onGoBack, onCloseComplete, }) {
+const StackScreenCard = memo(function StackScreenCard({ entry, Component, options, navigation, isTop, isFocused, isInitial, isClosing, canGoBack, containerWidth, containerHeight, onGoBack, onCloseComplete, }) {
     const { theme } = useTheme();
     const animation = options.animation ?? 'slide';
     const shouldAnimateIn = !isInitial && animation !== 'none';
@@ -107,7 +108,7 @@ const StackScreenCard = memo(function StackScreenCard({ entry, Component, option
             styles.card,
             { backgroundColor: theme.colors.background },
             animatedStyle,
-        ], children: _jsxs(StackRouteContext.Provider, { value: entry, children: [headerShown && (_jsx(StackHeader, { title: entry.name, options: options, canGoBack: canGoBack, onGoBack: onGoBack })), _jsx(View, { style: styles.screenBody, children: _jsx(Component, { route: entry, navigation: navigation }) })] }) }));
+        ], children: _jsx(StackRouteContext.Provider, { value: entry, children: _jsxs(StackFocusContext.Provider, { value: isFocused, children: [headerShown && (_jsx(StackHeader, { title: entry.name, options: options, canGoBack: canGoBack, onGoBack: onGoBack })), _jsx(View, { style: styles.screenBody, children: _jsx(Component, { route: entry, navigation: navigation }) })] }) }) }));
 });
 function resolveScreenConfig(config) {
     if (typeof config === 'object' && config !== null && 'component' in config) {
@@ -125,8 +126,11 @@ function resolveScreenConfig(config) {
  * сохранение состояния предыдущих экранов, анимации (`'slide'`, `'modal'`, `'fade'`, `'none'`),
  * встроенную шапку с темой, вложенные стеки и системную кнопку «Назад» на Android.
  */
-function StackNavigation({ screens, initialRouteName, initialParams, screenOptions, handleHardwareBack = true, onRouteChange, style, testID, }) {
+function StackNavigation({ screens, initialRouteName, initialParams, screenOptions, handleHardwareBack = true, popToTopOnTabPress = false, onRouteChange, style, testID, }) {
     const parentStack = useContext(StackNavigationContext);
+    const bottomNav = useContext(BottomNavigationContext);
+    const tabScene = useContext(BottomNavigationSceneContext);
+    const isTabActive = tabScene ? tabScene.isActive : true;
     const { theme } = useTheme();
     const screenKeys = useMemo(() => Object.keys(screens), [screens]);
     const resolvedInitialName = (initialRouteName ?? screenKeys[0]);
@@ -156,6 +160,8 @@ function StackNavigation({ screens, initialRouteName, initialParams, screenOptio
     screensRef.current = screens;
     const parentStackRef = useRef(parentStack);
     parentStackRef.current = parentStack;
+    const bottomNavRef = useRef(bottomNav);
+    bottomNavRef.current = bottomNav;
     const onRouteChangeRef = useRef(onRouteChange);
     onRouteChangeRef.current = onRouteChange;
     const initialKeyRef = useRef(stack[0]?.key);
@@ -193,6 +199,10 @@ function StackNavigation({ screens, initialRouteName, initialParams, screenOptio
             if (!hasScreen(name)) {
                 if (parentStackRef.current) {
                     parentStackRef.current.navigation.navigate(...args);
+                    return;
+                }
+                if (bottomNavRef.current?.hasTab(name)) {
+                    bottomNavRef.current.jumpTo(name);
                     return;
                 }
                 if (__DEV__) {
@@ -329,9 +339,18 @@ function StackNavigation({ screens, initialRouteName, initialParams, screenOptio
             getCurrentRoute,
         };
     }, [hasScreen, makeEntry]);
-    // Аппаратная кнопка «Назад» на Android
+    // Сброс стека к корневому экрану при нажатии на родительскую вкладку
+    const tabPressCount = tabScene?.tabPressCount ?? 0;
+    const prevTabPressCountRef = useRef(tabPressCount);
     useEffect(() => {
-        if (!handleHardwareBack)
+        if (popToTopOnTabPress && tabPressCount > prevTabPressCountRef.current) {
+            navigation.popToTop();
+        }
+        prevTabPressCountRef.current = tabPressCount;
+    }, [popToTopOnTabPress, tabPressCount, navigation]);
+    // Аппаратная кнопка «Назад» на Android (только для активной вкладки)
+    useEffect(() => {
+        if (!handleHardwareBack || !isTabActive)
             return;
         const sub = BackHandler.addEventListener('hardwareBackPress', () => {
             if (stackRef.current.length > 1) {
@@ -341,7 +360,7 @@ function StackNavigation({ screens, initialRouteName, initialParams, screenOptio
             return false;
         });
         return () => sub.remove();
-    }, [handleHardwareBack, navigation]);
+    }, [handleHardwareBack, isTabActive, navigation]);
     const contextValue = useMemo(() => ({ navigation, hasScreen }), [navigation, hasScreen]);
     const handleLayout = useCallback((e) => {
         const { width, height } = e.nativeEvent.layout;
@@ -370,8 +389,9 @@ function StackNavigation({ screens, initialRouteName, initialParams, screenOptio
                     ...dynamicOptions[entry.key],
                 };
                 const isTop = idx === stack.length - 1;
+                const isFocused = isTop && entry.key !== closingKey && isTabActive;
                 const canGoBackForEntry = idx > 0 || Boolean(parentStack?.navigation.canGoBack());
-                return (_jsx(StackScreenCard, { entry: entry, Component: component, options: mergedOptions, navigation: navigation, isTop: isTop, isInitial: entry.key === initialKeyRef.current, isClosing: entry.key === closingKey, canGoBack: canGoBackForEntry, containerWidth: layoutSize.width, containerHeight: layoutSize.height, onGoBack: navigation.goBack, onCloseComplete: handleCloseComplete }, entry.key));
+                return (_jsx(StackScreenCard, { entry: entry, Component: component, options: mergedOptions, navigation: navigation, isTop: isTop, isFocused: isFocused, isInitial: entry.key === initialKeyRef.current, isClosing: entry.key === closingKey, canGoBack: canGoBackForEntry, containerWidth: layoutSize.width, containerHeight: layoutSize.height, onGoBack: navigation.goBack, onCloseComplete: handleCloseComplete }, entry.key));
             }) }) }));
 }
 const styles = StyleSheet.create({

@@ -28,6 +28,7 @@ export * from './RadioButton';
 // BottomBar & BottomNavigation
 export { default as BottomBar } from './BottomBar';
 export { default as BottomNavigation } from './BottomNavigation';
+export { useTabNavigation } from './BottomNavigationContext';
 // BottomMenu
 export { default as BottomMenu } from './BottomMenu';
 export * from './BottomMenu';

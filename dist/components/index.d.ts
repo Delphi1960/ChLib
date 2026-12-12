@@ -40,6 +40,8 @@ export { default as BottomBar } from './BottomBar';
 export type { BottomBarProps, BottomBarItem, BottomBarVariant, BottomBarIndicatorStyle, } from './BottomBar';
 export { default as BottomNavigation } from './BottomNavigation';
 export type { BottomNavigationProps, BottomNavigationRoute, BottomNavigationSceneProps, BottomNavigationBackBehavior, } from './BottomNavigation';
+export { useTabNavigation } from './BottomNavigationContext';
+export type { BottomNavigationContextValue } from './BottomNavigationContext';
 export { default as BottomMenu } from './BottomMenu';
 export * from './BottomMenu';
 export { default as StackNavigation } from './StackNavigation';

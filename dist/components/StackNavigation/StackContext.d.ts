@@ -5,6 +5,7 @@ export interface InternalStackContextValue {
 }
 export declare const StackNavigationContext: import("react").Context<InternalStackContextValue>;
 export declare const StackRouteContext: import("react").Context<StackRouteEntry<ParamListBase, string>>;
+export declare const StackFocusContext: import("react").Context<boolean>;
 /**
  * Хук для доступа к объекту `navigation` из любого компонента внутри `StackNavigation`.
  *
@@ -22,3 +23,14 @@ export declare function useNavigation<ParamList extends ParamListBase = ParamLis
  * const screen = route.params?.screen;
  */
 export declare function useRoute<ParamList extends ParamListBase = ParamListBase, RouteName extends keyof ParamList = keyof ParamList>(): StackRouteEntry<ParamList, RouteName>;
+/**
+ * Возвращает `true`, если текущий экран активен (находится на вершине своего `StackNavigation`
+ * и его родительская вкладка `BottomNavigation`, если она есть, активна).
+ */
+export declare function useIsFocused(): boolean;
+/**
+ * Выполняет побочный эффект при получении экраном фокуса и вызывает функцию очистки
+ * при потере фокуса или размонтировании (аналог `useFocusEffect` из `@react-navigation/native`).
+ * Передавайте эффект, обёрнутый в `useCallback`.
+ */
+export declare function useFocusEffect(effect: () => void | (() => void)): void;

@@ -1,5 +1,10 @@
 export { default } from './StackNavigation';
-export { useNavigation, useRoute } from './StackContext';
+export {
+  useNavigation,
+  useRoute,
+  useIsFocused,
+  useFocusEffect,
+} from './StackContext';
 export type {
   ParamListBase,
   NavigationArgs,

@@ -8,5 +8,5 @@ import { ParamListBase, StackNavigationProps } from './types';
  * сохранение состояния предыдущих экранов, анимации (`'slide'`, `'modal'`, `'fade'`, `'none'`),
  * встроенную шапку с темой, вложенные стеки и системную кнопку «Назад» на Android.
  */
-declare function StackNavigation<ParamList extends ParamListBase = ParamListBase>({ screens, initialRouteName, initialParams, screenOptions, handleHardwareBack, onRouteChange, style, testID, }: StackNavigationProps<ParamList>): React.JSX.Element;
+declare function StackNavigation<ParamList extends ParamListBase = ParamListBase>({ screens, initialRouteName, initialParams, screenOptions, handleHardwareBack, popToTopOnTabPress, onRouteChange, style, testID, }: StackNavigationProps<ParamList>): React.JSX.Element;
 export default StackNavigation;
