@@ -1,0 +1,88 @@
+---
+sidebar_label: CheckBoxDialog
+title: CheckBoxDialog
+description: Готовый модальный диалог множественного выбора на базе ModalDialog и CheckBox с поддержкой «Выбрать все» и ограничений minSelected / maxSelected.
+---
+
+import {
+  BasicCheckBoxDialogExample,
+  LimitedCheckBoxDialogExample,
+} from '@site/src/components/CheckBoxDialogDemo';
+
+# CheckBoxDialog
+
+Готовый модальный диалог множественного выбора на базе [`ModalDialog`](./modal-dialog) и [`CheckBox`](./checkbox). Сам хранит временный список до нажатия «Готово», поддерживает строку «Выбрать все» (`showSelectAll`) и ограничения `minSelected` / `maxSelected`.
+
+## Множественный выбор + «Выбрать все»
+
+<BasicCheckBoxDialogExample />
+
+```tsx
+import React, { useState } from 'react';
+import { Button, CheckBoxDialog } from 'cherrylib-react-native';
+
+export function Example() {
+  const [visible, setVisible] = useState(false);
+  const [genres, setGenres] = useState<string[]>(['scifi', 'detective']);
+
+  return (
+    <>
+      <Button title="Выбрать жанры" onPress={() => setVisible(true)} />
+
+      <CheckBoxDialog
+        visible={visible}
+        title="Любимые жанры"
+        options={[
+          { label: 'Фантастика', value: 'scifi', description: 'Космос, киберпанк' },
+          { label: 'Фэнтези', value: 'fantasy' },
+          { label: 'Детектив', value: 'detective' },
+          { label: 'История', value: 'history' },
+        ]}
+        values={genres}
+        showSelectAll
+        onConfirm={(selected) => {
+          setGenres(selected);
+          setVisible(false);
+        }}
+        onCancel={() => setVisible(false)}
+      />
+    </>
+  );
+}
+```
+
+## Ограничения (`minSelected` / `maxSelected`)
+
+<LimitedCheckBoxDialogExample />
+
+```tsx
+<CheckBoxDialog
+  visible={visible}
+  title="Дни напоминаний"
+  options={dayOptions}
+  values={days}
+  minSelected={1}
+  maxSelected={3}
+  onConfirm={(selected) => {
+    setDays(selected);
+    setVisible(false);
+  }}
+  onCancel={() => setVisible(false)}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью диалога. |
+| `options` | `CheckBoxDialogOption<T>[]` | — *(обяз.)* | Массив вариантов `{ label, value, description?, disabled? }`. |
+| `values` | `T[]` | — *(обяз.)* | Текущий массив выбранных значений. |
+| `onConfirm` | `(values: T[]) => void` | `undefined` | Колбэк подтверждения (возвращает итоговый массив). |
+| `onCancel` | `() => void` | `undefined` | Колбэк отмены / закрытия диалога. |
+| `showSelectAll` / `selectAllText` | `boolean` / `string` | `false` / `'Выбрать все'` | Строка «Выбрать все» вверху списка. |
+| `minSelected` / `maxSelected` | `number` | `undefined` | Минимальное и максимальное количество выбранных пунктов. |
+| `title` / `message` | `string` | `undefined` | Заголовок и пояснение под ним. |
+| `confirmText` / `cancelText` | `string` | `'Готово'` / `'Отмена'` | Тексты кнопок действий. |
+| `maxListHeight` / `showDividers` | `number` / `boolean` | `320` / `true` | Максимальная высота списка и разделители. |
+| `checkBoxColor` | `string` | из темы | Цвет активного чекбокса. |

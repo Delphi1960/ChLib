@@ -5,6 +5,12 @@ const sidebars: SidebarsConfig = {
     'intro',
     {
       type: 'category',
+      label: 'Диалоги',
+      collapsed: true,
+      items: ['modal-dialog', 'radio-dialog', 'checkbox-dialog'],
+    },
+    {
+      type: 'category',
       label: 'Кнопки',
       collapsed: true,
       items: ['button', 'button-group', 'button-switch'],
@@ -31,7 +37,6 @@ const sidebars: SidebarsConfig = {
     'input',
     'linear-gradient',
     'list',
-    'modal-dialog',
     'progress-bar',
     'radio-button',
     'slider',

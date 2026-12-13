@@ -1,0 +1,86 @@
+---
+sidebar_label: RadioDialog
+title: RadioDialog
+description: Готовый модальный диалог одиночного выбора на базе ModalDialog и RadioButton с поддержкой confirmOnSelect.
+---
+
+import {
+  BasicRadioDialogExample,
+  InstantRadioDialogExample,
+} from '@site/src/components/RadioDialogDemo';
+
+# RadioDialog
+
+Готовый модальный диалог одиночного выбора на базе [`ModalDialog`](./modal-dialog) и [`RadioButton`](./radio-button). Сам хранит временный выбор до подтверждения (отмена сбрасывает изменения), поддерживает описания пунктов, прокрутку длинных списков и мгновенный выбор (`confirmOnSelect`).
+
+## Выбор с подтверждением
+
+<BasicRadioDialogExample />
+
+```tsx
+import React, { useState } from 'react';
+import { Button, RadioDialog } from 'cherrylib-react-native';
+
+export function Example() {
+  const [visible, setVisible] = useState(false);
+  const [speed, setSpeed] = useState(1.0);
+
+  return (
+    <>
+      <Button title={`Скорость: ${speed}x`} onPress={() => setVisible(true)} />
+
+      <RadioDialog
+        visible={visible}
+        title="Скорость воспроизведения"
+        options={[
+          { label: '0.75x', value: 0.75 },
+          { label: '1.0x (обычная)', value: 1.0, description: 'По умолчанию' },
+          { label: '1.25x', value: 1.25 },
+          { label: '1.5x', value: 1.5 },
+        ]}
+        value={speed}
+        onConfirm={(selected) => {
+          setSpeed(selected);
+          setVisible(false);
+        }}
+        onCancel={() => setVisible(false)}
+      />
+    </>
+  );
+}
+```
+
+## Мгновенный выбор (`confirmOnSelect`)
+
+<InstantRadioDialogExample />
+
+```tsx
+<RadioDialog
+  visible={visible}
+  title="Качество аудио"
+  options={qualityOptions}
+  value={quality}
+  confirmOnSelect
+  onConfirm={(selected) => {
+    setQuality(selected);
+    setVisible(false);
+  }}
+  onCancel={() => setVisible(false)}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью диалога. |
+| `options` | `RadioDialogOption<T>[]` | — *(обяз.)* | Массив вариантов `{ label, value, description?, disabled? }`. |
+| `value` | `T` (`string \| number`) | `undefined` | Текущее выбранное значение. |
+| `onConfirm` | `(value: T) => void` | `undefined` | Колбэк подтверждения выбора. |
+| `onCancel` | `() => void` | `undefined` | Колбэк отмены / закрытия диалога. |
+| `confirmOnSelect` | `boolean` | `false` | Подтверждать выбор сразу по нажатию на пункт (без кнопки «Выбрать»). |
+| `title` / `message` | `string` | `undefined` | Заголовок и пояснение под ним. |
+| `confirmText` / `cancelText` | `string` | `'Выбрать'` / `'Отмена'` | Тексты кнопок действий. |
+| `maxListHeight` / `showDividers` | `number` / `boolean` | `320` / `true` | Максимальная высота списка и разделители между пунктами. |
+| `radioColor` | `string` | из темы | Цвет активной радиокнопки. |
+| `animationType` / `closeOnBackdropPress` | `'none' \| 'slide' \| 'fade'` / `boolean` | `'fade'` / `true` | Анимация и закрытие по нажатию на фон. |
