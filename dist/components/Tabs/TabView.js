@@ -7,11 +7,20 @@ import TabViewItem from "./TabViewItem";
  * Использует горизонтальный `ScrollView` с `pagingEnabled`, поэтому безопасно работает
  * даже при вложении одного `TabView` внутрь другого (без конфликта `VirtualizedList`).
  */
-function TabViewBase({ value, onChange, children, swipeEnabled = true, style, }) {
+function TabViewBase({ value, onChange, children, swipeEnabled = true, style, lazy = false, lazyPreloadDistance = 1, unmountInactive = false, renderLazyPlaceholder, }) {
     const scrollViewRef = useRef(null);
     const [containerWidth, setContainerWidth] = useState(0);
     const isFirstLayoutRef = useRef(true);
+    const loadedIndicesRef = useRef(new Set());
     const content = React.Children.toArray(children);
+    const preloadDistance = Math.max(0, lazyPreloadDistance);
+    if (lazy && !unmountInactive) {
+        const start = Math.max(0, value - preloadDistance);
+        const end = Math.min(content.length - 1, value + preloadDistance);
+        for (let i = start; i <= end; i++) {
+            loadedIndicesRef.current.add(i);
+        }
+    }
     // Прокручиваем к нужной странице при изменении `value` или ширины контейнера
     useEffect(() => {
         if (scrollViewRef.current &&
@@ -43,7 +52,16 @@ function TabViewBase({ value, onChange, children, swipeEnabled = true, style, })
             setContainerWidth(nextWidth);
         }
     };
-    return (_jsx(View, { style: [styles.container, style], onLayout: onLayout, children: containerWidth > 0 ? (_jsx(ScrollView, { ref: scrollViewRef, horizontal: true, pagingEnabled: true, scrollEnabled: swipeEnabled, nestedScrollEnabled: true, showsHorizontalScrollIndicator: false, bounces: false, style: styles.list, contentContainerStyle: styles.listContent, onMomentumScrollEnd: onMomentumScrollEnd, children: content.map((item, index) => (_jsx(View, { style: [styles.page, { width: containerWidth }], children: item }, index))) })) : null }));
+    return (_jsx(View, { style: [styles.container, style], onLayout: onLayout, children: containerWidth > 0 ? (_jsx(ScrollView, { ref: scrollViewRef, horizontal: true, pagingEnabled: true, scrollEnabled: swipeEnabled, nestedScrollEnabled: true, showsHorizontalScrollIndicator: false, bounces: false, style: styles.list, contentContainerStyle: styles.listContent, onMomentumScrollEnd: onMomentumScrollEnd, children: content.map((item, index) => {
+                const shouldRender = !lazy ||
+                    Math.abs(index - value) <= preloadDistance ||
+                    (!unmountInactive && loadedIndicesRef.current.has(index));
+                return (_jsx(View, { style: [styles.page, { width: containerWidth }], children: shouldRender
+                        ? item
+                        : renderLazyPlaceholder
+                            ? renderLazyPlaceholder(index)
+                            : null }, index));
+            }) })) : null }));
 }
 const TabView = Object.assign(memo(TabViewBase), {
     Item: TabViewItem,

@@ -46,6 +46,30 @@ export interface TabViewProps {
    * Стили внешнего контейнера TabView.
    */
   style?: StyleProp<ViewStyle>;
+
+  /**
+   * Включает ленивый рендер страниц вкладок.
+   * @default false
+   */
+  lazy?: boolean;
+
+  /**
+   * Сколько соседних страниц слева и справа от активной подгружать заранее (при `lazy={true}`).
+   * @default 1
+   */
+  lazyPreloadDistance?: number;
+
+  /**
+   * Размонтировать ли страницы, вышедшие за пределы окна `lazyPreloadDistance` (при `lazy={true}`).
+   * При `false` уже загруженные страницы остаются в памяти.
+   * @default false
+   */
+  unmountInactive?: boolean;
+
+  /**
+   * Опциональная заглушка для ещё не загруженных (или размонтированных) страниц при `lazy={true}`.
+   */
+  renderLazyPlaceholder?: (index: number) => ReactNode;
 }
 
 /**
@@ -59,12 +83,26 @@ function TabViewBase({
   children,
   swipeEnabled = true,
   style,
+  lazy = false,
+  lazyPreloadDistance = 1,
+  unmountInactive = false,
+  renderLazyPlaceholder,
 }: TabViewProps) {
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const isFirstLayoutRef = useRef(true);
+  const loadedIndicesRef = useRef<Set<number>>(new Set());
 
   const content = React.Children.toArray(children);
+  const preloadDistance = Math.max(0, lazyPreloadDistance);
+
+  if (lazy && !unmountInactive) {
+    const start = Math.max(0, value - preloadDistance);
+    const end = Math.min(content.length - 1, value + preloadDistance);
+    for (let i = start; i <= end; i++) {
+      loadedIndicesRef.current.add(i);
+    }
+  }
 
   // Прокручиваем к нужной странице при изменении `value` или ширины контейнера
   useEffect(() => {
@@ -119,14 +157,25 @@ function TabViewBase({
           contentContainerStyle={styles.listContent}
           onMomentumScrollEnd={onMomentumScrollEnd}
         >
-          {content.map((item, index) => (
-            <View
-              key={index}
-              style={[styles.page, { width: containerWidth }]}
-            >
-              {item}
-            </View>
-          ))}
+          {content.map((item, index) => {
+            const shouldRender =
+              !lazy ||
+              Math.abs(index - value) <= preloadDistance ||
+              (!unmountInactive && loadedIndicesRef.current.has(index));
+
+            return (
+              <View
+                key={index}
+                style={[styles.page, { width: containerWidth }]}
+              >
+                {shouldRender
+                  ? item
+                  : renderLazyPlaceholder
+                    ? renderLazyPlaceholder(index)
+                    : null}
+              </View>
+            );
+          })}
         </ScrollView>
       ) : null}
     </View>

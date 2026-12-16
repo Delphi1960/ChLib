@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Icon, Tabs, useTheme } from 'cherrylib-react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Icon, Tabs } from 'cherrylib-react-native';
 import LivePreview from './LivePreview';
 
 export function BasicTabsExample() {
@@ -108,6 +108,108 @@ export function ScrollableTabsExample() {
   );
 }
 
+const LAZY_PAGES = ['День 1', 'День 2', 'День 3', 'День 4', 'День 5', 'День 6'];
+
+function LazyPageContent({
+  pageIndex,
+  title,
+  onMountChange,
+}: {
+  pageIndex: number;
+  title: string;
+  onMountChange: (idx: number, mounted: boolean) => void;
+}) {
+  useEffect(() => {
+    onMountChange(pageIndex, true);
+    return () => onMountChange(pageIndex, false);
+  }, [pageIndex, onMountChange]);
+
+  return (
+    <View style={[styles.page, styles.lazyPage]}>
+      <Text style={styles.pageText}>{title}</Text>
+      <Text style={styles.pageSubtext}>
+        Страница смонтирована и готова к отображению.
+      </Text>
+    </View>
+  );
+}
+
+export function LazyTabsExample() {
+  const [index, setIndex] = useState(0);
+  const [unmountInactive, setUnmountInactive] = useState(true);
+  const [mountedSet, setMountedSet] = useState<number[]>([]);
+
+  const handleMountChange = React.useCallback((idx: number, mounted: boolean) => {
+    setMountedSet((prev) => {
+      if (mounted) {
+        return prev.includes(idx) ? prev : [...prev, idx].sort((a, b) => a - b);
+      }
+      return prev.filter((item) => item !== idx);
+    });
+  }, []);
+
+  return (
+    <LivePreview maxWidth={480} minHeight={240}>
+      <View style={styles.wrapper}>
+        <View style={styles.controlsRow}>
+          <Pressable
+            onPress={() => setUnmountInactive((v) => !v)}
+            style={[
+              styles.toggleButton,
+              unmountInactive && styles.toggleButtonActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.toggleButtonText,
+                unmountInactive && styles.toggleButtonTextActive,
+              ]}
+            >
+              unmountInactive: {unmountInactive ? 'true' : 'false'}
+            </Text>
+          </Pressable>
+          <Text style={styles.mountedInfo}>
+            В памяти: [{mountedSet.map((i) => i + 1).join(', ')}]
+          </Text>
+        </View>
+
+        <Tabs>
+          <Tabs.Tab value={index} onChange={setIndex} scrollable>
+            {LAZY_PAGES.map((title) => (
+              <Tabs.Tab.Item key={title} title={title} />
+            ))}
+          </Tabs.Tab>
+
+          <Tabs.TabView
+            value={index}
+            onChange={setIndex}
+            lazy
+            lazyPreloadDistance={1}
+            unmountInactive={unmountInactive}
+            renderLazyPlaceholder={(idx) => (
+              <View style={[styles.page, styles.lazyPlaceholder]}>
+                <Text style={styles.pageSubtext}>
+                  Загрузка страницы {idx + 1}...
+                </Text>
+              </View>
+            )}
+          >
+            {LAZY_PAGES.map((title, i) => (
+              <Tabs.TabView.Item key={title}>
+                <LazyPageContent
+                  pageIndex={i}
+                  title={title}
+                  onMountChange={handleMountChange}
+                />
+              </Tabs.TabView.Item>
+            ))}
+          </Tabs.TabView>
+        </Tabs>
+      </View>
+    </LivePreview>
+  );
+}
+
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
@@ -149,5 +251,45 @@ const styles = StyleSheet.create({
   },
   bgOrange: {
     backgroundColor: '#FFF3E0',
-  }
+  },
+  controlsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  toggleButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    backgroundColor: '#f5f5f5',
+  },
+  toggleButtonActive: {
+    borderColor: '#007AFF',
+    backgroundColor: '#E3F2FD',
+  },
+  toggleButtonText: {
+    fontSize: 13,
+    color: '#333',
+    fontWeight: '600',
+  },
+  toggleButtonTextActive: {
+    color: '#007AFF',
+  },
+  mountedInfo: {
+    fontSize: 13,
+    color: '#555',
+  },
+  lazyPage: {
+    backgroundColor: '#EEF6FF',
+    minHeight: 120,
+  },
+  lazyPlaceholder: {
+    backgroundColor: '#F5F5F5',
+    minHeight: 120,
+  },
 });

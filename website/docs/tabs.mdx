@@ -7,6 +7,7 @@ description: Составной компонент вкладок Tabs.Tab и с
 import {
   BasicTabsExample,
   ScrollableTabsExample,
+  LazyTabsExample,
 } from '@site/src/components/TabsDemo';
 
 # Tabs
@@ -149,6 +150,33 @@ const styles = StyleSheet.create({
 </Tabs.Tab>
 ```
 
+## Ленивая загрузка страниц (`lazy`)
+
+Для большого числа тяжёлых страниц (графики, списки, карты) включите `lazy` у `Tabs.TabView`. Соседние страницы предзагружаются в пределах `lazyPreloadDistance` (по умолчанию `1`), а с `unmountInactive` далёкие страницы автоматически размонтируются для экономии памяти.
+
+<LazyTabsExample />
+
+```tsx
+<Tabs.TabView
+  value={index}
+  onChange={setIndex}
+  lazy
+  lazyPreloadDistance={1}
+  unmountInactive
+  renderLazyPlaceholder={(pageIndex) => (
+    <View style={styles.placeholder}>
+      <Text>Загрузка страницы {pageIndex + 1}...</Text>
+    </View>
+  )}
+>
+  {pages.map((page) => (
+    <Tabs.TabView.Item key={page.id}>
+      <HeavyPageContent data={page} />
+    </Tabs.TabView.Item>
+  ))}
+</Tabs.TabView>
+```
+
 ## Свойства (Props)
 
 ### `Tabs.Tab`
@@ -179,5 +207,9 @@ const styles = StyleSheet.create({
 | `value` | `number` | — *(обяз.)* | Индекс активной страницы (`Tabs.TabView`). |
 | `onChange` | `(index: number) => void` | `undefined` | Коллбек при свайпе (`Tabs.TabView`). |
 | `swipeEnabled` | `boolean` | `true` | Разрешить переключение свайпом (`Tabs.TabView`). |
+| `lazy` | `boolean` | `false` | Включает ленивый рендер страниц (`Tabs.TabView`). |
+| `lazyPreloadDistance` | `number` | `1` | Количество соседних страниц слева/справа, подгружаемых заранее при `lazy={true}` (`Tabs.TabView`). |
+| `unmountInactive` | `boolean` | `false` | Размонтировать страницы за пределами окна `lazyPreloadDistance` при `lazy={true}` (`Tabs.TabView`). |
+| `renderLazyPlaceholder` | `(index: number) => ReactNode` | `undefined` | Опциональная заглушка для ещё не загруженных или размонтированных страниц при `lazy={true}` (`Tabs.TabView`). |
 | `scrollable` | `boolean` | `false` | Вертикальный скролл содержимого страницы (`Tabs.TabView.Item`). |
 | `style` / `tabViewContainer` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера. |

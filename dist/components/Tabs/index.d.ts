@@ -14,7 +14,7 @@ declare const Tabs: typeof TabsRoot & {
         Item: import("react").MemoExoticComponent<({ title, isActive, disabled, onPress, onLayout, iconPosition, itemStyle, activeItemStyle, itemTextStyle, activeItemTextStyle, children, testID, }: import("./TabItem").ChTabItemProps) => import("react").JSX.Element>;
     };
     TabView: import("react").NamedExoticComponent<import("./TabView").TabViewProps> & {
-        readonly type: ({ value, onChange, children, swipeEnabled, style, }: import("./TabView").TabViewProps) => import("react").JSX.Element;
+        readonly type: ({ value, onChange, children, swipeEnabled, style, lazy, lazyPreloadDistance, unmountInactive, renderLazyPlaceholder, }: import("./TabView").TabViewProps) => import("react").JSX.Element;
     } & {
         Item: import("react").MemoExoticComponent<({ tabViewContainer, style, scrollable, contentContainerStyle, showsVerticalScrollIndicator, children, testID, }: import("./TabViewItem").TabViewItemProps) => import("react").JSX.Element>;
     } & {
