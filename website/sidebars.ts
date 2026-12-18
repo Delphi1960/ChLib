@@ -34,6 +34,7 @@ const sidebars: SidebarsConfig = {
     'divider',
     'icon',
     'image-background',
+    'image-zoom-viewer',
     'input',
     'linear-gradient',
     'list',

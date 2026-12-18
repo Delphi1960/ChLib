@@ -1,0 +1,75 @@
+---
+sidebar_label: ImageZoomViewer
+title: ImageZoomViewer
+description: Просмотрщик изображений с перелистыванием, pinch-to-zoom, перемещением и зумом по двойному тапу.
+---
+
+import {
+  BasicImageZoomViewerExample,
+  GalleryImageZoomViewerExample,
+} from '@site/src/components/ImageZoomViewerDemo';
+
+# ImageZoomViewer
+
+Просмотрщик изображений: перелистывание свайпом, масштабирование двумя пальцами (pinch-to-zoom), перемещение увеличенного изображения и зум по двойному тапу. Работает на чистом `react-native` (`Animated` + `PanResponder`) — без сторонних зависимостей.
+
+:::info
+Pinch-to-zoom и перемещение пальцем работают на устройстве. В браузере доступен зум по двойному клику.
+:::
+
+## Одно изображение
+
+<BasicImageZoomViewerExample />
+
+```tsx
+import { ImageZoomViewer } from 'cherrylib-react-native';
+
+<View style={{ height: 260 }}>
+  <ImageZoomViewer images={[require('./assets/day40.png')]} />
+</View>
+```
+
+## Галерея с перелистыванием
+
+Пока изображение увеличено, перелистывание блокируется. При переходе на другое изображение зум предыдущего сбрасывается.
+
+<GalleryImageZoomViewerExample />
+
+```tsx
+import { ImageZoomViewer } from 'cherrylib-react-native';
+
+const images = [
+  require('./assets/moon_photo.jpg'),
+  require('./assets/moon_map.jpg'),
+  { uri: 'https://example.com/moon_big_map.jpg' },
+];
+
+const [index, setIndex] = useState(0);
+
+<Text>{index + 1} из {images.length}</Text>
+<View style={{ flex: 1 }}>
+  <ImageZoomViewer
+    images={images}
+    maxScale={8}
+    doubleTapScale={3}
+    backgroundColor="#0f172a"
+    onChange={setIndex}
+  />
+</View>
+```
+
+:::tip
+Компонент занимает всё место родителя (`flex: 1`), поэтому родителю нужна высота: `flex: 1` или фиксированная `height`.
+:::
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `images` | `ImageSourcePropType[]` | — *(обяз.)* | Массив изображений (`require(...)` или `{ uri: string }`). |
+| `initialIndex` | `number` | `0` | Начальный индекс изображения. |
+| `onChange` | `(index: number) => void` | `undefined` | Колбэк при перелистывании на другое изображение. |
+| `maxScale` | `number` | `5` | Максимальный коэффициент увеличения. |
+| `doubleTapScale` | `number` | `2.5` | Коэффициент увеличения по двойному тапу. |
+| `backgroundColor` | `string` | `'transparent'` | Цвет фона контейнера. |
+| `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |

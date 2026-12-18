@@ -20,6 +20,8 @@ export { default as Icon, registerIconFamily, hasIconFamily } from './Icon';
 export type { IconProps, IconFamilyType } from './Icon';
 export { default as ImageBackground } from './ImageBackground';
 export type { ImageBackgroundProps } from './ImageBackground';
+export { default as ImageZoomViewer } from './ImageZoomViewer';
+export type { ImageZoomViewerProps } from './ImageZoomViewer';
 export { default as LinearGradient } from './LinearGradient';
 export type { LinearGradientProps, LinearGradientPoint } from './LinearGradient';
 export { default as Input } from './Input';
