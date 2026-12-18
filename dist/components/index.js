@@ -10,6 +10,7 @@ export { default as Divider } from './Divider';
 export { default as Icon, registerIconFamily, hasIconFamily } from './Icon';
 export { default as ImageBackground } from './ImageBackground';
 export { default as ImageZoomViewer } from './ImageZoomViewer';
+export { ScrollLockContext, useParentScrollLock } from './ScrollLockContext';
 export { default as LinearGradient } from './LinearGradient';
 export { default as Input } from './Input';
 export { default as ProgressBar } from './ProgressBar';

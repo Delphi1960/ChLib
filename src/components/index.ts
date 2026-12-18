@@ -26,6 +26,8 @@ export { default as ImageBackground } from './ImageBackground';
 export type { ImageBackgroundProps } from './ImageBackground';
 export { default as ImageZoomViewer } from './ImageZoomViewer';
 export type { ImageZoomViewerProps } from './ImageZoomViewer';
+export { ScrollLockContext, useParentScrollLock } from './ScrollLockContext';
+export type { ScrollLockContextValue } from './ScrollLockContext';
 export { default as LinearGradient } from './LinearGradient';
 export type { LinearGradientProps, LinearGradientPoint } from './LinearGradient';
 export { default as Input } from './Input';

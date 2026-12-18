@@ -1,7 +1,9 @@
 import React, {
   memo,
   ReactNode,
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -16,6 +18,7 @@ import {
   ViewStyle,
 } from "react-native";
 import TabViewItem from "./TabViewItem";
+import { ScrollLockContext, ScrollLockContextValue } from "../ScrollLockContext";
 
 /**
  * Пропсы компонента TabView.
@@ -93,6 +96,15 @@ function TabViewBase({
   const isFirstLayoutRef = useRef(true);
   const loadedIndicesRef = useRef<Set<number>>(new Set());
 
+  // Счётчик блокировок свайпа от вложенных жестовых компонентов (ImageZoomViewer и т.п.)
+  const [lockCount, setLockCount] = useState(0);
+  const lock = useCallback(() => setLockCount((c) => c + 1), []);
+  const unlock = useCallback(() => setLockCount((c) => Math.max(0, c - 1)), []);
+  const scrollLockValue = useMemo<ScrollLockContextValue>(
+    () => ({ locked: lockCount > 0, lock, unlock }),
+    [lockCount, lock, unlock],
+  );
+
   const content = React.Children.toArray(children);
   const preloadDistance = Math.max(0, lazyPreloadDistance);
 
@@ -143,13 +155,14 @@ function TabViewBase({
   };
 
   return (
+    <ScrollLockContext.Provider value={scrollLockValue}>
     <View style={[styles.container, style]} onLayout={onLayout}>
       {containerWidth > 0 ? (
         <ScrollView
           ref={scrollViewRef}
           horizontal
           pagingEnabled
-          scrollEnabled={swipeEnabled}
+          scrollEnabled={swipeEnabled && lockCount === 0}
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           bounces={false}
@@ -179,6 +192,7 @@ function TabViewBase({
         </ScrollView>
       ) : null}
     </View>
+    </ScrollLockContext.Provider>
   );
 }
 

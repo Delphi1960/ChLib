@@ -1,4 +1,4 @@
-import React, { memo, ReactNode } from 'react';
+import React, { memo, ReactNode, useContext } from 'react';
 import {
   View,
   ScrollView,
@@ -6,6 +6,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import { ScrollLockContext } from '../ScrollLockContext';
 
 /**
  * Пропсы страницы контента внутри TabView (`Tabs.TabView.Item`).
@@ -62,6 +63,8 @@ function TabViewItem({
   children,
   testID,
 }: TabViewItemProps) {
+  const scrollLock = useContext(ScrollLockContext);
+
   if (scrollable) {
     return (
       <ScrollView
@@ -69,6 +72,7 @@ function TabViewItem({
         style={[styles.tabViewContainer, tabViewContainer, style]}
         contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
         nestedScrollEnabled
+        scrollEnabled={!scrollLock?.locked}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       >
         {children}
