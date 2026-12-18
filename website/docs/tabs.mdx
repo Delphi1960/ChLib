@@ -202,6 +202,10 @@ const styles = StyleSheet.create({
 
 ### `Tabs.TabView` и `Tabs.TabView.Item`
 
+:::note Жестовые компоненты внутри страниц
+Вложенные компоненты со своими жестами (например, [`ImageZoomViewer`](./image-zoom-viewer)) могут временно блокировать свайп `TabView` и вертикальную прокрутку страницы через контекст `ScrollLockContext` / хук `useParentScrollLock()`. Свой код для этого писать не нужно.
+:::
+
 | Свойство | Тип | По умолчанию | Описание |
 | --- | --- | --- | --- |
 | `value` | `number` | — *(обяз.)* | Индекс активной страницы (`Tabs.TabView`). |

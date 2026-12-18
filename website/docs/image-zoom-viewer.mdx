@@ -53,7 +53,7 @@ import { ImageZoomViewer } from 'cherrylib-react-native';
 
 ## Галерея с перелистыванием
 
-Пока изображение увеличено, перелистывание блокируется. При переходе на другое изображение зум предыдущего сбрасывается.
+Листать можно свайпом, стрелками (`showArrows`), точками (`showDots`) или снаружи через проп `index` (свои кнопки, миниатюры). Пока изображение увеличено, перелистывание и стрелки блокируются. При переходе на другое изображение зум предыдущего сбрасывается.
 
 <GalleryImageZoomViewerExample />
 
@@ -142,13 +142,49 @@ const moonSlides = [
 Компонент занимает всё место родителя (`flex: 1`), поэтому родителю нужна высота: `flex: 1` или фиксированная `height`.
 :::
 
+## Внутри `Tabs.TabView`
+
+Если просмотрщик лежит на странице `Tabs.TabView`, свайп по картинке листает изображения, а не вкладки: пока палец на просмотрщике, свайп `TabView` и вертикальная прокрутка страницы (`Tabs.TabView.Item` с `scrollable`) временно отключаются. Это работает автоматически (`lockParentScroll`, по умолчанию `true`). Вкладки при этом переключаются нажатием на заголовок или свайпом вне картинки.
+
+```tsx
+<Tabs.TabView value={tab} onChange={setTab}>
+  <Tabs.TabView.Item>
+    <ImageZoomViewer images={images} showArrows showDots />
+  </Tabs.TabView.Item>
+</Tabs.TabView>
+```
+
+Чтобы отключить это поведение, передайте `lockParentScroll={false}`.
+
+Для собственных жестовых компонентов (карта, рисование, слайдер) доступен хук `useParentScrollLock()`:
+
+```tsx
+import { useParentScrollLock } from 'cherrylib-react-native';
+
+const { lockParent, unlockParent } = useParentScrollLock();
+
+<View
+  onTouchStart={lockParent}
+  onTouchEnd={unlockParent}
+  onTouchCancel={unlockParent}
+/>
+```
+
+Вне `Tabs.TabView` хук безопасен и ничего не делает.
+
 ## Свойства (Props)
 
 | Свойство | Тип | По умолчанию | Описание |
 | --- | --- | --- | --- |
 | `images` | `ImageSourcePropType[]` | — *(обяз.)* | Массив изображений (`require(...)` или `{ uri: string }`). |
 | `initialIndex` | `number` | `0` | Начальный индекс изображения. |
+| `index` | `number` | `undefined` | Текущий индекс (контролируемый режим): при изменении снаружи просмотрщик плавно перелистывается, зум сбрасывается. |
 | `onChange` | `(index: number) => void` | `undefined` | Колбэк при перелистывании на другое изображение. |
+| `showArrows` | `boolean` | `false` | Стрелки «назад / вперёд» по краям. Скрываются, пока изображение увеличено. |
+| `showDots` | `boolean` | `false` | Точки-индикаторы внизу, нажатие переключает изображение. |
+| `arrowColor` / `arrowBackgroundColor` | `string` | `'#FFFFFF'` / `'rgba(0, 0, 0, 0.45)'` | Цвет иконок стрелок и фон кнопок. |
+| `activeDotColor` / `dotColor` | `string` | `'#FFFFFF'` / `'rgba(255, 255, 255, 0.45)'` | Цвет активной и неактивных точек. |
+| `lockParentScroll` | `boolean` | `true` | Блокировать свайп и прокрутку родительского `Tabs.TabView`, пока палец на просмотрщике. |
 | `maxScale` | `number` | `5` | Максимальный коэффициент увеличения. |
 | `doubleTapScale` | `number` | `2.5` | Коэффициент увеличения по двойному тапу. |
 | `backgroundColor` | `string` | `'transparent'` | Цвет фона контейнера. |
