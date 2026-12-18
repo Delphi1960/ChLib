@@ -24,9 +24,31 @@ Pinch-to-zoom и перемещение пальцем работают на у�
 ```tsx
 import { ImageZoomViewer } from 'cherrylib-react-native';
 
-<View style={{ height: 260 }}>
-  <ImageZoomViewer images={[require('./assets/day40.png')]} />
-</View>
+<ImageBackground
+  source={{ uri: moonFon }}
+  resizeMode="cover"
+  style={styles.backgroundImage}
+>
+  <View style={styles.header}>
+    <Text style={styles.mainTitle}>Атлас Луны</Text>
+    <Text style={styles.subtitle}>
+      Фотография Луны
+    </Text>
+    <Text style={styles.hint}>
+      Двлйной клик увеличивает/уменьшает в 3,5 раза.
+    </Text>
+  </View>
+  <View style={styles.viewer}>
+    <ImageZoomViewer
+      images={[{ uri: moon_photo }]}
+      index={0}
+      maxScale={10}
+      doubleTapScale={3.5}
+      showArrows
+      showDots
+    />
+  </View>
+</ImageBackground>
 ```
 
 ## Галерея с перелистыванием
@@ -38,24 +60,82 @@ import { ImageZoomViewer } from 'cherrylib-react-native';
 ```tsx
 import { ImageZoomViewer } from 'cherrylib-react-native';
 
-const images = [
-  require('./assets/moon_photo.jpg'),
-  require('./assets/moon_map.jpg'),
-  { uri: 'https://example.com/moon_big_map.jpg' },
+const moonSlides = [
+  { title: 'Фотография Луны', source: { uri: moon_photo } },
+  { title: 'Карта с подписями', source: { uri: moon_map } },
+
 ];
 
-const [index, setIndex] = useState(0);
+ const [selectedIndex, setSelectedIndex] = useState(0);
+ const images = useMemo(() => moonSlides.map(item => item.source), []);
 
-<Text>{index + 1} из {images.length}</Text>
-<View style={{ flex: 1 }}>
-  <ImageZoomViewer
-    images={images}
-    maxScale={8}
-    doubleTapScale={3}
-    backgroundColor="#0f172a"
-    onChange={setIndex}
-  />
-</View>
+<ImageBackground
+   source={{ uri: moonFon }}
+   resizeMode="cover"
+   style={styles.backgroundImage}
+ >
+   <View style={styles.header}>
+     <Text style={styles.mainTitle}>Атлас Луны</Text>
+     <Text style={styles.subtitle}>
+       {moonSlides[selectedIndex].title}
+     </Text>
+     <Text style={styles.hint}>
+       Увеличьте изображение для изучения деталей
+     </Text>
+     <Text style={styles.counter}>
+       {selectedIndex + 1} из {moonSlides.length}
+     </Text>
+   </View>
+   <View style={styles.viewer}>
+     <ImageZoomViewer
+       images={images}
+       index={selectedIndex}
+       maxScale={10}
+       doubleTapScale={3.5}
+       showArrows
+       showDots
+       onChange={setSelectedIndex}
+     />
+   </View>
+ </ImageBackground>
+
+ const styles = StyleSheet.create({
+  backgroundImage: {
+    width: '100%',
+    height: 550,
+    borderRadius: 14,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    padding: 16,
+  },
+  header: {
+    alignItems: 'center',
+    paddingBottom: 6,
+  },
+  mainTitle: {
+    color: 'white',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  subtitle: {
+    color: '#FFD580',
+    fontSize: 16,
+    marginTop: 4,
+  },
+  hint: {
+    color: '#ccc',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  counter: {
+    color: 'white',
+    marginTop: 5,
+  },
+  viewer: {
+    flex: 1,
+  },
+ })
+
 ```
 
 :::tip
