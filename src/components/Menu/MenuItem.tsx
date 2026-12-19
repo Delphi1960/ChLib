@@ -121,6 +121,19 @@ export interface MenuItemProps {
   showDivider?: boolean;
 
   /**
+   * Толщина линии в пикселях (работает как для горизонтального, так и для вертикального режима).
+   * @default StyleSheet.hairlineWidth
+   */
+  dividerThickness?: number;
+
+  /**
+ * Цвет линии разделителя.
+ * По умолчанию берется `theme.colors.divider` из текущей темы.
+ */
+  dividerColor?: string;
+
+
+  /**
    * Стили контейнера пункта меню.
    */
   style?: StyleProp<ViewStyle>;
@@ -157,6 +170,8 @@ function MenuItem({
   destructive = false,
   closeOnPress = true,
   showDivider = false,
+  dividerThickness = StyleSheet.hairlineWidth,
+  dividerColor,
   style,
   titleStyle,
   testID,
@@ -248,7 +263,7 @@ function MenuItem({
         ) : null}
       </Pressable>
 
-      {showDivider ? <Divider height={StyleSheet.hairlineWidth} /> : null}
+      {showDivider ? <Divider height={dividerThickness} width={'95%'} color={dividerColor} /> : null}
     </View>
   );
 }

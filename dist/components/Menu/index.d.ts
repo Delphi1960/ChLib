@@ -7,7 +7,7 @@
 declare const Menu: import("react").NamedExoticComponent<import("./Menu").MenuProps> & {
     readonly type: ({ visible, onDismiss, anchor, openAtTouchPoint, title, titleStyle, children, position, anchorOffset, minWidth, maxHeight, backdropColor, anchorContainerStyle, contentStyle, testID, }: import("./Menu").MenuProps) => import("react").JSX.Element;
 } & {
-    Item: import("react").MemoExoticComponent<({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize, selected, disabled, destructive, closeOnPress, showDivider, style, titleStyle, testID, }: import("./MenuItem").MenuItemProps) => import("react").JSX.Element>;
+    Item: import("react").MemoExoticComponent<({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize, selected, disabled, destructive, closeOnPress, showDivider, dividerThickness, dividerColor, style, titleStyle, testID, }: import("./MenuItem").MenuItemProps) => import("react").JSX.Element>;
     Group: import("react").MemoExoticComponent<({ title, titleStyle, bordered, showDividers, dividerColor, style, containerStyle, children, }: import("./MenuGroup").MenuGroupProps) => import("react").JSX.Element>;
 };
 export type { MenuProps, MenuAnchorPoint } from './Menu';

@@ -91,6 +91,16 @@ export interface MenuItemProps {
      */
     showDivider?: boolean;
     /**
+     * Толщина линии в пикселях (работает как для горизонтального, так и для вертикального режима).
+     * @default StyleSheet.hairlineWidth
+     */
+    dividerThickness?: number;
+    /**
+   * Цвет линии разделителя.
+   * По умолчанию берется `theme.colors.divider` из текущей темы.
+   */
+    dividerColor?: string;
+    /**
      * Стили контейнера пункта меню.
      */
     style?: StyleProp<ViewStyle>;
@@ -106,6 +116,6 @@ export interface MenuItemProps {
 /**
  * Компонент одного пункта выпадающего меню (`Menu.Item`).
  */
-declare function MenuItem({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize, selected, disabled, destructive, closeOnPress, showDivider, style, titleStyle, testID, }: MenuItemProps): React.JSX.Element;
+declare function MenuItem({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize, selected, disabled, destructive, closeOnPress, showDivider, dividerThickness, dividerColor, style, titleStyle, testID, }: MenuItemProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof MenuItem>;
 export default _default;

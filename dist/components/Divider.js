@@ -11,7 +11,7 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
     // Цвета с фоллбэком на текущую тему
     const dividerColor = color || theme.colors.divider || "#424242";
     const dividerTextColor = textColor || theme.colors.text || "#000";
-    // Вычисляем толщину линии с учетом явного `thickness`, либо числового `height`/`width`
+    // Толщина линии с учетом явного `thickness`, либо числового `height`/`width`
     const resolvedThickness = thickness ??
         (vertical
             ? typeof width === "number"
@@ -20,15 +20,20 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
             : typeof height === "number"
                 ? height
                 : StyleSheet.hairlineWidth);
-    // Итоговые размеры линии (без текста)
-    const effectiveWidth = width ?? (vertical ? resolvedThickness : "100%");
-    const effectiveHeight = height ?? (vertical ? "100%" : resolvedThickness);
-    // Выравнивание контейнера по поперечной оси родителя
-    const alignSelf = position === "left"
-        ? "flex-start"
-        : position === "right"
-            ? "flex-end"
-            : "center";
+    // Размер по поперечной оси для простой линии (без текста)
+    const crossAxisThickness = vertical
+        ? (width ?? resolvedThickness)
+        : (height ?? resolvedThickness);
+    // Если размер вдоль основной оси не задан явно — растягиваемся через stretch,
+    // чтобы не распирать родительские контейнеры с автошириной/автовысотой
+    const isStretch = vertical ? height === undefined : width === undefined;
+    const alignSelf = isStretch
+        ? "stretch"
+        : position === "left"
+            ? "flex-start"
+            : position === "right"
+                ? "flex-end"
+                : "center";
     // Выравнивание отрезков линии и текста внутри контейнера
     const justifyContent = textPosition === "left"
         ? "flex-start"
@@ -37,7 +42,7 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
             : "center";
     // Направление главной оси контейнера
     const flexDirection = vertical ? "column" : "row";
-    // Отступы у текста только со стороны примыкающих линий (чтобы у края не было лишнего пустого поля)
+    // Отступы у текста только со стороны примыкающих линий
     const textMarginStyle = vertical
         ? textPosition === "left"
             ? { marginBottom: 8 }
@@ -49,16 +54,19 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
             : textPosition === "right"
                 ? { marginLeft: 8 }
                 : { marginHorizontal: 8 };
-    // Стиль отрезка линии рядом с текстом:
-    // поперечный размер фиксирован (resolvedThickness), продольный тянется через flex: 1
+    // Стиль отрезка линии рядом с текстом
     const lineStyle = vertical
         ? { width: resolvedThickness, backgroundColor: dividerColor, flex: 1 }
         : { height: resolvedThickness, backgroundColor: dividerColor, flex: 1 };
     // Размеры внешнего контейнера:
-    // в вертикальном режиме с текстом не ограничиваем ширину до 1px, чтобы текст не обрезался
-    const containerWidth = vertical && title ? width : effectiveWidth;
+    // в вертикальном режиме с текстом не ограничиваем ширину до thickness, чтобы текст не обрезался
+    const containerWidth = vertical
+        ? title
+            ? width
+            : (width ?? resolvedThickness)
+        : width;
     const containerHeight = vertical
-        ? effectiveHeight
+        ? height
         : undefined;
     return (_jsx(View, { style: [
             styles.container,
@@ -69,11 +77,7 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
                 height: containerHeight,
             },
             style,
-        ], children: title ? (_jsxs(View, { style: [
-                styles.content,
-                { flexDirection, justifyContent },
-                vertical ? styles.contentVertical : styles.contentHorizontal,
-            ], children: [textPosition !== "left" && _jsx(View, { style: lineStyle }), _jsx(Text, { style: [
+        ], children: title ? (_jsxs(View, { style: [styles.content, { flexDirection, justifyContent }], children: [textPosition !== "left" && _jsx(View, { style: lineStyle }), _jsx(Text, { style: [
                         styles.text,
                         textMarginStyle,
                         { color: dividerTextColor },
@@ -82,25 +86,18 @@ function Divider({ title, titleStyle, color, textColor, width, height, thickness
         /* Простая линия без текста */
         _jsx(View, { style: {
                 backgroundColor: dividerColor,
-                width: effectiveWidth,
-                height: effectiveHeight,
+                flex: 1,
+                ...(vertical
+                    ? { width: crossAxisThickness }
+                    : { height: crossAxisThickness }),
             } })) }));
 }
 const styles = StyleSheet.create({
-    // Внешние отступы задаются пользователем через проп `style`
     container: {},
-    // Центрирует текст и отрезки линии по поперечной оси
     content: {
         alignItems: "center",
         flex: 1,
     },
-    contentHorizontal: {
-        width: "100%",
-    },
-    contentVertical: {
-        height: "100%",
-    },
-    // Базовый стиль текста разделителя
     text: {
         fontSize: 14,
         fontWeight: "500",

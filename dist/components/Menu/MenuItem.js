@@ -8,7 +8,7 @@ export const MenuContext = createContext(null);
 /**
  * Компонент одного пункта выпадающего меню (`Menu.Item`).
  */
-function MenuItem({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize = 20, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize = 20, selected = false, disabled = false, destructive = false, closeOnPress = true, showDivider = false, style, titleStyle, testID, }) {
+function MenuItem({ title, onPress, left, leadingIcon, leadingIconFamily, leadingIconColor, leadingIconSize = 20, right, trailingIcon, trailingIconFamily, trailingIconColor, trailingIconSize = 20, selected = false, disabled = false, destructive = false, closeOnPress = true, showDivider = false, dividerThickness = StyleSheet.hairlineWidth, dividerColor, style, titleStyle, testID, }) {
     const { theme } = useTheme();
     const menuContext = useContext(MenuContext);
     const dangerColor = theme.colors.button.error;
@@ -47,7 +47,7 @@ function MenuItem({ title, onPress, left, leadingIcon, leadingIconFamily, leadin
                             { color: textColor },
                             selected && styles.selectedTitle,
                             titleStyle,
-                        ], children: title }), right ? (_jsx(View, { style: styles.trailingIcon, children: right })) : resolvedTrailingIcon ? (_jsx(View, { style: styles.trailingIcon, children: _jsx(Icon, { name: resolvedTrailingIcon, family: trailingIconFamily, size: trailingIconSize, color: trailingIconColor ?? defaultIconColor }) })) : null] }), showDivider ? _jsx(Divider, { height: StyleSheet.hairlineWidth }) : null] }));
+                        ], children: title }), right ? (_jsx(View, { style: styles.trailingIcon, children: right })) : resolvedTrailingIcon ? (_jsx(View, { style: styles.trailingIcon, children: _jsx(Icon, { name: resolvedTrailingIcon, family: trailingIconFamily, size: trailingIconSize, color: trailingIconColor ?? defaultIconColor }) })) : null] }), showDivider ? _jsx(Divider, { height: dividerThickness, width: '95%', color: dividerColor }) : null] }));
 }
 const styles = StyleSheet.create({
     wrapper: {
