@@ -6,6 +6,7 @@ export { default as CheckBox } from './CheckBox';
 export { default as ModalDialog } from './ModalDialog';
 export { default as RadioDialog } from './RadioDialog';
 export { default as CheckBoxDialog } from './CheckBoxDialog';
+export { default as InfoModal } from './InfoModal';
 export { default as Divider } from './Divider';
 export { default as Icon, registerIconFamily, hasIconFamily } from './Icon';
 export { default as ImageBackground } from './ImageBackground';

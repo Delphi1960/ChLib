@@ -1,0 +1,113 @@
+---
+sidebar_label: InfoModal
+title: InfoModal
+description: Информационное модальное окно, открывающееся как Menu — от якоря, от точки касания или по центру экрана, с крестиком и закрытием по тапу снаружи.
+---
+
+import {
+  AnchorInfoModalExample,
+  TouchPointInfoModalExample,
+  CenteredInfoModalExample,
+} from '@site/src/components/InfoModalDemo';
+
+# InfoModal
+
+Информационное модальное окно, которое открывается так же, как [`Menu`](./menu) — от элемента-якоря, от точки касания (`{ x, y }` или `openAtTouchPoint`) либо по центру экрана. Закрывается по нажатию вне окна, системной кнопке «Назад» или опциональному крестику «×» в углу.
+
+## От элемента-якоря (`anchor`)
+
+<AnchorInfoModalExample />
+
+```tsx
+import React, { useState } from 'react';
+import { Text } from 'react-native';
+import { Button, Divider, InfoModal } from 'cherrylib-react-native';
+
+export function Example() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <InfoModal
+      visible={visible}
+      onDismiss={() => setVisible(false)}
+      title="Данные трека"
+      subtitle="19 декабря 2026 (14_34).json"
+      headerDividerColor="#2563EB"
+      headerDividerThickness={2}
+      width={300}
+      anchor={
+        <Button
+          title="Показать данные трека"
+          iconName="information-outline"
+          onPress={() => setVisible(true)}
+        />
+      }
+    >
+      <Text>Время в пути: 00ч 42м 15с</Text>
+      <Divider style={{ marginVertical: 6 }} />
+      <Text>Путь по GPS: 3.450 км</Text>
+    </InfoModal>
+  );
+}
+```
+
+## От места нажатия (`{ x, y }` или `openAtTouchPoint`)
+
+<TouchPointInfoModalExample />
+
+```tsx
+const [visible, setVisible] = useState(false);
+const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+
+<Pressable
+  onPress={(e) => {
+    setPoint({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
+    setVisible(true);
+  }}
+>
+  <Text>Нажмите в любой точке</Text>
+</Pressable>
+
+<InfoModal
+  visible={visible}
+  onDismiss={() => setVisible(false)}
+  anchor={point}
+  title="Точка на карте"
+  width={240}
+>
+  <Text>Высота: 42 м</Text>
+</InfoModal>
+```
+
+## По центру экрана (`anchor={false}`)
+
+<CenteredInfoModalExample />
+
+```tsx
+<InfoModal
+  visible={visible}
+  onDismiss={() => setVisible(false)}
+  anchor={false}
+  title="Справка"
+  showCloseButton={false}
+>
+  <Text>Нажмите вне окна, чтобы закрыть.</Text>
+</InfoModal>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | — *(обяз.)* | Управляет видимостью окна. |
+| `onDismiss` | `() => void` | — *(обяз.)* | Колбэк закрытия (тап вне окна, крестик «×», кнопка «Назад»). |
+| `anchor` | `ReactNode \| { x, y } \| false \| null` | `undefined` | Якорь или координаты открытия (если не задан / `false` — по центру). |
+| `openAtTouchPoint` | `boolean` | `false` | Открывать окно прямо в точке касания внутри `anchor`. |
+| `position` | `'auto' \| 'top' \| 'bottom' \| 'center'` | `'auto'` | Направление открытия относительно якоря. |
+| `title` / `subtitle` | `string` | `undefined` | Заголовок и подзаголовок в шапке окна. |
+| `showCloseButton` / `closeIconColor` | `boolean` / `string` | `true` / из темы | Кнопка-крестик «×» в правом верхнем углу и её цвет. |
+| `headerDivider` / `headerDividerColor` / `headerDividerThickness` | `boolean` / `string` / `number` | `true` / из темы / `1` | Разделитель под шапкой, его цвет и толщина. |
+| `closeOnBackdropPress` / `backdropColor` | `boolean` / `string` | `true` / затемнение | Закрытие по тапу снаружи и цвет фона позади окна. |
+| `width` / `minWidth` / `maxWidth` / `maxHeight` | `DimensionValue` / `number` | `minWidth: 240`, `maxHeight: 80%` | Размеры карточки (при переполнении включается скролл). |
+| `scrollable` / `anchorOffset` | `boolean` / `number` | `true` / `6` | Оборачивать содержимое в `ScrollView` и отступ от якоря. |
+| `contentStyle` / `bodyStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили карточки и внутренней области содержимого. |

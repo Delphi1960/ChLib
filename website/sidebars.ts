@@ -7,7 +7,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Диалоги',
       collapsed: true,
-      items: ['modal-dialog', 'radio-dialog', 'checkbox-dialog'],
+      items: ['modal-dialog', 'info-modal', 'radio-dialog', 'checkbox-dialog'],
     },
     {
       type: 'category',

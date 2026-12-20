@@ -14,6 +14,8 @@ export { default as RadioDialog } from './RadioDialog';
 export type { RadioDialogProps, RadioDialogOption } from './RadioDialog';
 export { default as CheckBoxDialog } from './CheckBoxDialog';
 export type { CheckBoxDialogProps, CheckBoxDialogOption } from './CheckBoxDialog';
+export { default as InfoModal } from './InfoModal';
+export type { InfoModalProps, InfoModalAnchorPoint } from './InfoModal';
 export { default as Divider } from './Divider';
 export type { DividerProps } from './Divider';
 export { default as Icon, registerIconFamily, hasIconFamily } from './Icon';

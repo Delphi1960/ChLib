@@ -58,6 +58,7 @@ const ALL_COMPONENTS = [
   { name: 'Icon', desc: 'Векторные иконки и реестр семейств', to: '/docs/icon', icon: 'emoticon-outline' },
   { name: 'ImageBackground', desc: 'Фоновое изображение с вуалью overlayColor', to: '/docs/image-background', icon: 'image-outline' },
   { name: 'ImageZoomViewer', desc: 'Галерея с pinch-to-zoom и двойным тапом', to: '/docs/image-zoom-viewer', icon: 'magnify-plus-outline' },
+  { name: 'InfoModal', desc: 'Информационное окно от якоря или точки нажатия', to: '/docs/info-modal', icon: 'information-outline' },
   { name: 'Input', desc: 'Поле ввода с лейблом, ошибкой и очисткой', to: '/docs/input', icon: 'form-textbox' },
   { name: 'LinearGradient', desc: 'Нативный линейный градиент без зависимостей', to: '/docs/linear-gradient', icon: 'gradient-horizontal' },
   { name: 'List', desc: 'Списки, строки и аккордеоны', to: '/docs/list', icon: 'format-list-bulleted' },
