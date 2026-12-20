@@ -256,7 +256,9 @@ const [bookStatus, setBookStatus] = useState<'new' | 'open' | 'done'>('new');
 | `destructive` | `boolean` | `false` | Выделяет пункт цветом ошибки. |
 | `disabled` | `boolean` | `false` | Отключает пункт меню. |
 | `closeOnPress` | `boolean` | `true` | Автоматически закрывать меню при нажатии. |
-| `showDivider` | `boolean` | `false` | Показывает разделитель под пунктом. |
+| `showDivider` | `boolean` | `false` | Показывает разделитель под пунктом (ширина `'95%'`). |
+| `dividerThickness` | `number` | `StyleSheet.hairlineWidth` | Толщина линии разделителя (при `showDivider={true}`). |
+| `dividerColor` | `string` | `theme.colors.divider` | Цвет линии разделителя (при `showDivider={true}`). |
 
 ### `Menu.Group`
 

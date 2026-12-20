@@ -58,8 +58,8 @@ import { Divider } from 'cherrylib-react-native';
 | `textColor` | `string` | `theme.colors.text` | Цвет текста `title`. |
 | `thickness` | `number` | `StyleSheet.hairlineWidth` | Толщина линии в пикселях. |
 | `vertical` | `boolean` | `false` | Вертикальная ориентация. |
-| `width` | `DimensionValue` | `'100%'` *(или `thickness`)* | Ширина разделителя. |
-| `height` | `DimensionValue` | `thickness` *(или `'100%'`)* | Высота разделителя. |
-| `position` | `'left' \| 'center' \| 'right'` | `'center'` | Выравнивание контейнера (`alignSelf`). |
+| `width` | `DimensionValue` | `stretch` *(или `thickness`)* | Ширина разделителя. В горизонтальном режиме по умолчанию растягивается по родителю (`alignSelf: 'stretch'`). |
+| `height` | `DimensionValue` | `thickness` *(или `stretch`)* | Высота разделителя. В вертикальном режиме по умолчанию растягивается по родителю (`alignSelf: 'stretch'`). |
+| `position` | `'left' \| 'center' \| 'right'` | `'center'` | Выравнивание контейнера (`alignSelf`), когда задан явный размер (`width` / `height`). |
 | `textPosition` | `'left' \| 'center' \| 'right'` | `'center'` | Расположение текста `title` вдоль линии. |
 | `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |
