@@ -10,6 +10,13 @@ import { ViewStyle, TextStyle, GestureResponderEvent, StyleProp, ImageSourceProp
  */
 export type ButtonMode = "text" | "outlined" | "standart" | "icon" | "image";
 /**
+ * Размер кнопки.
+ * - `'small'` — компактная кнопка для рядов на узких экранах
+ * - `'medium'` — стандартный размер (по умолчанию)
+ * - `'large'` — крупная акцентная кнопка
+ */
+export type ButtonSize = "small" | "medium" | "large";
+/**
  * Пропсы компонента Button.
  */
 export interface ButtonProps {
@@ -49,6 +56,8 @@ export interface ButtonProps {
     styleDisabled?: StyleProp<ViewStyle>;
     /** Режим отображения кнопки. @default 'standart' */
     mode?: ButtonMode;
+    /** Размер кнопки (`'small'` | `'medium'` | `'large'`). @default 'medium' */
+    size?: ButtonSize;
     /** Описание для скринридеров (TalkBack / VoiceOver). */
     accessibilityLabel?: string;
     /** Идентификатор для автоматизированного тестирования. */
@@ -58,6 +67,6 @@ export interface ButtonProps {
  * Универсальный компонент кнопки с поддержкой 5 режимов (`standart`, `outlined`, `text`, `icon`, `image`),
  * иконок, изображений, состояния загрузки (`loading`) и автоматической адаптацией к теме.
  */
-declare function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, isActive, iconName, iconFamily, iconSize, iconColor, imageSource, imageStyle, iconPosition, disabled, loading, styleDisabled, mode, accessibilityLabel, testID, }: ButtonProps): React.JSX.Element;
+declare function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, isActive, iconName, iconFamily, iconSize, iconColor, imageSource, imageStyle, iconPosition, disabled, loading, styleDisabled, mode, size, accessibilityLabel, testID, }: ButtonProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof Button>;
 export default _default;

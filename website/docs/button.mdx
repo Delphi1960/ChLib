@@ -7,6 +7,7 @@ description: Универсальная кнопка с 5 режимами от�
 import {
   ButtonModesExample,
   ButtonIconsExample,
+  ButtonSizesExample,
   ButtonStatesExample,
 } from '@site/src/components/ButtonDemo';
 
@@ -101,6 +102,26 @@ const styles = StyleSheet.create({
 
 ```
 
+## Размеры (`size`)
+
+Компактный размер `size="small"` уменьшает внутренние отступы (`paddingHorizontal: 8`, `paddingVertical: 5`), минимальную ширину и шрифт — удобно, когда на экране телефона нужно разместить 3–4 кнопки в один ряд. Проп `size` также работает на уровне [`ButtonGroup`](./button-group).
+
+<ButtonSizesExample />
+
+```tsx
+<Button title="Small" size="small" onPress={() => {}} />
+<Button title="Medium" size="medium" onPress={() => {}} />
+<Button title="Large" size="large" onPress={() => {}} />
+
+{/* Компактный ряд из 4 кнопок */}
+<View style={{ flexDirection: 'row', gap: 6 }}>
+  <Button title="Сегодня" size="small" isActive onPress={() => {}} />
+  <Button title="10 дней" size="small" onPress={() => {}} />
+  <Button title="Прогноз" size="small" onPress={() => {}} />
+  <Button title="График" size="small" onPress={() => {}} />
+</View>
+```
+
 ## Состояния (`loading`, `isActive`, `disabled`)
 
 <ButtonStatesExample />
@@ -117,6 +138,7 @@ const styles = StyleSheet.create({
 | --- | --- | --- | --- |
 | `title` | `string` | `undefined` | Текст на кнопке. |
 | `mode` | `'standart' \| 'outlined' \| 'text' \| 'icon' \| 'image'` | `'standart'` | Режим отображения кнопки. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Размер кнопки (`small` — компактная для рядов на узких экранах). |
 | `onPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик нажатия. |
 | `onLongPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчик долгого нажатия. |
 | `isActive` | `boolean` | `false` | Выделяет кнопку активным цветом фона из темы. |

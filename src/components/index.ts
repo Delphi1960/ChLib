@@ -1,5 +1,5 @@
 export { default as Button } from './Button';
-export type { ButtonProps, ButtonMode } from './Button';
+export type { ButtonProps, ButtonMode, ButtonSize } from './Button';
 export { default as ActivityIndicator } from './ActivityIndicator';
 export type { ActivityIndicatorProps, ActivityIndicatorSize } from './ActivityIndicator';
 export { default as ButtonGroup } from './ButtonGroup';

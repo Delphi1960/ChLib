@@ -66,6 +66,26 @@ export function ButtonIconsExample() {
   );
 }
 
+export function ButtonSizesExample() {
+  return (
+    <LivePreview>
+      <View style={styles.col}>
+        <View style={styles.row}>
+          <Button title="Small" size="small" onPress={() => { }} />
+          <Button title="Medium" size="medium" onPress={() => { }} />
+          <Button title="Large" size="large" onPress={() => { }} />
+        </View>
+        <View style={[styles.row, { gap: 6 }]}>
+          <Button title="Сегодня" size="small" isActive onPress={() => { }} />
+          <Button title="10 дней" size="small" onPress={() => { }} />
+          <Button title="Прогноз" size="small" onPress={() => { }} />
+          <Button title="График" size="small" onPress={() => { }} />
+        </View>
+      </View>
+    </LivePreview>
+  );
+}
+
 export function ButtonStatesExample() {
   const [loading, setLoading] = useState(false);
 
@@ -86,6 +106,11 @@ export function ButtonStatesExample() {
 }
 
 const styles = StyleSheet.create({
+  col: {
+    width: '100%',
+    gap: 12,
+    alignItems: 'center',
+  },
   row: {
     width: '100%',
     flexDirection: 'row',

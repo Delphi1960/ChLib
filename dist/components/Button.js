@@ -7,28 +7,37 @@ import { useTheme } from "../theme/chlibTheme";
 /**
  * Вычисляет размер иконки/картинки по умолчанию в зависимости от режима кнопки.
  */
-function getDefaultIconSize(mode) {
-    switch (mode) {
-        case "text":
-            return 18;
-        case "outlined":
-            return 20;
-        case "standart":
-            return 22;
-        case "icon":
-            return 40;
-        default:
-            return 20;
+function getDefaultIconSize(mode, size) {
+    if (mode === "icon") {
+        return size === "small" ? 28 : size === "large" ? 48 : 40;
     }
+    const base = mode === "text" ? 18 : mode === "outlined" ? 20 : mode === "standart" ? 22 : 20;
+    if (size === "small")
+        return Math.max(14, base - 4);
+    if (size === "large")
+        return base + 2;
+    return base;
 }
 /**
  * Универсальный компонент кнопки с поддержкой 5 режимов (`standart`, `outlined`, `text`, `icon`, `image`),
  * иконок, изображений, состояния загрузки (`loading`) и автоматической адаптацией к теме.
  */
-function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, imageStyle, iconPosition = "left", disabled = false, loading = false, styleDisabled, mode = "standart", accessibilityLabel, testID, }) {
+function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, isActive = false, iconName, iconFamily, iconSize, iconColor, imageSource, imageStyle, iconPosition = "left", disabled = false, loading = false, styleDisabled, mode = "standart", size = "medium", accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const isDisabled = disabled || loading;
-    const finalSize = iconSize ?? getDefaultIconSize(mode);
+    const finalSize = iconSize ?? getDefaultIconSize(mode, size);
+    const sizeContainerStyle = mode === "icon"
+        ? undefined
+        : size === "small"
+            ? styles.sizeSmall
+            : size === "large"
+                ? styles.sizeLarge
+                : undefined;
+    const sizeTextStyle = size === "small"
+        ? styles.textSmall
+        : size === "large"
+            ? styles.textLarge
+            : undefined;
     // Цвет текста и иконки по умолчанию зависит от режима кнопки
     const defaultContentColor = mode === "standart"
         ? theme.colors.button.containedTextColor
@@ -101,6 +110,7 @@ function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, is
     };
     return (_jsxs(Pressable, { testID: testID, onPress: onPress, onLongPress: onLongPress, disabled: isDisabled, accessibilityRole: "button", accessibilityLabel: accessibilityLabel ?? title, accessibilityState: { disabled: isDisabled, busy: loading }, style: ({ pressed }) => [
             styles.baseButton,
+            sizeContainerStyle,
             modeStyle,
             isActive && { backgroundColor: theme.colors.button.activeBackground },
             buttonStyle,
@@ -115,6 +125,7 @@ function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, is
                     imageStyle,
                 ] })), iconPosition === "left" && renderVisualElement("left"), title ? (_jsx(Text, { style: [
                     styles.buttonText,
+                    sizeTextStyle,
                     { color: disabled ? disabledContentColor : defaultContentColor },
                     textStyle,
                     disabled && { color: disabledContentColor },
@@ -124,12 +135,26 @@ const styles = StyleSheet.create({
     baseButton: {
         borderRadius: 8,
         paddingVertical: 8,
-        paddingHorizontal: 14,
+        paddingHorizontal: 12,
         alignItems: "center",
         justifyContent: "center",
         minHeight: 40,
-        minWidth: 50,
+        minWidth: 44,
         flexDirection: "row",
+    },
+    sizeSmall: {
+        borderRadius: 6,
+        paddingVertical: 5,
+        paddingHorizontal: 8,
+        minHeight: 32,
+        minWidth: 36,
+    },
+    sizeLarge: {
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 18,
+        minHeight: 48,
+        minWidth: 64,
     },
     textButton: {
         backgroundColor: "transparent",
@@ -164,6 +189,12 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
         textAlign: "center",
+    },
+    textSmall: {
+        fontSize: 13,
+    },
+    textLarge: {
+        fontSize: 17,
     },
     defaultImage: {
         resizeMode: "contain",
