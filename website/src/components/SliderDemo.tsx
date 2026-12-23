@@ -37,6 +37,38 @@ export function BasicSliderExample() {
   );
 }
 
+export function GradientScaleSliderExample() {
+  const [val, setVal] = useState(86);
+
+  return (
+    <LivePreview
+      minHeight={130}
+      title="Градиент, шкала с мелкими делениями и tooltip"
+      description="Крупные и мелкие риски под треком, градиентная заливка (fillGradient), точка в ползунке (thumbDotColor) и всплывающий пузырь значения."
+    >
+      <View style={styles.sliderContainer}>
+        <Slider
+          min={0}
+          max={100}
+          step={1}
+          value={val}
+          onChange={setVal}
+          trackHeight={12}
+          thumbSize={26}
+          thumbColor="#FFFFFF"
+          thumbDotColor="#E07A5F"
+          fillGradient={['#4FB3D9', '#8A9A9B', '#E07A5F']}
+          showValueTooltip="always"
+          formatValue={(v) => `${Math.round(v)} %`}
+          showScale
+          tickCount={5}
+          minorTicks={4}
+        />
+      </View>
+    </LivePreview>
+  );
+}
+
 export function ScaleSliderExample() {
   const [val, setVal] = useState(50);
 

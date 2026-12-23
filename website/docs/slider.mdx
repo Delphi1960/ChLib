@@ -6,6 +6,7 @@ description: Многослойный слайдер с шагом, шкалой
 
 import {
   BasicSliderExample,
+  GradientScaleSliderExample,
   ScaleSliderExample,
   CustomThumbSliderExample,
   FractionalStepSliderExample,
@@ -40,6 +41,32 @@ const [val, setVal] = useState(40);
   disabled={true}
   activeColor="#9E9E9E"
   thumbColor="#757575"
+/>
+```
+
+## Градиентная заливка, шкала и всплывающий tooltip
+
+Новая шкала располагается под треком и включает крупные деления с подписями (`tickCount`) и мелкие промежуточные риски (`minorTicks`). Можно дополнительно включить всплывающий пузырь значения (`showValueTooltip`), градиентную заливку (`fillGradient`) и цветную точку в центре ползунка (`thumbDotColor`).
+
+<GradientScaleSliderExample />
+
+```tsx
+<Slider
+  min={0}
+  max={100}
+  step={1}
+  value={val}
+  onChange={setVal}
+  trackHeight={12}
+  thumbSize={26}
+  thumbColor="#FFFFFF"
+  thumbDotColor="#E07A5F"
+  fillGradient={['#4FB3D9', '#8A9A9B', '#E07A5F']}
+  showValueTooltip="always"
+  formatValue={(v) => `${Math.round(v)} %`}
+  showScale
+  tickCount={5}
+  minorTicks={4}
 />
 ```
 
@@ -129,17 +156,22 @@ import gothikSlider from '../assets/gothikSlider.png';
 | `onChangeEnd` / `onFinish` | `(val: number) => void` | `undefined` | Вызывается после завершения перетаскивания. |
 | `onStart` | `(val: number) => void` | `undefined` | Вызывается в начале перетаскивания. |
 | `showCurrentValue` | `boolean` | `false` | Показывать текущее значение под слайдером. |
-| `formatValue` | `(progress: number) => string` | `undefined` | Форматирование подписи значения. |
-| `showScale` | `boolean` | `false` | Показывать шкалу с делениями над слайдером. |
-| `tickCount` | `number` | `5` | Количество делений на шкале. |
+| `showValueTooltip` | `'never' \| 'dragging' \| 'always' \| boolean` | `'never'` | Всплывающий пузырь значения прямо над ползунком. |
+| `tooltipBackgroundColor` / `tooltipTextColor` | `string` | *из темы* | Цвет фона и текста всплывающего пузыря значения. |
+| `formatValue` | `(progress: number) => string` | `undefined` | Форматирование подписи значения (и tooltip). |
+| `showScale` | `boolean` | `false` | Показывать шкалу с делениями под слайдером. |
+| `tickCount` / `minorTicks` | `number` | `5` / `4` | Основные деления с подписями и мелкие риски между ними (`0` — скрыть). |
+| `highlightPassedTicks` | `boolean` | `false` | Подсвечивать пройденные деления шкалы цветом `activeColor`. |
+| `scaleTickColor` / `scaleMinorTickColor` / `scaleTextStyle` | `string` / `StyleProp<TextStyle>` | *из темы* | Цвета крупных/мелких рисок и стили подписей шкалы. |
 | `formatScale` | `(progress: number) => string` | `undefined` | Форматирование подписей шкалы. |
 | `trackHeight` | `number` | `10` | Общая высота трека в пикселях. |
 | `fillHeight` | `number` | `trackHeight` | Высота активной полосы заливки. |
 | `thumbSize` | `number` | `25` | Диаметр ползунка в пикселях. |
 | `activeColor` | `string` | *из темы* | Цвет активной части трека. |
+| `fillGradient` | `string[]` | `undefined` | Опциональная градиентная заливка активной части трека (массив из 2+ цветов). |
 | `inactiveColor` | `string` | *из темы* | Цвет фона трека. |
 | `overlayColor` | `string` | `'transparent'` | Цвет вуали справа от ползунка. |
-| `thumbColor` | `string` | *из темы* | Цвет ползунка. |
+| `thumbColor` / `thumbDotColor` | `string` | *из темы* / `undefined` | Цвет ползунка и опциональной центральной точки внутри него. |
 | `trackPaddingLeft` / `trackPaddingRight` | `number` | `0` | Боковые отступы трека для рамки. |
 | `trackImage` / `thumbImage` | `ImageSourcePropType` | `undefined` | Изображения трека и ползунка. |
 | `style` / `trackStyle` / `fillStyle` / `thumbStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера, трека, заливки и ползунка. |

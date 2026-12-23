@@ -13,6 +13,7 @@ import {
   ImageStyle,
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
+import LinearGradient from "./LinearGradient";
 
 /**
  * Пропсы компонента Slider.
@@ -97,6 +98,12 @@ export interface SliderProps {
   activeColor?: string;
 
   /**
+   * Опциональная градиентная заливка активной части трека (массив из 2+ цветов, например `['#38BDF8', '#E07A5F']`).
+   * Градиент закреплён по ширине трека и плавно раскрывается по мере движения ползунка.
+   */
+  fillGradient?: string[];
+
+  /**
    * Цвет неактивной части трека (ФОН всего компонента).
    * Отрисовывается на Слое 1 (самый нижний).
    */
@@ -116,6 +123,11 @@ export interface SliderProps {
    * Если задан `thumbImage`, по умолчанию становится `'transparent'`.
    */
   thumbColor?: string;
+
+  /**
+   * Цвет центральной точки внутри ползунка (если не используется `thumbImage`).
+   */
+  thumbDotColor?: string;
 
   // --- РАЗМЕРЫ ---
 
@@ -158,10 +170,45 @@ export interface SliderProps {
 
   /** Показывать ли текущее значение текстом под слайдером. @default false */
   showCurrentValue?: boolean;
-  /** Показывать ли шкалу с делениями над слайдером. @default false */
+
+  /**
+   * Показывать всплывающий пузырь (tooltip) с текущим значением прямо над ползунком:
+   * - `'never'` / `false` — не показывать (по умолчанию)
+   * - `'dragging'` — показывать только во время перетаскивания
+   * - `'always'` / `true` — показывать всегда
+   * @default 'never'
+   */
+  showValueTooltip?: "never" | "dragging" | "always" | boolean;
+
+  /** Цвет фона всплывающего пузыря значения (`showValueTooltip`). */
+  tooltipBackgroundColor?: string;
+
+  /** Цвет текста всплывающего пузыря значения (`showValueTooltip`). */
+  tooltipTextColor?: string;
+
+  /** Дополнительные стили всплывающего пузыря значения. */
+  tooltipStyle?: StyleProp<ViewStyle>;
+
+  /** Показывать ли шкалу с делениями под слайдером. @default false */
   showScale?: boolean;
-  /** Количество делений на шкале. @default 5 */
+
+  /** Количество основных (крупных) делений с подписями на шкале. @default 5 */
   tickCount?: number;
+
+  /** Количество мелких промежуточных делений между соседними крупными делениями (`0` — скрыть). @default 4 */
+  minorTicks?: number;
+
+  /** Подсвечивать пройденные деления шкалы цветом `activeColor`. @default false */
+  highlightPassedTicks?: boolean;
+
+  /** Цвет основных (крупных) рисок шкалы. */
+  scaleTickColor?: string;
+
+  /** Цвет мелких промежуточных рисок шкалы. */
+  scaleMinorTickColor?: string;
+
+  /** Стили подписей чисел на шкале. */
+  scaleTextStyle?: StyleProp<TextStyle>;
 
   /** Стиль для активной части трека (заливки). */
   fillStyle?: StyleProp<ViewStyle>;
@@ -198,7 +245,18 @@ function roundToStepPrecision(val: number, step: number): number {
 }
 
 /**
+ * Аккуратно форматирует число: целые без `.0`, дробные без лишних хвостовых нулей.
+ */
+function formatNumberClean(val: number): string {
+  if (Math.abs(val - Math.round(val)) < 1e-6) {
+    return String(Math.round(val));
+  }
+  return String(Number(val.toFixed(2)));
+}
+
+/**
  * Многослойный настраиваемый слайдер с поддержкой шага (`step`), шкалы (`showScale`),
+ * всплывающего пузыря значения (`showValueTooltip`), градиентной заливки (`fillGradient`),
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
@@ -215,9 +273,11 @@ function Slider({
   onStart,
   onFinish,
   activeColor,
+  fillGradient,
   inactiveColor,
   overlayColor,
   thumbColor,
+  thumbDotColor,
   thumbSize = 25,
   trackHeight = 10,
   fillHeight,
@@ -226,8 +286,17 @@ function Slider({
   thumbImage,
   thumbImageStyle,
   showCurrentValue = false,
+  showValueTooltip = "never",
+  tooltipBackgroundColor,
+  tooltipTextColor,
+  tooltipStyle,
   showScale = false,
   tickCount = 5,
+  minorTicks = 4,
+  highlightPassedTicks = false,
+  scaleTickColor,
+  scaleMinorTickColor,
+  scaleTextStyle,
   valueTextStyle,
   style,
   fillStyle,
@@ -239,8 +308,11 @@ function Slider({
   testID,
 }: SliderProps) {
   const { theme } = useTheme();
+  const isDark = theme.mode === "dark";
   const [sliderWidth, setSliderWidth] = useState(0);
   const [internalValue, setInternalValue] = useState(value);
+  const [isDragging, setIsDragging] = useState(false);
+  const [tooltipWidth, setTooltipWidth] = useState(48);
 
   // Ref для актуального значения, контейнера трека и коллбеков
   const trackRef = useRef<React.ComponentRef<typeof View>>(null);
@@ -344,6 +416,7 @@ function Slider({
 
         onPanResponderGrant: (e) => {
           if (disabled) return;
+          setIsDragging(true);
           const touchPageX = e.nativeEvent.pageX;
           const touchLocationX = e.nativeEvent.locationX;
 
@@ -370,12 +443,14 @@ function Slider({
         },
         onPanResponderRelease: () => {
           if (disabled) return;
+          setIsDragging(false);
           const finalVal = currentValueRef.current;
           callbacksRef.current.onFinish?.(finalVal);
           callbacksRef.current.onChangeEnd?.(finalVal);
         },
         onPanResponderTerminate: () => {
           if (disabled) return;
+          setIsDragging(false);
           const finalVal = currentValueRef.current;
           callbacksRef.current.onFinish?.(finalVal);
           callbacksRef.current.onChangeEnd?.(finalVal);
@@ -384,23 +459,63 @@ function Slider({
     [disabled, updateValueFromPosition]
   );
 
-  // Деления шкалы (тики)
-  const ticks = useMemo(() => {
-    const arr: number[] = [];
+  // Основные и промежуточные деления шкалы
+  const { majorTicks, minorTickPositions } = useMemo(() => {
+    const majors: number[] = [];
+    const minors: number[] = [];
     const range = max - min;
     if (showScale && range > 0) {
       if (tickCount > 1) {
+        const majorStep = range / (tickCount - 1);
         for (let i = 0; i < tickCount; i++) {
-          arr.push(min + (i * range) / (tickCount - 1));
+          const val = min + i * majorStep;
+          majors.push(val);
+          if (i < tickCount - 1 && minorTicks > 0) {
+            const subStep = majorStep / (minorTicks + 1);
+            for (let m = 1; m <= minorTicks; m++) {
+              minors.push(val + m * subStep);
+            }
+          }
         }
       } else {
-        arr.push(min);
+        majors.push(min);
       }
     }
-    return arr;
-  }, [min, max, tickCount, showScale]);
+    return { majorTicks: majors, minorTickPositions: minors };
+  }, [min, max, tickCount, minorTicks, showScale]);
 
   const trackRadius = trackImage ? 0 : trackHeight / 2;
+  const activeFillWidth = Math.max(0, thumbCenter - trackPaddingLeft);
+  const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
+
+  const isTooltipVisible =
+    showValueTooltip === true ||
+    showValueTooltip === "always" ||
+    (showValueTooltip === "dragging" && isDragging);
+
+  const reserveTooltipSpace =
+    showValueTooltip === true ||
+    showValueTooltip === "always" ||
+    showValueTooltip === "dragging";
+
+  const resolvedTooltipBg =
+    tooltipBackgroundColor ?? (isDark ? "#1E2433" : "#1F2937");
+  const resolvedTooltipText = tooltipTextColor ?? "#FFFFFF";
+  const resolvedMajorTickColor =
+    scaleTickColor ?? (isDark ? "#94A3B8" : "#64748B");
+  const resolvedMinorTickColor =
+    scaleMinorTickColor ?? (isDark ? "#475569" : "#CBD5E1");
+
+  const tooltipLeft = Math.max(
+    0,
+    Math.min(
+      thumbCenter - tooltipWidth / 2,
+      Math.max(0, sliderWidth - tooltipWidth)
+    )
+  );
+  const formattedTooltip = formatValue
+    ? formatValue(internalValue)
+    : formatNumberClean(internalValue);
 
   return (
     <View
@@ -412,12 +527,53 @@ function Slider({
       accessibilityState={{ disabled }}
       style={[styles.container, disabled && styles.disabled, style]}
     >
+      {/* --- ВСПЛЫВАЮЩИЙ ПУЗЫРЬ ЗНАЧЕНИЯ (TOOLTIP) --- */}
+      {reserveTooltipSpace ? (
+        <View style={styles.tooltipTrack} pointerEvents="none">
+          {isTooltipVisible && sliderWidth > 0 ? (
+            <View
+              onLayout={(e) => {
+                const w = e.nativeEvent.layout.width;
+                if (w > 0 && Math.abs(w - tooltipWidth) > 1) {
+                  setTooltipWidth(w);
+                }
+              }}
+              style={[styles.tooltipAnchor, { left: tooltipLeft }]}
+            >
+              <View
+                style={[
+                  styles.tooltipBubble,
+                  {
+                    backgroundColor: resolvedTooltipBg,
+                    borderColor: isDark ? "#334155" : "transparent",
+                  },
+                  tooltipStyle,
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[styles.tooltipText, { color: resolvedTooltipText }]}
+                >
+                  {formattedTooltip}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.tooltipArrow,
+                  { borderTopColor: resolvedTooltipBg },
+                ]}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
       <View
         ref={trackRef}
         collapsable={false}
         style={[
           styles.trackContainer,
-          { height: Math.max(30, trackHeight) },
+          { height: Math.max(30, trackHeight, tHeight) },
         ]}
         onLayout={handleLayout}
         {...panResponder.panHandlers}
@@ -439,22 +595,47 @@ function Slider({
           ]}
         />
 
-        {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ (Средний) --- */}
-        <View
-          pointerEvents="none"
-          style={[
-            styles.trackLayer,
-            {
-              left: trackPaddingLeft,
-              width: Math.max(0, thumbCenter - trackPaddingLeft),
-              backgroundColor: finalActiveColor,
-              height: fHeight,
-              borderRadius: fHeight / 2,
-              marginTop: -fHeight / 2,
-            },
-            fillStyle,
-          ]}
-        />
+        {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ ИЛИ ГРАДИЕНТ (Средний) --- */}
+        {useGradient ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.trackLayer,
+              {
+                left: trackPaddingLeft,
+                width: activeFillWidth,
+                height: fHeight,
+                borderRadius: fHeight / 2,
+                marginTop: -fHeight / 2,
+                overflow: "hidden",
+              },
+              fillStyle,
+            ]}
+          >
+            <LinearGradient
+              colors={fillGradient!}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{ width: effectiveWidth, height: fHeight }}
+            />
+          </View>
+        ) : (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.trackLayer,
+              {
+                left: trackPaddingLeft,
+                width: activeFillWidth,
+                backgroundColor: finalActiveColor,
+                height: fHeight,
+                borderRadius: fHeight / 2,
+                marginTop: -fHeight / 2,
+              },
+              fillStyle,
+            ]}
+          />
+        )}
 
         {/* --- СЛОЙ 3: КАРТИНКА (Верхний, текстура/рамка) --- */}
         {trackImage ? (
@@ -493,38 +674,6 @@ function Slider({
           />
         ) : null}
 
-        {/* --- ШКАЛА --- */}
-        {showScale && sliderWidth > 0 ? (
-          <View pointerEvents="none" style={styles.scaleAbsoluteContainer}>
-            {ticks.map((tick, i) => {
-              const pos =
-                trackPaddingLeft +
-                ((tick - min) / (max - min)) * effectiveWidth;
-              return (
-                <View
-                  key={i}
-                  style={[
-                    styles.scaleItemAbsolute,
-                    { width: 50, left: pos - 25 },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.tickCentered,
-                      { backgroundColor: theme.colors.text },
-                    ]}
-                  />
-                  <Text
-                    style={[styles.scaleText, { color: theme.colors.text }]}
-                  >
-                    {formatScale ? formatScale(tick) : tick.toFixed(1)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        ) : null}
-
         {/* --- ПОЛЗУНОК --- */}
         <View
           pointerEvents="none"
@@ -548,21 +697,115 @@ function Slider({
               style={[styles.thumbImage, thumbImageStyle]}
               resizeMode="contain"
             />
+          ) : thumbDotColor ? (
+            <View
+              style={{
+                width: Math.max(6, Math.round(tWidth * 0.36)),
+                height: Math.max(6, Math.round(tHeight * 0.36)),
+                borderRadius: Math.round(tWidth * 0.18),
+                backgroundColor: thumbDotColor,
+              }}
+            />
           ) : null}
         </View>
       </View>
 
+      {/* --- ШКАЛА ПОД ТРЕКОМ (КРУПНЫЕ + МЕЛКИЕ ДЕЛЕНИЯ И ПОДПИСИ) --- */}
+      {showScale && sliderWidth > 0 ? (
+        <View pointerEvents="none" style={styles.scaleContainer}>
+          {/* Полоса рисок */}
+          <View style={styles.ticksRow}>
+            {minorTickPositions.map((tickVal, idx) => {
+              const ratio = (tickVal - min) / (max - min);
+              const pos = trackPaddingLeft + ratio * effectiveWidth;
+              const passed = highlightPassedTicks && tickVal <= internalValue;
+              return (
+                <View
+                  key={`minor-${idx}`}
+                  style={[
+                    styles.minorTick,
+                    {
+                      left: pos - 0.75,
+                      backgroundColor: passed
+                        ? finalActiveColor
+                        : resolvedMinorTickColor,
+                    },
+                  ]}
+                />
+              );
+            })}
+
+            {majorTicks.map((tickVal, idx) => {
+              const ratio = (tickVal - min) / (max - min);
+              const pos = trackPaddingLeft + ratio * effectiveWidth;
+              const passed = highlightPassedTicks && tickVal <= internalValue;
+              return (
+                <View
+                  key={`major-${idx}`}
+                  style={[
+                    styles.majorTick,
+                    {
+                      left: pos - 1.5,
+                      backgroundColor: passed
+                        ? finalActiveColor
+                        : resolvedMajorTickColor,
+                    },
+                  ]}
+                />
+              );
+            })}
+          </View>
+
+          {/* Полоса подписей (крайние не обрезаются) */}
+          <View style={styles.labelsRow}>
+            {majorTicks.map((tickVal, idx) => {
+              const isFirst = idx === 0;
+              const isLast = idx === majorTicks.length - 1;
+              const ratio = (tickVal - min) / (max - min);
+              const pos = trackPaddingLeft + ratio * effectiveWidth;
+              const label = formatScale
+                ? formatScale(tickVal)
+                : formatNumberClean(tickVal);
+
+              return (
+                <Text
+                  key={`label-${idx}`}
+                  numberOfLines={1}
+                  style={[
+                    styles.scaleText,
+                    { color: theme.colors.secondaryText },
+                    isFirst
+                      ? { left: Math.max(0, pos - 2), textAlign: "left" }
+                      : isLast
+                        ? {
+                            right: Math.max(0, sliderWidth - pos - 2),
+                            textAlign: "right",
+                          }
+                        : {
+                            left: pos - 28,
+                            width: 56,
+                            textAlign: "center",
+                          },
+                    scaleTextStyle,
+                  ]}
+                >
+                  {label}
+                </Text>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
       {/* --- ТЕКУЩЕЕ ЗНАЧЕНИЕ --- */}
       {showCurrentValue ? (
-        <View
-          style={showScale ? styles.valueContainerWithScale : styles.valueContainer}
-        >
+        <View style={styles.valueContainer}>
           <Text
             style={[styles.value, { color: theme.colors.text }, valueTextStyle]}
           >
             {formatValue
               ? `${formatValue(internalValue)}`
-              : internalValue.toFixed(1)}
+              : formatNumberClean(internalValue)}
           </Text>
         </View>
       ) : null}
@@ -612,35 +855,79 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   valueContainer: {
-    marginTop: -5,
-  },
-  valueContainerWithScale: {
-    marginTop: 15,
+    marginTop: 6,
   },
   value: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "600",
   },
-  scaleText: {
-    fontSize: 12,
-    fontWeight: "bold",
+  tooltipTrack: {
+    width: "100%",
+    height: 36,
+    position: "relative",
+    marginBottom: 2,
   },
-  scaleAbsoluteContainer: {
+  tooltipAnchor: {
     position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 40,
-  },
-  scaleItemAbsolute: {
-    position: "absolute",
+    bottom: 0,
     alignItems: "center",
   },
-  tickCentered: {
-    width: 2,
+  tooltipBubble: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    minWidth: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tooltipText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  tooltipArrow: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 5,
+    borderRightWidth: 5,
+    borderTopWidth: 5,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+  },
+  scaleContainer: {
+    width: "100%",
+    marginTop: 4,
+  },
+  ticksRow: {
+    width: "100%",
+    height: 12,
+    position: "relative",
+  },
+  majorTick: {
+    position: "absolute",
+    top: 0,
+    width: 3,
+    height: 10,
+    borderRadius: 1.5,
+  },
+  minorTick: {
+    position: "absolute",
+    bottom: 0,
+    width: 1.5,
+    height: 5,
+    borderRadius: 0.75,
+  },
+  labelsRow: {
+    width: "100%",
     height: 18,
-    marginBottom: 10,
-    marginTop: 2,
+    marginTop: 3,
+    position: "relative",
+  },
+  scaleText: {
+    position: "absolute",
+    top: 0,
+    fontSize: 11,
+    fontWeight: "600",
   },
 });
 

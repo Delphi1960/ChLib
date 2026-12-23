@@ -67,6 +67,11 @@ export interface SliderProps {
      */
     activeColor?: string;
     /**
+     * Опциональная градиентная заливка активной части трека (массив из 2+ цветов, например `['#38BDF8', '#E07A5F']`).
+     * Градиент закреплён по ширине трека и плавно раскрывается по мере движения ползунка.
+     */
+    fillGradient?: string[];
+    /**
      * Цвет неактивной части трека (ФОН всего компонента).
      * Отрисовывается на Слое 1 (самый нижний).
      */
@@ -84,6 +89,10 @@ export interface SliderProps {
      * Если задан `thumbImage`, по умолчанию становится `'transparent'`.
      */
     thumbColor?: string;
+    /**
+     * Цвет центральной точки внутри ползунка (если не используется `thumbImage`).
+     */
+    thumbDotColor?: string;
     /** Размер ползунка (диаметр кружка или размер картинки) в пикселях. @default 25 */
     thumbSize?: number;
     /**
@@ -114,10 +123,34 @@ export interface SliderProps {
     thumbImageStyle?: StyleProp<ImageStyle>;
     /** Показывать ли текущее значение текстом под слайдером. @default false */
     showCurrentValue?: boolean;
-    /** Показывать ли шкалу с делениями над слайдером. @default false */
+    /**
+     * Показывать всплывающий пузырь (tooltip) с текущим значением прямо над ползунком:
+     * - `'never'` / `false` — не показывать (по умолчанию)
+     * - `'dragging'` — показывать только во время перетаскивания
+     * - `'always'` / `true` — показывать всегда
+     * @default 'never'
+     */
+    showValueTooltip?: "never" | "dragging" | "always" | boolean;
+    /** Цвет фона всплывающего пузыря значения (`showValueTooltip`). */
+    tooltipBackgroundColor?: string;
+    /** Цвет текста всплывающего пузыря значения (`showValueTooltip`). */
+    tooltipTextColor?: string;
+    /** Дополнительные стили всплывающего пузыря значения. */
+    tooltipStyle?: StyleProp<ViewStyle>;
+    /** Показывать ли шкалу с делениями под слайдером. @default false */
     showScale?: boolean;
-    /** Количество делений на шкале. @default 5 */
+    /** Количество основных (крупных) делений с подписями на шкале. @default 5 */
     tickCount?: number;
+    /** Количество мелких промежуточных делений между соседними крупными делениями (`0` — скрыть). @default 4 */
+    minorTicks?: number;
+    /** Подсвечивать пройденные деления шкалы цветом `activeColor`. @default false */
+    highlightPassedTicks?: boolean;
+    /** Цвет основных (крупных) рисок шкалы. */
+    scaleTickColor?: string;
+    /** Цвет мелких промежуточных рисок шкалы. */
+    scaleMinorTickColor?: string;
+    /** Стили подписей чисел на шкале. */
+    scaleTextStyle?: StyleProp<TextStyle>;
     /** Стиль для активной части трека (заливки). */
     fillStyle?: StyleProp<ViewStyle>;
     /** Стиль для фона трека (неактивной части). */
@@ -135,9 +168,10 @@ export interface SliderProps {
 }
 /**
  * Многослойный настраиваемый слайдер с поддержкой шага (`step`), шкалы (`showScale`),
+ * всплывающего пузыря значения (`showValueTooltip`), градиентной заливки (`fillGradient`),
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
-declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, inactiveColor, overlayColor, thumbColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showScale, tickCount, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
+declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showValueTooltip, tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale, tickCount, minorTicks, highlightPassedTicks, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof Slider>;
 export default _default;
