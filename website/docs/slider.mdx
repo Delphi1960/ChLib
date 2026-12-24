@@ -109,15 +109,15 @@ import gothikSlider from '../assets/gothikSlider.png';
   onChange={setVal}
   trackImage={{ uri: gothikSlider }}
   trackHeight={70}
-  fillHeight={35}
+  fillHeight="50%"
   activeColor="#dc2626"
   inactiveColor="transparent"
   thumbImage={{ uri: scullThumb }}
   thumbSize={50}
   showCurrentValue
   formatValue={(v) => `Сложность: ${Math.round(v)}%`}
-  trackPaddingLeft={55}
-  trackPaddingRight={55}
+  trackPaddingLeft="13%"
+  trackPaddingRight="13%"
   fillStyle={{ borderRadius: 0 }}
   style={styles.sliderContainer}
 />
@@ -165,14 +165,14 @@ import gothikSlider from '../assets/gothikSlider.png';
 | `scaleTickColor` / `scaleMinorTickColor` / `scaleTextStyle` | `string` / `StyleProp<TextStyle>` | *из темы* | Цвета крупных/мелких рисок и стили подписей шкалы. |
 | `formatScale` | `(progress: number) => string` | `undefined` | Форматирование подписей шкалы. |
 | `trackHeight` | `number` | `10` | Общая высота трека в пикселях. |
-| `fillHeight` | `number` | `trackHeight` | Высота активной полосы заливки. |
+| `fillHeight` | `SliderSizeValue` (`number \| '%'`) | `trackHeight` | Высота активной полосы заливки в пикселях или `%` от `trackHeight`. |
 | `thumbSize` | `number` | `25` | Диаметр ползунка в пикселях. |
 | `activeColor` | `string` | *из темы* | Цвет активной части трека. |
 | `fillGradient` | `string[]` | `undefined` | Опциональная градиентная заливка активной части трека (массив из 2+ цветов). |
 | `inactiveColor` | `string` | *из темы* | Цвет фона трека. |
 | `overlayColor` | `string` | `'transparent'` | Цвет вуали справа от ползунка. |
 | `thumbColor` / `thumbDotColor` | `string` | *из темы* / `undefined` | Цвет ползунка и опциональной центральной точки внутри него. |
-| `trackPaddingLeft` / `trackPaddingRight` | `number` | `0` | Боковые отступы трека для рамки. |
+| `trackPaddingLeft` / `trackPaddingRight` | `SliderSizeValue` (`number \| '%'`) | `0` | Боковые отступы трека для рамки (в пикселях или `%` от ширины слайдера — адаптивно на любых экранах). |
 | `trackImage` / `thumbImage` | `ImageSourcePropType` | `undefined` | Изображения трека и ползунка. |
 | `style` / `trackStyle` / `fillStyle` / `thumbStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили контейнера, трека, заливки и ползунка. |
 | `valueTextStyle` | `StyleProp<TextStyle>` | `undefined` | Стили текста значения. |

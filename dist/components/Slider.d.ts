@@ -1,6 +1,10 @@
 import React from "react";
 import { StyleProp, ViewStyle, TextStyle, ImageSourcePropType, ImageStyle } from "react-native";
 /**
+ * Значение размера или отступа в пикселях либо в процентах от базового размера (например, `45` или `'13%'`).
+ */
+export type SliderSizeValue = number | `${number}%`;
+/**
  * Пропсы компонента Slider.
  */
 export interface SliderProps {
@@ -57,10 +61,18 @@ export interface SliderProps {
     onStart?: (val: number) => void;
     /** Вызывается при завершении перетаскивания (аналог `onChangeEnd`). */
     onFinish?: (val: number) => void;
-    /** Отступ слева для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
-    trackPaddingLeft?: number;
-    /** Отступ справа для трека в пикселях (полезно, если `trackImage` имеет рамку). @default 0 */
-    trackPaddingRight?: number;
+    /**
+     * Отступ слева для трека в пикселях или процентах от ширины слайдера
+     * (например, `45` или `'13%'` — удобно для `trackImage` с рамкой на любых экранах).
+     * @default 0
+     */
+    trackPaddingLeft?: SliderSizeValue;
+    /**
+     * Отступ справа для трека в пикселях или процентах от ширины слайдера
+     * (например, `45` или `'13%'` — удобно для `trackImage` с рамкой на любых экранах).
+     * @default 0
+     */
+    trackPaddingRight?: SliderSizeValue;
     /**
      * Цвет активной части трека (СЛЕВА от ползунка).
      * Отрисовывается на Слое 2 (под картинкой, но поверх фона).
@@ -101,12 +113,12 @@ export interface SliderProps {
      */
     trackHeight?: number;
     /**
-     * Высота активной линии заливки (слева).
+     * Высота активной линии заливки (слева) в пикселях или процентах от `trackHeight` (например, `8` или `'50%'`).
      * - Если не задано: равна `trackHeight`.
      * - Если меньше `trackHeight`: полоса будет тоньше и автоматически отцентрована по вертикали.
      * Полезно для эффекта "жидкости внутри трубки" или тонкого прогресса внутри толстой рамки.
      */
-    fillHeight?: number;
+    fillHeight?: SliderSizeValue;
     /**
      * Изображение всего трека (рамка, текстура, градиент).
      * Лежит на Слое 3 (поверх цветов, но под вуалью).

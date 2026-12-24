@@ -37,7 +37,7 @@ export type { InputProps } from './Input';
 export { default as ProgressBar } from './ProgressBar';
 export type { ProgressBarProps } from './ProgressBar';
 export { default as Slider } from './Slider';
-export type { SliderProps } from './Slider';
+export type { SliderProps, SliderSizeValue } from './Slider';
 export { default as Badge } from './Badge';
 export type { BadgeProps } from './Badge';
 export { default as TextStroke } from './TextStroke';

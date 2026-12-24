@@ -16,6 +16,21 @@ function roundToStepPrecision(val, step) {
     return Number(val.toFixed(Math.min(precision, 6)));
 }
 /**
+ * Преобразует число или процентную строку (`'13%'`) в пиксели относительно `referenceSize`.
+ */
+function resolveSizeValue(value, referenceSize, fallback) {
+    if (value === undefined)
+        return fallback;
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : fallback;
+    }
+    if (typeof value === "string" && value.endsWith("%")) {
+        const pct = parseFloat(value);
+        return Number.isFinite(pct) ? (pct / 100) * referenceSize : fallback;
+    }
+    return fallback;
+}
+/**
  * Аккуратно форматирует число: целые без `.0`, дробные без лишних хвостовых нулей.
  */
 function formatNumberClean(val) {
@@ -56,7 +71,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
     const finalOverlayColor = overlayColor || "transparent";
     const sliderThumbColor = thumbColor || (thumbImage ? "transparent" : theme.colors.slider.thumbColor);
     // --- ГЕОМЕТРИЯ ---
-    const activeH = fillHeight !== undefined ? fillHeight : trackHeight;
+    const activeH = resolveSizeValue(fillHeight, trackHeight, trackHeight);
     const flatThumbStyle = (StyleSheet.flatten(thumbStyle) || {});
     const tWidth = typeof flatThumbStyle.width === "number" ? flatThumbStyle.width : thumbSize;
     const tHeight = typeof flatThumbStyle.height === "number"
@@ -64,16 +79,18 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
         : thumbSize;
     const flatFillStyle = (StyleSheet.flatten(fillStyle) || {});
     const fHeight = typeof flatFillStyle.height === "number" ? flatFillStyle.height : activeH;
+    const resolvedPaddingLeft = resolveSizeValue(trackPaddingLeft, sliderWidth, 0);
+    const resolvedPaddingRight = resolveSizeValue(trackPaddingRight, sliderWidth, 0);
     const percent = useMemo(() => {
         const range = max - min;
         if (range <= 0)
             return 0;
         return Math.min(Math.max((internalValue - min) / range, 0), 1);
     }, [internalValue, min, max]);
-    const effectiveWidth = Math.max(0, sliderWidth - trackPaddingLeft - trackPaddingRight);
+    const effectiveWidth = Math.max(0, sliderWidth - resolvedPaddingLeft - resolvedPaddingRight);
     const thumbCenter = sliderWidth > 0 && Number.isFinite(percent)
-        ? trackPaddingLeft + percent * effectiveWidth
-        : trackPaddingLeft;
+        ? resolvedPaddingLeft + percent * effectiveWidth
+        : resolvedPaddingLeft;
     const thumbLeft = thumbCenter - tWidth / 2;
     const handleLayout = (e) => {
         setSliderWidth(e.nativeEvent.layout.width);
@@ -85,7 +102,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
     };
     // Вычисление и обновление значения по координате X относительно левого края трека
     const updateValueFromPosition = useCallback((pos) => {
-        const clampedPos = Math.max(0, Math.min(pos - trackPaddingLeft, effectiveWidth));
+        const clampedPos = Math.max(0, Math.min(pos - resolvedPaddingLeft, effectiveWidth));
         const range = max - min;
         const ratio = effectiveWidth > 0 ? clampedPos / effectiveWidth : 0;
         let newValue;
@@ -101,7 +118,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
         setInternalValue(clampedValue);
         callbacksRef.current.onChange?.(clampedValue);
         return clampedValue;
-    }, [effectiveWidth, max, min, step, trackPaddingLeft]);
+    }, [effectiveWidth, max, min, step, resolvedPaddingLeft]);
     // Единый PanResponder на весь трек: обрабатывает и клик, и перетаскивание,
     // измеряет актуальную позицию trackRef при старте (корректно работает внутри TabView/ScrollView)
     const panResponder = useMemo(() => PanResponder.create({
@@ -182,7 +199,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
         return { majorTicks: majors, minorTickPositions: minors };
     }, [min, max, tickCount, minorTicks, showScale]);
     const trackRadius = trackImage ? 0 : trackHeight / 2;
-    const activeFillWidth = Math.max(0, thumbCenter - trackPaddingLeft);
+    const activeFillWidth = Math.max(0, thumbCenter - resolvedPaddingLeft);
     const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
     const isTooltipVisible = showValueTooltip === true ||
         showValueTooltip === "always" ||
@@ -219,7 +236,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                 ], onLayout: handleLayout, ...panResponder.panHandlers, children: [_jsx(View, { pointerEvents: "none", style: [
                             styles.trackLayer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: effectiveWidth,
                                 height: trackHeight,
                                 borderRadius: trackRadius,
@@ -230,7 +247,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                         ] }), useGradient ? (_jsx(View, { pointerEvents: "none", style: [
                             styles.trackLayer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: activeFillWidth,
                                 height: fHeight,
                                 borderRadius: fHeight / 2,
@@ -241,7 +258,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                         ], children: _jsx(LinearGradient, { colors: fillGradient, start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 }, style: { width: effectiveWidth, height: fHeight } }) })) : (_jsx(View, { pointerEvents: "none", style: [
                             styles.trackLayer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: activeFillWidth,
                                 backgroundColor: finalActiveColor,
                                 height: fHeight,
@@ -261,7 +278,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                             styles.overlayLayer,
                             {
                                 left: thumbCenter,
-                                right: trackPaddingRight,
+                                right: resolvedPaddingRight,
                                 height: trackHeight,
                                 borderTopRightRadius: trackRadius,
                                 borderBottomRightRadius: trackRadius,
@@ -287,7 +304,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                                 backgroundColor: thumbDotColor,
                             } })) : null })] }), showScale && sliderWidth > 0 ? (_jsxs(View, { pointerEvents: "none", style: styles.scaleContainer, children: [_jsxs(View, { style: styles.ticksRow, children: [minorTickPositions.map((tickVal, idx) => {
                                 const ratio = (tickVal - min) / (max - min);
-                                const pos = trackPaddingLeft + ratio * effectiveWidth;
+                                const pos = resolvedPaddingLeft + ratio * effectiveWidth;
                                 const passed = highlightPassedTicks && tickVal <= internalValue;
                                 return (_jsx(View, { style: [
                                         styles.minorTick,
@@ -300,7 +317,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                                     ] }, `minor-${idx}`));
                             }), majorTicks.map((tickVal, idx) => {
                                 const ratio = (tickVal - min) / (max - min);
-                                const pos = trackPaddingLeft + ratio * effectiveWidth;
+                                const pos = resolvedPaddingLeft + ratio * effectiveWidth;
                                 const passed = highlightPassedTicks && tickVal <= internalValue;
                                 return (_jsx(View, { style: [
                                         styles.majorTick,
@@ -315,7 +332,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                             const isFirst = idx === 0;
                             const isLast = idx === majorTicks.length - 1;
                             const ratio = (tickVal - min) / (max - min);
-                            const pos = trackPaddingLeft + ratio * effectiveWidth;
+                            const pos = resolvedPaddingLeft + ratio * effectiveWidth;
                             const label = formatScale
                                 ? formatScale(tickVal)
                                 : formatNumberClean(tickVal);

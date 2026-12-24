@@ -111,15 +111,15 @@ export function CustomThumbSliderExample() {
         onChange={setVal}
         trackImage={{ uri: gothikSlider }}
         trackHeight={100}
-        fillHeight={50}
+        fillHeight="50%"
         activeColor="#dc2626"
         inactiveColor="transparent"
         thumbImage={{ uri: scullThumb }}
         thumbSize={50}
         showCurrentValue
         formatValue={(v) => `Сложность: ${Math.round(v)}%`}
-        trackPaddingLeft={55}
-        trackPaddingRight={55}
+        trackPaddingLeft="13%"
+        trackPaddingRight="13%"
         fillStyle={{ borderRadius: 0 }}
         style={styles.sliderContainer}
       />
