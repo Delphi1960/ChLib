@@ -161,6 +161,12 @@ export interface SliderProps {
    */
   fillHeight?: SliderSizeValue;
 
+  /**
+   * Радиус скругления углов трека и заливки в пикселях.
+   * По умолчанию `0` при наличии `trackImage`, иначе `trackHeight / 2`.
+   */
+  borderRadius?: number;
+
   // --- ИЗОБРАЖЕНИЯ ---
 
   /**
@@ -313,6 +319,7 @@ function Slider({
   thumbSize = 25,
   trackHeight = 10,
   fillHeight,
+  borderRadius,
   trackImage,
   trackImageStyle,
   thumbImage,
@@ -527,7 +534,9 @@ function Slider({
     return { majorTicks: majors, minorTickPositions: minors };
   }, [min, max, tickCount, minorTicks, showScale]);
 
-  const trackRadius = trackImage ? 0 : trackHeight / 2;
+  const inactiveHeight = trackImage ? fHeight : trackHeight;
+  const trackRadius = borderRadius ?? (trackImage ? 0 : inactiveHeight / 2);
+  const fillRadius = Math.min(trackRadius, fHeight / 2);
   const activeFillWidth = Math.max(0, thumbCenter - resolvedPaddingLeft);
   const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
 
@@ -629,9 +638,9 @@ function Slider({
             {
               left: resolvedPaddingLeft,
               width: effectiveWidth,
-              height: trackHeight,
+              height: inactiveHeight,
               borderRadius: trackRadius,
-              marginTop: -trackHeight / 2,
+              marginTop: -inactiveHeight / 2,
               backgroundColor: finalInactiveColor,
             },
             trackStyle,
@@ -648,7 +657,7 @@ function Slider({
                 left: resolvedPaddingLeft,
                 width: activeFillWidth,
                 height: fHeight,
-                borderRadius: fHeight / 2,
+                borderRadius: fillRadius,
                 marginTop: -fHeight / 2,
                 overflow: "hidden",
               },
@@ -672,7 +681,7 @@ function Slider({
                 width: activeFillWidth,
                 backgroundColor: finalActiveColor,
                 height: fHeight,
-                borderRadius: fHeight / 2,
+                borderRadius: fillRadius,
                 marginTop: -fHeight / 2,
               },
               fillStyle,

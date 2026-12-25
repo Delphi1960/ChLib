@@ -45,7 +45,7 @@ function formatNumberClean(val) {
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
-function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize = 25, trackHeight = 10, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showValueTooltip = "never", tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale = false, tickCount = 5, minorTicks = 4, highlightPassedTicks = false, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft = 0, trackPaddingRight = 0, accessibilityLabel, testID, }) {
+function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize = 25, trackHeight = 10, fillHeight, borderRadius, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showValueTooltip = "never", tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale = false, tickCount = 5, minorTicks = 4, highlightPassedTicks = false, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft = 0, trackPaddingRight = 0, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const isDark = theme.mode === "dark";
     const [sliderWidth, setSliderWidth] = useState(0);
@@ -198,7 +198,9 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
         }
         return { majorTicks: majors, minorTickPositions: minors };
     }, [min, max, tickCount, minorTicks, showScale]);
-    const trackRadius = trackImage ? 0 : trackHeight / 2;
+    const inactiveHeight = trackImage ? fHeight : trackHeight;
+    const trackRadius = borderRadius ?? (trackImage ? 0 : inactiveHeight / 2);
+    const fillRadius = Math.min(trackRadius, fHeight / 2);
     const activeFillWidth = Math.max(0, thumbCenter - resolvedPaddingLeft);
     const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
     const isTooltipVisible = showValueTooltip === true ||
@@ -238,9 +240,9 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                             {
                                 left: resolvedPaddingLeft,
                                 width: effectiveWidth,
-                                height: trackHeight,
+                                height: inactiveHeight,
                                 borderRadius: trackRadius,
-                                marginTop: -trackHeight / 2,
+                                marginTop: -inactiveHeight / 2,
                                 backgroundColor: finalInactiveColor,
                             },
                             trackStyle,
@@ -250,7 +252,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                                 left: resolvedPaddingLeft,
                                 width: activeFillWidth,
                                 height: fHeight,
-                                borderRadius: fHeight / 2,
+                                borderRadius: fillRadius,
                                 marginTop: -fHeight / 2,
                                 overflow: "hidden",
                             },
@@ -262,7 +264,7 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                                 width: activeFillWidth,
                                 backgroundColor: finalActiveColor,
                                 height: fHeight,
-                                borderRadius: fHeight / 2,
+                                borderRadius: fillRadius,
                                 marginTop: -fHeight / 2,
                             },
                             fillStyle,

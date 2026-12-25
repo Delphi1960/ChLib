@@ -116,7 +116,7 @@ export function Example() {
 | `fillGradient` | `string[]` | `undefined` | Опциональная градиентная заливка активной полосы (`mode="bar"`, массив из 2+ цветов). |
 | `inactiveColor` | `string` | `theme.colors.progress.inactiveColor` | Цвет фона трека (пустой части). |
 | `overlayColor` | `string` | `undefined` | Цвет слоя-вуали поверх заливки, но под `trackImage`. |
-| `borderRadius` | `number` | `height / 2` | Радиус скругления углов в линейном режиме. |
+| `borderRadius` | `number` | `0` *(с `trackImage`)* / `height / 2` | Радиус скругления углов в линейном режиме. |
 | `showValue` | `boolean` | `false` | Показывать ли текстовое значение под баром или по центру круга. |
 | `formatValue` | `(value: number) => string` | `` `${Math.round(percent * 100)}%` `` | Функция форматирования отображаемого значения. |
 | `trackPaddingLeft` | `ProgressBarSizeValue` (`number \| '%'`) | `0` | Левый отступ трека в пикселях или `%` от ширины (адаптивно для `trackImage` на любых экранах). |

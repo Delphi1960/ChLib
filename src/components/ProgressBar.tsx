@@ -122,7 +122,7 @@ export interface ProgressBarProps {
 
   /**
    * Радиус закругления краев всего компонента.
-   * @default height / 2
+   * По умолчанию `0` при наличии `trackImage`, иначе `height / 2`.
    */
   borderRadius?: number;
 
@@ -189,7 +189,7 @@ function ProgressBar({
   fillGradient,
   inactiveColor,
   overlayColor,
-  borderRadius = height / 2,
+  borderRadius,
   showValue = false,
   formatValue,
   style,
@@ -392,7 +392,9 @@ function ProgressBar({
     barWidth - resolvedPaddingLeft - resolvedPaddingRight
   );
   const activeH = resolveSizeValue(fillHeight, height, height);
-  const fillBorderRadius = Math.min(borderRadius, activeH / 2);
+  const inactiveHeight = trackImage ? activeH : height;
+  const resolvedBorderRadius = borderRadius ?? (trackImage ? 0 : height / 2);
+  const fillBorderRadius = Math.min(resolvedBorderRadius, activeH / 2);
   const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
 
   return (
@@ -413,10 +415,10 @@ function ProgressBar({
               left: resolvedPaddingLeft,
               width: effectiveWidth,
               backgroundColor: finalInactiveColor,
-              height,
-              borderRadius,
+              height: inactiveHeight,
+              borderRadius: trackImage ? fillBorderRadius : resolvedBorderRadius,
               top: "50%",
-              marginTop: -height / 2,
+              marginTop: -inactiveHeight / 2,
             },
             trackStyle,
           ]}
@@ -471,7 +473,7 @@ function ProgressBar({
                 width: effectiveWidth,
                 backgroundColor: overlayColor,
                 height,
-                borderRadius,
+                borderRadius: resolvedBorderRadius,
                 top: "50%",
                 marginTop: -height / 2,
               },

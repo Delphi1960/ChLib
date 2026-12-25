@@ -18,7 +18,7 @@ function resolveSizeValue(value, referenceSize, fallback) {
     }
     return fallback;
 }
-function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
+function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const [barWidth, setBarWidth] = useState(0);
     // Определение цветов с фоллбэком на тему
@@ -131,7 +131,9 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
     const resolvedPaddingRight = resolveSizeValue(trackPaddingRight, barWidth, 0);
     const effectiveWidth = Math.max(0, barWidth - resolvedPaddingLeft - resolvedPaddingRight);
     const activeH = resolveSizeValue(fillHeight, height, height);
-    const fillBorderRadius = Math.min(borderRadius, activeH / 2);
+    const inactiveHeight = trackImage ? activeH : height;
+    const resolvedBorderRadius = borderRadius ?? (trackImage ? 0 : height / 2);
+    const fillBorderRadius = Math.min(resolvedBorderRadius, activeH / 2);
     const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
     return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
                             styles.layer,
@@ -139,10 +141,10 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
                                 left: resolvedPaddingLeft,
                                 width: effectiveWidth,
                                 backgroundColor: finalInactiveColor,
-                                height,
-                                borderRadius,
+                                height: inactiveHeight,
+                                borderRadius: trackImage ? fillBorderRadius : resolvedBorderRadius,
                                 top: "50%",
-                                marginTop: -height / 2,
+                                marginTop: -inactiveHeight / 2,
                             },
                             trackStyle,
                         ] }), _jsxs(View, { style: [
@@ -170,7 +172,7 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
                                 width: effectiveWidth,
                                 backgroundColor: overlayColor,
                                 height,
-                                borderRadius,
+                                borderRadius: resolvedBorderRadius,
                                 top: "50%",
                                 marginTop: -height / 2,
                             },

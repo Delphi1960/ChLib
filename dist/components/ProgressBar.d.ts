@@ -76,7 +76,7 @@ export interface ProgressBarProps {
     overlayColor?: string;
     /**
      * Радиус закругления краев всего компонента.
-     * @default height / 2
+     * По умолчанию `0` при наличии `trackImage`, иначе `height / 2`.
      */
     borderRadius?: number;
     /**

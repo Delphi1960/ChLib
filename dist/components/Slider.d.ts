@@ -120,6 +120,11 @@ export interface SliderProps {
      */
     fillHeight?: SliderSizeValue;
     /**
+     * Радиус скругления углов трека и заливки в пикселях.
+     * По умолчанию `0` при наличии `trackImage`, иначе `trackHeight / 2`.
+     */
+    borderRadius?: number;
+    /**
      * Изображение всего трека (рамка, текстура, градиент).
      * Лежит на Слое 3 (поверх цветов, но под вуалью).
      * Должно быть PNG с прозрачностью, если вы хотите видеть `activeColor` под ним.
@@ -184,6 +189,6 @@ export interface SliderProps {
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
-declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize, trackHeight, fillHeight, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showValueTooltip, tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale, tickCount, minorTicks, highlightPassedTicks, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
+declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize, trackHeight, fillHeight, borderRadius, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showValueTooltip, tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale, tickCount, minorTicks, highlightPassedTicks, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof Slider>;
 export default _default;
