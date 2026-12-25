@@ -1,5 +1,9 @@
 import React from "react";
 import { ViewStyle, TextStyle, ImageSourcePropType, ImageStyle, StyleProp } from "react-native";
+/**
+ * Значение размера или отступа в пикселях либо в процентах от базового размера (например, `20` или `'8%'`).
+ */
+export type ProgressBarSizeValue = number | `${number}%`;
 export interface ProgressBarProps {
     /**
      * Режим отображения прогресса.
@@ -28,28 +32,34 @@ export interface ProgressBarProps {
      */
     height?: number;
     /**
-     * Высота внутренней заливки (прогресса).
+     * Высота внутренней заливки (прогресса) в пикселях или процентах от `height` (например, `18` или `'75%'`).
      * - Если не указано: равна `height` (100% высоты).
      * - Если меньше `height`: полоса будет уже и автоматически отцентрована по вертикали.
      * Полезно для эффекта "жидкости внутри трубки".
      * Для `mode="circle"` задаёт толщину кольца.
      */
-    fillHeight?: number;
+    fillHeight?: ProgressBarSizeValue;
     /**
-     * Отступ слева для трека (полезно если trackImage имеет рамку).
+     * Отступ слева для трека в пикселях или процентах от ширины полосы
+     * (например, `30` или `'9%'` — адаптивно для `trackImage` с рамкой на любых экранах).
      * @default 0
      */
-    trackPaddingLeft?: number;
+    trackPaddingLeft?: ProgressBarSizeValue;
     /**
-     * Отступ справа для трека (полезно если trackImage имеет рамку).
+     * Отступ справа для трека в пикселях или процентах от ширины полосы
+     * (например, `20` или `'6%'` — адаптивно для `trackImage` с рамкой на любых экранах).
      * @default 0
      */
-    trackPaddingRight?: number;
+    trackPaddingRight?: ProgressBarSizeValue;
     /**
      * Цвет активной полосы (прогресса).
      * Отрисовывается на САМОМ НИЖНЕМ слое (Слой 1).
      */
     activeColor?: string;
+    /**
+     * Опциональная градиентная заливка активной полосы (`mode="bar"`, массив из 2+ цветов).
+     */
+    fillGradient?: string[];
     /**
      * Цвет фона трека (пустой части).
      * Отрисовывается под всем компонентом.
@@ -111,6 +121,6 @@ export interface ProgressBarProps {
     /** Идентификатор для тестирования. */
     testID?: string;
 }
-declare function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }: ProgressBarProps): React.JSX.Element;
+declare function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }: ProgressBarProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof ProgressBar>;
 export default _default;

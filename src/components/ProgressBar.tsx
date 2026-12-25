@@ -12,6 +12,31 @@ import {
   StyleProp,
 } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
+import LinearGradient from "./LinearGradient";
+
+/**
+ * Значение размера или отступа в пикселях либо в процентах от базового размера (например, `20` или `'8%'`).
+ */
+export type ProgressBarSizeValue = number | `${number}%`;
+
+/**
+ * Преобразует число или процентную строку (`'8%'`) в пиксели относительно `referenceSize`.
+ */
+function resolveSizeValue(
+  value: ProgressBarSizeValue | undefined,
+  referenceSize: number,
+  fallback: number
+): number {
+  if (value === undefined) return fallback;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  if (typeof value === "string" && value.endsWith("%")) {
+    const pct = parseFloat(value);
+    return Number.isFinite(pct) ? (pct / 100) * referenceSize : fallback;
+  }
+  return fallback;
+}
 
 export interface ProgressBarProps {
   /**
@@ -46,31 +71,38 @@ export interface ProgressBarProps {
   height?: number;
 
   /**
-   * Высота внутренней заливки (прогресса).
+   * Высота внутренней заливки (прогресса) в пикселях или процентах от `height` (например, `18` или `'75%'`).
    * - Если не указано: равна `height` (100% высоты).
    * - Если меньше `height`: полоса будет уже и автоматически отцентрована по вертикали.
    * Полезно для эффекта "жидкости внутри трубки".
    * Для `mode="circle"` задаёт толщину кольца.
    */
-  fillHeight?: number;
+  fillHeight?: ProgressBarSizeValue;
 
   /**
-   * Отступ слева для трека (полезно если trackImage имеет рамку).
+   * Отступ слева для трека в пикселях или процентах от ширины полосы
+   * (например, `30` или `'9%'` — адаптивно для `trackImage` с рамкой на любых экранах).
    * @default 0
    */
-  trackPaddingLeft?: number;
+  trackPaddingLeft?: ProgressBarSizeValue;
 
   /**
-   * Отступ справа для трека (полезно если trackImage имеет рамку).
+   * Отступ справа для трека в пикселях или процентах от ширины полосы
+   * (например, `20` или `'6%'` — адаптивно для `trackImage` с рамкой на любых экранах).
    * @default 0
    */
-  trackPaddingRight?: number;
+  trackPaddingRight?: ProgressBarSizeValue;
 
   /**
    * Цвет активной полосы (прогресса).
    * Отрисовывается на САМОМ НИЖНЕМ слое (Слой 1).
    */
   activeColor?: string;
+
+  /**
+   * Опциональная градиентная заливка активной полосы (`mode="bar"`, массив из 2+ цветов).
+   */
+  fillGradient?: string[];
 
   /**
    * Цвет фона трека (пустой части).
@@ -154,6 +186,7 @@ function ProgressBar({
   trackPaddingLeft = 0,
   trackPaddingRight = 0,
   activeColor,
+  fillGradient,
   inactiveColor,
   overlayColor,
   borderRadius = height / 2,
@@ -209,8 +242,11 @@ function ProgressBar({
 
   if (mode === "circle") {
     const size = Math.max(1, height);
-    const strokeWidth =
-      fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
+    const strokeWidth = resolveSizeValue(
+      fillHeight,
+      size,
+      Math.max(2, size / 10)
+    );
     const radius = size / 2;
 
     const rightRotation = Math.min(percent * 360, 180);
@@ -349,12 +385,15 @@ function ProgressBar({
     );
   }
 
+  const resolvedPaddingLeft = resolveSizeValue(trackPaddingLeft, barWidth, 0);
+  const resolvedPaddingRight = resolveSizeValue(trackPaddingRight, barWidth, 0);
   const effectiveWidth = Math.max(
     0,
-    barWidth - trackPaddingLeft - trackPaddingRight
+    barWidth - resolvedPaddingLeft - resolvedPaddingRight
   );
-  const activeH = fillHeight !== undefined ? fillHeight : height;
+  const activeH = resolveSizeValue(fillHeight, height, height);
   const fillBorderRadius = Math.min(borderRadius, activeH / 2);
+  const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
 
   return (
     <View
@@ -371,7 +410,7 @@ function ProgressBar({
           style={[
             styles.layer,
             {
-              left: trackPaddingLeft,
+              left: resolvedPaddingLeft,
               width: effectiveWidth,
               backgroundColor: finalInactiveColor,
               height,
@@ -388,10 +427,10 @@ function ProgressBar({
           style={[
             styles.layer,
             {
-              left: trackPaddingLeft,
+              left: resolvedPaddingLeft,
               width: percent * effectiveWidth,
               height: activeH,
-              backgroundColor: finalActiveColor,
+              backgroundColor: useGradient ? "transparent" : finalActiveColor,
               borderRadius: fillBorderRadius,
               top: "50%",
               marginTop: -activeH / 2,
@@ -400,6 +439,14 @@ function ProgressBar({
             fillStyle,
           ]}
         >
+          {useGradient && barWidth > 0 && (
+            <LinearGradient
+              colors={fillGradient!}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{ width: effectiveWidth, height: activeH }}
+            />
+          )}
           {fillImage && barWidth > 0 && (
             <Image
               source={fillImage}
@@ -420,7 +467,7 @@ function ProgressBar({
             style={[
               styles.layer,
               {
-                left: trackPaddingLeft,
+                left: resolvedPaddingLeft,
                 width: effectiveWidth,
                 backgroundColor: overlayColor,
                 height,

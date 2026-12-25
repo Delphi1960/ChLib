@@ -111,15 +111,16 @@ export function Example() {
 | `min` | `number` | `0` | Минимальное значение диапазона. |
 | `max` | `number` | `1` | Максимальное значение диапазона. |
 | `height` | `number` | `8` | Общая высота трека (для `mode="circle"` — диаметр круга). |
-| `fillHeight` | `number` | `height` *(или `max(2, height / 10)` для круга)* | Высота внутренней заливки (для `mode="circle"` — толщина кольца). |
+| `fillHeight` | `ProgressBarSizeValue` (`number \| '%'`) | `height` *(или `max(2, height / 10)` для круга)* | Высота внутренней заливки в пикселях или `%` от `height` (для `mode="circle"` — толщина кольца). |
 | `activeColor` | `string` | `theme.colors.progress.activeColor` | Цвет активной полосы/дуги прогресса. |
+| `fillGradient` | `string[]` | `undefined` | Опциональная градиентная заливка активной полосы (`mode="bar"`, массив из 2+ цветов). |
 | `inactiveColor` | `string` | `theme.colors.progress.inactiveColor` | Цвет фона трека (пустой части). |
 | `overlayColor` | `string` | `undefined` | Цвет слоя-вуали поверх заливки, но под `trackImage`. |
 | `borderRadius` | `number` | `height / 2` | Радиус скругления углов в линейном режиме. |
 | `showValue` | `boolean` | `false` | Показывать ли текстовое значение под баром или по центру круга. |
 | `formatValue` | `(value: number) => string` | `` `${Math.round(percent * 100)}%` `` | Функция форматирования отображаемого значения. |
-| `trackPaddingLeft` | `number` | `0` | Левый отступ трека (полезно при использовании `trackImage` с рамкой). |
-| `trackPaddingRight` | `number` | `0` | Правый отступ трека. |
+| `trackPaddingLeft` | `ProgressBarSizeValue` (`number \| '%'`) | `0` | Левый отступ трека в пикселях или `%` от ширины (адаптивно для `trackImage` на любых экранах). |
+| `trackPaddingRight` | `ProgressBarSizeValue` (`number \| '%'`) | `0` | Правый отступ трека в пикселях или `%` от ширины. |
 | `trackImage` | `ImageSourcePropType` | `undefined` | Изображение рамки/трека (верхний слой, PNG с прозрачностью). |
 | `fillImage` | `ImageSourcePropType` | `undefined` | Изображение текстуры заливки. |
 | `style` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера. |

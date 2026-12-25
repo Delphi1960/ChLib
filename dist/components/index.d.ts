@@ -31,7 +31,7 @@ export type { LinearGradientProps, LinearGradientPoint } from './LinearGradient'
 export { default as Input } from './Input';
 export type { InputProps } from './Input';
 export { default as ProgressBar } from './ProgressBar';
-export type { ProgressBarProps } from './ProgressBar';
+export type { ProgressBarProps, ProgressBarSizeValue } from './ProgressBar';
 export { default as Slider } from './Slider';
 export type { SliderProps, SliderSizeValue } from './Slider';
 export { default as Badge } from './Badge';

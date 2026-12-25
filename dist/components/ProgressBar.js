@@ -2,7 +2,23 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { memo, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Image, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
-function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
+import LinearGradient from "./LinearGradient";
+/**
+ * Преобразует число или процентную строку (`'8%'`) в пиксели относительно `referenceSize`.
+ */
+function resolveSizeValue(value, referenceSize, fallback) {
+    if (value === undefined)
+        return fallback;
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : fallback;
+    }
+    if (typeof value === "string" && value.endsWith("%")) {
+        const pct = parseFloat(value);
+        return Number.isFinite(pct) ? (pct / 100) * referenceSize : fallback;
+    }
+    return fallback;
+}
+function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius = height / 2, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const [barWidth, setBarWidth] = useState(0);
     // Определение цветов с фоллбэком на тему
@@ -35,7 +51,7 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
     };
     if (mode === "circle") {
         const size = Math.max(1, height);
-        const strokeWidth = fillHeight !== undefined ? fillHeight : Math.max(2, size / 10);
+        const strokeWidth = resolveSizeValue(fillHeight, size, Math.max(2, size / 10));
         const radius = size / 2;
         const rightRotation = Math.min(percent * 360, 180);
         const leftRotation = Math.max(0, percent * 360 - 180);
@@ -111,13 +127,16 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
                         valueTextStyle,
                     ], children: valueDisplay }))] }));
     }
-    const effectiveWidth = Math.max(0, barWidth - trackPaddingLeft - trackPaddingRight);
-    const activeH = fillHeight !== undefined ? fillHeight : height;
+    const resolvedPaddingLeft = resolveSizeValue(trackPaddingLeft, barWidth, 0);
+    const resolvedPaddingRight = resolveSizeValue(trackPaddingRight, barWidth, 0);
+    const effectiveWidth = Math.max(0, barWidth - resolvedPaddingLeft - resolvedPaddingRight);
+    const activeH = resolveSizeValue(fillHeight, height, height);
     const fillBorderRadius = Math.min(borderRadius, activeH / 2);
+    const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
     return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
                             styles.layer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: effectiveWidth,
                                 backgroundColor: finalInactiveColor,
                                 height,
@@ -126,28 +145,28 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
                                 marginTop: -height / 2,
                             },
                             trackStyle,
-                        ] }), _jsx(View, { style: [
+                        ] }), _jsxs(View, { style: [
                             styles.layer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: percent * effectiveWidth,
                                 height: activeH,
-                                backgroundColor: finalActiveColor,
+                                backgroundColor: useGradient ? "transparent" : finalActiveColor,
                                 borderRadius: fillBorderRadius,
                                 top: "50%",
                                 marginTop: -activeH / 2,
                             },
                             progressStyle,
                             fillStyle,
-                        ], children: fillImage && barWidth > 0 && (_jsx(Image, { source: fillImage, style: [
-                                styles.imageFull,
-                                { width: effectiveWidth }, // Растягиваем текстуру на полную ширину эффективного трека
-                                imageStyle,
-                                fillImageStyle,
-                            ], resizeMode: "stretch" })) }), overlayColor && (_jsx(View, { style: [
+                        ], children: [useGradient && barWidth > 0 && (_jsx(LinearGradient, { colors: fillGradient, start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 }, style: { width: effectiveWidth, height: activeH } })), fillImage && barWidth > 0 && (_jsx(Image, { source: fillImage, style: [
+                                    styles.imageFull,
+                                    { width: effectiveWidth }, // Растягиваем текстуру на полную ширину эффективного трека
+                                    imageStyle,
+                                    fillImageStyle,
+                                ], resizeMode: "stretch" }))] }), overlayColor && (_jsx(View, { style: [
                             styles.layer,
                             {
-                                left: trackPaddingLeft,
+                                left: resolvedPaddingLeft,
                                 width: effectiveWidth,
                                 backgroundColor: overlayColor,
                                 height,
