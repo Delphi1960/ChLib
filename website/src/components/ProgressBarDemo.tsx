@@ -375,9 +375,9 @@ export function LayeredTexturesExample() {
             <ProgressBar
                 value={value}
                 height={116}
-                fillHeight={38}
-                trackPaddingLeft={58}
-                trackPaddingRight={58}
+                fillHeight="33%"
+                trackPaddingLeft="13%"
+                trackPaddingRight="13%"
                 borderRadius={0}
                 activeColor="#b91c1c"
                 inactiveColor="transparent"
