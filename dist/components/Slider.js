@@ -45,7 +45,7 @@ function formatNumberClean(val) {
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
-function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize = 25, trackHeight = 10, fillHeight, borderRadius, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showValueTooltip = "never", tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale = false, tickCount = 5, minorTicks = 4, highlightPassedTicks = false, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft = 0, trackPaddingRight = 0, accessibilityLabel, testID, }) {
+function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize = 25, trackHeight = 10, fillHeight, borderRadius, trackImage, trackImageStyle, fillImage, fillImageStyle, thumbImage, thumbImageStyle, showCurrentValue = false, showValueTooltip = "never", tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale = false, tickCount = 5, minorTicks = 4, highlightPassedTicks = false, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft = 0, trackPaddingRight = 0, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const isDark = theme.mode === "dark";
     const [sliderWidth, setSliderWidth] = useState(0);
@@ -246,29 +246,23 @@ function Slider({ min = 0, max = 100, step = 1, value = 0, disabled = false, for
                                 backgroundColor: finalInactiveColor,
                             },
                             trackStyle,
-                        ] }), useGradient ? (_jsx(View, { pointerEvents: "none", style: [
+                        ] }), _jsxs(View, { pointerEvents: "none", style: [
                             styles.trackLayer,
                             {
                                 left: resolvedPaddingLeft,
                                 width: activeFillWidth,
+                                backgroundColor: useGradient ? "transparent" : finalActiveColor,
                                 height: fHeight,
                                 borderRadius: fillRadius,
                                 marginTop: -fHeight / 2,
                                 overflow: "hidden",
                             },
                             fillStyle,
-                        ], children: _jsx(LinearGradient, { colors: fillGradient, start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 }, style: { width: effectiveWidth, height: fHeight } }) })) : (_jsx(View, { pointerEvents: "none", style: [
-                            styles.trackLayer,
-                            {
-                                left: resolvedPaddingLeft,
-                                width: activeFillWidth,
-                                backgroundColor: finalActiveColor,
-                                height: fHeight,
-                                borderRadius: fillRadius,
-                                marginTop: -fHeight / 2,
-                            },
-                            fillStyle,
-                        ] })), trackImage ? (_jsx(Image, { pointerEvents: "none", source: trackImage, style: [
+                        ], children: [useGradient && sliderWidth > 0 ? (_jsx(LinearGradient, { colors: fillGradient, start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 }, style: { width: effectiveWidth, height: fHeight } })) : null, fillImage && sliderWidth > 0 ? (_jsx(Image, { source: fillImage, style: [
+                                    styles.fillImage,
+                                    { width: effectiveWidth, height: fHeight },
+                                    fillImageStyle,
+                                ], resizeMode: "stretch" })) : null] }), trackImage ? (_jsx(Image, { pointerEvents: "none", source: trackImage, style: [
                             styles.trackLayer,
                             {
                                 width: sliderWidth,
@@ -399,6 +393,11 @@ const styles = StyleSheet.create({
     thumbImage: {
         width: "100%",
         height: "100%",
+    },
+    fillImage: {
+        position: "absolute",
+        left: 0,
+        top: 0,
     },
     valueContainer: {
         marginTop: 6,

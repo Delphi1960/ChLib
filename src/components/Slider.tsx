@@ -179,6 +179,14 @@ export interface SliderProps {
   trackImageStyle?: StyleProp<ImageStyle>;
 
   /**
+   * Изображение текстуры активной заливки (внутри активной части трека).
+   * Растягивается на всю рабочую ширину трека и плавно открывается при движении ползунка.
+   */
+  fillImage?: ImageSourcePropType;
+  /** Стили изображения текстуры заливки. */
+  fillImageStyle?: StyleProp<ImageStyle>;
+
+  /**
    * Изображение для ползунка (вместо стандартного кружка).
    */
   thumbImage?: ImageSourcePropType;
@@ -322,6 +330,8 @@ function Slider({
   borderRadius,
   trackImage,
   trackImageStyle,
+  fillImage,
+  fillImageStyle,
   thumbImage,
   thumbImageStyle,
   showCurrentValue = false,
@@ -647,47 +657,43 @@ function Slider({
           ]}
         />
 
-        {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ ИЛИ ГРАДИЕНТ (Средний) --- */}
-        {useGradient ? (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.trackLayer,
-              {
-                left: resolvedPaddingLeft,
-                width: activeFillWidth,
-                height: fHeight,
-                borderRadius: fillRadius,
-                marginTop: -fHeight / 2,
-                overflow: "hidden",
-              },
-              fillStyle,
-            ]}
-          >
+        {/* --- СЛОЙ 2: АКТИВНЫЙ ЦВЕТ, ГРАДИЕНТ ИЛИ ТЕКСТУРА (Средний) --- */}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.trackLayer,
+            {
+              left: resolvedPaddingLeft,
+              width: activeFillWidth,
+              backgroundColor: useGradient ? "transparent" : finalActiveColor,
+              height: fHeight,
+              borderRadius: fillRadius,
+              marginTop: -fHeight / 2,
+              overflow: "hidden",
+            },
+            fillStyle,
+          ]}
+        >
+          {useGradient && sliderWidth > 0 ? (
             <LinearGradient
               colors={fillGradient!}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={{ width: effectiveWidth, height: fHeight }}
             />
-          </View>
-        ) : (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.trackLayer,
-              {
-                left: resolvedPaddingLeft,
-                width: activeFillWidth,
-                backgroundColor: finalActiveColor,
-                height: fHeight,
-                borderRadius: fillRadius,
-                marginTop: -fHeight / 2,
-              },
-              fillStyle,
-            ]}
-          />
-        )}
+          ) : null}
+          {fillImage && sliderWidth > 0 ? (
+            <Image
+              source={fillImage}
+              style={[
+                styles.fillImage,
+                { width: effectiveWidth, height: fHeight },
+                fillImageStyle,
+              ]}
+              resizeMode="stretch"
+            />
+          ) : null}
+        </View>
 
         {/* --- СЛОЙ 3: КАРТИНКА (Верхний, текстура/рамка) --- */}
         {trackImage ? (
@@ -905,6 +911,11 @@ const styles = StyleSheet.create({
   thumbImage: {
     width: "100%",
     height: "100%",
+  },
+  fillImage: {
+    position: "absolute",
+    left: 0,
+    top: 0,
   },
   valueContainer: {
     marginTop: 6,

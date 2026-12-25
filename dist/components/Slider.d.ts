@@ -133,6 +133,13 @@ export interface SliderProps {
     /** Стили изображения трека. */
     trackImageStyle?: StyleProp<ImageStyle>;
     /**
+     * Изображение текстуры активной заливки (внутри активной части трека).
+     * Растягивается на всю рабочую ширину трека и плавно открывается при движении ползунка.
+     */
+    fillImage?: ImageSourcePropType;
+    /** Стили изображения текстуры заливки. */
+    fillImageStyle?: StyleProp<ImageStyle>;
+    /**
      * Изображение для ползунка (вместо стандартного кружка).
      */
     thumbImage?: ImageSourcePropType;
@@ -189,6 +196,6 @@ export interface SliderProps {
  * кастомных изображений трека/ползунка (`trackImage`, `thumbImage`), вуали (`overlayColor`),
  * блокировки (`disabled`) и автоматической адаптацией к теме.
  */
-declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize, trackHeight, fillHeight, borderRadius, trackImage, trackImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showValueTooltip, tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale, tickCount, minorTicks, highlightPassedTicks, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
+declare function Slider({ min, max, step, value, disabled, formatValue, formatScale, onChange, onChangeEnd, onStart, onFinish, activeColor, fillGradient, inactiveColor, overlayColor, thumbColor, thumbDotColor, thumbSize, trackHeight, fillHeight, borderRadius, trackImage, trackImageStyle, fillImage, fillImageStyle, thumbImage, thumbImageStyle, showCurrentValue, showValueTooltip, tooltipBackgroundColor, tooltipTextColor, tooltipStyle, showScale, tickCount, minorTicks, highlightPassedTicks, scaleTickColor, scaleMinorTickColor, scaleTextStyle, valueTextStyle, style, fillStyle, trackStyle, thumbStyle, trackPaddingLeft, trackPaddingRight, accessibilityLabel, testID, }: SliderProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof Slider>;
 export default _default;
