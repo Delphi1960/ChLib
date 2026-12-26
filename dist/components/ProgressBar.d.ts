@@ -85,6 +85,11 @@ export interface ProgressBarProps {
      */
     showValue?: boolean;
     /**
+     * Отключённое (неактивное) состояние — делает индикатор полупрозрачным.
+     * @default false
+     */
+    disabled?: boolean;
+    /**
      * Функция для форматирования текста значения.
      * Пример: `(val) => val.toFixed(1)`
      */
@@ -121,6 +126,6 @@ export interface ProgressBarProps {
     /** Идентификатор для тестирования. */
     testID?: string;
 }
-declare function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }: ProgressBarProps): React.JSX.Element;
+declare function ProgressBar({ mode, min, max, value, height, fillHeight, trackPaddingLeft, trackPaddingRight, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue, disabled, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }: ProgressBarProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof ProgressBar>;
 export default _default;

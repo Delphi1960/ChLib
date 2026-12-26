@@ -133,6 +133,12 @@ export interface ProgressBarProps {
   showValue?: boolean;
 
   /**
+   * Отключённое (неактивное) состояние — делает индикатор полупрозрачным.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
    * Функция для форматирования текста значения.
    * Пример: `(val) => val.toFixed(1)`
    */
@@ -191,6 +197,7 @@ function ProgressBar({
   overlayColor,
   borderRadius,
   showValue = false,
+  disabled = false,
   formatValue,
   style,
   valueTextStyle,
@@ -259,9 +266,11 @@ function ProgressBar({
         accessibilityRole="progressbar"
         accessibilityLabel={accessibilityLabel}
         accessibilityValue={{ min, max, now: clampedValue }}
+        accessibilityState={{ disabled }}
         style={[
           styles.circleContainer,
           { width: size, height: size },
+          disabled && styles.disabled,
           style,
         ]}
       >
@@ -404,7 +413,8 @@ function ProgressBar({
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min, max, now: clampedValue }}
-      style={[styles.container, style]}
+      accessibilityState={{ disabled }}
+      style={[styles.container, disabled && styles.disabled, style]}
     >
       <View onLayout={handleLayout} style={[styles.trackContainer, { height }]}>
         {/* --- СЛОЙ 1: ФОН (Нижний) --- */}
@@ -511,6 +521,9 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     paddingVertical: 5,
+  },
+  disabled: {
+    opacity: 0.45,
   },
   trackContainer: {
     width: "100%",

@@ -18,7 +18,7 @@ function resolveSizeValue(value, referenceSize, fallback) {
     }
     return fallback;
 }
-function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
+function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue = false, disabled = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
     const [barWidth, setBarWidth] = useState(0);
     // Определение цветов с фоллбэком на тему
@@ -55,9 +55,10 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
         const radius = size / 2;
         const rightRotation = Math.min(percent * 360, 180);
         const leftRotation = Math.max(0, percent * 360 - 180);
-        return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [
+        return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, accessibilityState: { disabled }, style: [
                 styles.circleContainer,
                 { width: size, height: size },
+                disabled && styles.disabled,
                 style,
             ], children: [_jsx(View, { style: [
                         styles.circleBase,
@@ -135,7 +136,7 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
     const resolvedBorderRadius = borderRadius ?? (trackImage ? 0 : height / 2);
     const fillBorderRadius = Math.min(resolvedBorderRadius, activeH / 2);
     const useGradient = Boolean(fillGradient && fillGradient.length >= 2);
-    return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, style: [styles.container, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
+    return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, accessibilityState: { disabled }, style: [styles.container, disabled && styles.disabled, style], children: [_jsxs(View, { onLayout: handleLayout, style: [styles.trackContainer, { height }], children: [_jsx(View, { style: [
                             styles.layer,
                             {
                                 left: resolvedPaddingLeft,
@@ -187,6 +188,9 @@ const styles = StyleSheet.create({
         width: "100%",
         alignItems: "center",
         paddingVertical: 5,
+    },
+    disabled: {
+        opacity: 0.45,
     },
     trackContainer: {
         width: "100%",

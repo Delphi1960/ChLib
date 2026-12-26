@@ -118,6 +118,7 @@ export function Example() {
 | `overlayColor` | `string` | `undefined` | Цвет слоя-вуали поверх заливки, но под `trackImage`. |
 | `borderRadius` | `number` | `0` *(с `trackImage`)* / `height / 2` | Радиус скругления углов в линейном режиме. |
 | `showValue` | `boolean` | `false` | Показывать ли текстовое значение под баром или по центру круга. |
+| `disabled` | `boolean` | `false` | Отключённое состояние (полупрозрачный вид `opacity: 0.45`). |
 | `formatValue` | `(value: number) => string` | `` `${Math.round(percent * 100)}%` `` | Функция форматирования отображаемого значения. |
 | `trackPaddingLeft` | `ProgressBarSizeValue` (`number \| '%'`) | `0` | Левый отступ трека в пикселях или `%` от ширины (адаптивно для `trackImage` на любых экранах). |
 | `trackPaddingRight` | `ProgressBarSizeValue` (`number \| '%'`) | `0` | Правый отступ трека в пикселях или `%` от ширины. |
