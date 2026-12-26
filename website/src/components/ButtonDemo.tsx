@@ -81,6 +81,13 @@ export function ButtonSizesExample() {
           <Button title="Прогноз" size="small" onPress={() => { }} />
           <Button title="График" size="small" onPress={() => { }} />
         </View>
+        <View style={[styles.row, { gap: 4 }]}>
+          <Button title="Созвездия" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => { }} />
+          <Button title="Сетка" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => { }} />
+          <Button title="Эклиптика" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => { }} />
+          <Button title="Мессье" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => { }} />
+          <Button title="Подписи" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => { }} />
+        </View>
       </View>
     </LivePreview>
   );

@@ -38,6 +38,18 @@ function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, is
         : size === "large"
             ? styles.textLarge
             : undefined;
+    // Если передан свой fontSize в textStyle — пропорционально подстраиваем отступы и minHeight/minWidth,
+    // чтобы кнопка не была слишком широкой и высокой вокруг мелкого шрифта (перекрывается явным buttonStyle/style)
+    const customFontSize = StyleSheet.flatten(textStyle)
+        ?.fontSize;
+    const autoFontSizeStyle = mode !== "icon" && typeof customFontSize === "number" && customFontSize > 0
+        ? {
+            paddingHorizontal: Math.max(4, Math.round(customFontSize * 0.65)),
+            paddingVertical: Math.max(3, Math.round(customFontSize * 0.4)),
+            minHeight: Math.max(24, Math.round(customFontSize * 2.2)),
+            minWidth: Math.max(24, Math.round(customFontSize * 2.5)),
+        }
+        : undefined;
     // Цвет текста и иконки по умолчанию зависит от режима кнопки
     const defaultContentColor = mode === "standart"
         ? theme.colors.button.containedTextColor
@@ -111,6 +123,7 @@ function Button({ title, onPress, onLongPress, buttonStyle, style, textStyle, is
     return (_jsxs(Pressable, { testID: testID, onPress: onPress, onLongPress: onLongPress, disabled: isDisabled, accessibilityRole: "button", accessibilityLabel: accessibilityLabel ?? title, accessibilityState: { disabled: isDisabled, busy: loading }, style: ({ pressed }) => [
             styles.baseButton,
             sizeContainerStyle,
+            autoFontSizeStyle,
             modeStyle,
             isActive && { backgroundColor: theme.colors.button.activeBackground },
             buttonStyle,

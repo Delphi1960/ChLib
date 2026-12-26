@@ -102,9 +102,9 @@ const styles = StyleSheet.create({
 
 ```
 
-## Размеры (`size`)
+## Размеры (`size`) и автоподстройка под шрифт
 
-Компактный размер `size="small"` уменьшает внутренние отступы (`paddingHorizontal: 8`, `paddingVertical: 5`), минимальную ширину и шрифт — удобно, когда на экране телефона нужно разместить 3–4 кнопки в один ряд. Проп `size` также работает на уровне [`ButtonGroup`](./button-group).
+Компактный размер `size="small"` уменьшает внутренние отступы (`paddingHorizontal: 8`, `paddingVertical: 5`), минимальную ширину и шрифт — удобно, когда на экране телефона нужно разместить 3–4 кнопки в один ряд. А если задать мелкий `fontSize` через `textStyle`, отступы и `minHeight`/`minWidth` автоматически подстроятся под размер текста (вмещая до 5 кнопок в один ряд). Проп `size` также работает на уровне [`ButtonGroup`](./button-group).
 
 <ButtonSizesExample />
 
@@ -119,6 +119,15 @@ const styles = StyleSheet.create({
   <Button title="10 дней" size="small" onPress={() => {}} />
   <Button title="Прогноз" size="small" onPress={() => {}} />
   <Button title="График" size="small" onPress={() => {}} />
+</View>
+
+{/* Автоподстройка размеров под мелкий шрифт (5 кнопок в ряд) */}
+<View style={{ flexDirection: 'row', gap: 4 }}>
+  <Button title="Созвездия" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => {}} />
+  <Button title="Сетка" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => {}} />
+  <Button title="Эклиптика" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => {}} />
+  <Button title="Мессье" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => {}} />
+  <Button title="Подписи" mode="outlined" textStyle={{ fontSize: 11 }} onPress={() => {}} />
 </View>
 ```
 
