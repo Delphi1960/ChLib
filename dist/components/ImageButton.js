@@ -4,7 +4,7 @@ import { Image, Pressable, StyleSheet, Text, View, } from 'react-native';
 import { useTheme } from '../theme/chlibTheme';
 function ImageButton({ image, inactiveImage, active = true, onPress, onLongPress, disabled = false, size, imageStyle, style, buttonStyle, showBorder = false, borderColor, borderWidth = 1, borderRadius, backgroundColor = 'transparent', padding = 2, label, inactiveLabel, labelStyle, inactiveLabelStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
-    const resolvedBorderColor = borderColor ?? theme.colors.divider;
+    const resolvedBorderColor = borderColor ?? theme.colors.button.borderColor;
     const currentImage = active ? image : (inactiveImage ?? image);
     const currentLabel = active
         ? label

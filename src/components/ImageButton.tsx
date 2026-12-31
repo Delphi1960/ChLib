@@ -85,7 +85,7 @@ function ImageButton({
   testID,
 }: ImageButtonProps) {
   const { theme } = useTheme();
-  const resolvedBorderColor = borderColor ?? theme.colors.divider;
+  const resolvedBorderColor = borderColor ?? theme.colors.button.borderColor;
   const currentImage = active ? image : (inactiveImage ?? image);
   const currentLabel = active
     ? label
