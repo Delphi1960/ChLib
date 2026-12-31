@@ -13,7 +13,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Кнопки',
       collapsed: true,
-      items: ['button', 'button-group', 'button-switch'],
+      items: ['button', 'button-group', 'button-switch', 'image-button'],
     },
     {
       type: 'category',

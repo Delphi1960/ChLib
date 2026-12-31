@@ -6,6 +6,8 @@ export { default as ButtonGroup } from './ButtonGroup';
 export type { ButtonGroupProps, ButtonGroupItem, CommonButtonProps, } from './ButtonGroup';
 export { default as ButtonSwitch } from './ButtonSwitch';
 export type { ButtonSwitchProps } from './ButtonSwitch';
+export { default as ImageButton } from './ImageButton';
+export type { ImageButtonProps } from './ImageButton';
 export { default as CheckBox } from './CheckBox';
 export type { CheckBoxProps } from './CheckBox';
 export { default as ModalDialog } from './ModalDialog';

@@ -2,6 +2,7 @@ export { default as Button } from './Button';
 export { default as ActivityIndicator } from './ActivityIndicator';
 export { default as ButtonGroup } from './ButtonGroup';
 export { default as ButtonSwitch } from './ButtonSwitch';
+export { default as ImageButton } from './ImageButton';
 export { default as CheckBox } from './CheckBox';
 export { default as ModalDialog } from './ModalDialog';
 export { default as RadioDialog } from './RadioDialog';

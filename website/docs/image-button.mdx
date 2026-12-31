@@ -1,0 +1,79 @@
+---
+sidebar_label: ImageButton
+title: ImageButton
+description: Кнопка-изображение с поддержкой активного/неактивного состояния, сменных картинок, подписей, рамки и анимации нажатия.
+---
+
+import {
+  ToggleImageButtonExample,
+  BorderedImageButtonExample,
+} from '@site/src/components/ImageButtonDemo';
+
+# ImageButton
+
+Кнопка на основе изображения (`Image`) с поддержкой двух состояний (`active`), разных картинок (`image` / `inactiveImage`), подписей (`label` / `inactiveLabel`), рамки, скругления, долгого нажатия и анимации отклика.
+
+## Переключатель с двумя картинками и подписями
+
+<ToggleImageButtonExample />
+
+```tsx
+import React, { useState } from 'react';
+import { ImageButton } from 'cherrylib-react-native';
+
+export function Example() {
+  const [active, setActive] = useState(true);
+
+  return (
+    <ImageButton
+      image={require('./assets/moon_photo.png')}
+      inactiveImage={require('./assets/moon_map.png')}
+      active={active}
+      size={64}
+      imageStyle={{ borderRadius: 12 }}
+      label="Фото Луны"
+      inactiveLabel="Карта Луны"
+      onPress={() => setActive((v) => !v)}
+    />
+  );
+}
+```
+
+## Рамка, фон и `disabled`
+
+<BorderedImageButtonExample />
+
+```tsx
+<ImageButton
+  image={require('./assets/icon.png')}
+  size={48}
+  showBorder
+  borderColor="#2563EB"
+  borderWidth={2}
+  borderRadius={14}
+  padding={8}
+  active={active}
+  label="Активна"
+  inactiveLabel="Выкл"
+  onPress={() => setActive((v) => !v)}
+/>
+```
+
+## Свойства (Props)
+
+| Свойство | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `image` | `ImageSourcePropType` | — *(обяз.)* | Основное изображение (при `active={true}` или если `inactiveImage` не задано). |
+| `inactiveImage` | `ImageSourcePropType` | `undefined` | Изображение в неактивном состоянии (`active={false}`). |
+| `active` | `boolean` | `true` | Активное состояние кнопки-переключателя. |
+| `onPress` / `onLongPress` | `(event: GestureResponderEvent) => void` | `undefined` | Обработчики обычного и долгого нажатия. |
+| `disabled` | `boolean` | `false` | Отключает кнопку (`opacity: 0.4`). |
+| `size` | `number` | `undefined` | Быстрый квадратный размер изображения в пикселях. |
+| `imageStyle` | `StyleProp<ImageStyle>` | `undefined` | Стили изображения (`width`, `height`, `borderRadius`, `resizeMode`). |
+| `showBorder` | `boolean` | `false` | Показывать рамку вокруг кнопки. |
+| `borderColor` / `borderWidth` / `borderRadius` | `string` / `number` | *из темы* / `1` / `undefined` | Параметры рамки и скругления. |
+| `backgroundColor` / `padding` | `string` / `number` | `'transparent'` / `2` | Фон и внутренний отступ кнопки. |
+| `label` / `inactiveLabel` | `string` | `undefined` | Подпись под кнопкой в активном и неактивном состоянии. |
+| `labelStyle` / `inactiveLabelStyle` | `StyleProp<TextStyle>` | `undefined` | Стили подписи для активного и неактивного состояния. |
+| `style` / `buttonStyle` | `StyleProp<ViewStyle>` | `undefined` | Стили внешнего контейнера и самой области `Pressable`. |
+| `accessibilityLabel` / `testID` | `string` | `undefined` | Доступность и идентификатор для тестов. |
