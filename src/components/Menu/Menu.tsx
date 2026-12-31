@@ -23,6 +23,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
+import LinearGradient, { LinearGradientPoint } from "../LinearGradient";
 import { MenuContext } from "./MenuItem";
 
 /**
@@ -123,6 +124,17 @@ export interface MenuProps {
   contentStyle?: StyleProp<ViewStyle>;
 
   /**
+   * Градиентный фон карточки меню (массив из 2+ цветов).
+   */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
+
+  /**
    * Идентификатор для автоматизированного тестирования.
    */
   testID?: string;
@@ -171,6 +183,9 @@ function Menu({
   backdropColor,
   anchorContainerStyle,
   contentStyle,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   testID,
 }: MenuProps) {
   const { theme } = useTheme();
@@ -421,6 +436,15 @@ function Menu({
               ]}
             >
               <MenuContext.Provider value={contextValue}>
+                {backgroundGradient && backgroundGradient.length >= 2 ? (
+                  <LinearGradient
+                    pointerEvents="none"
+                    colors={backgroundGradient}
+                    start={gradientStart}
+                    end={gradientEnd}
+                    style={StyleSheet.absoluteFill}
+                  />
+                ) : null}
                 {title ? (
                   <Text
                     numberOfLines={1}

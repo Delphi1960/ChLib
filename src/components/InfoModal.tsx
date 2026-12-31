@@ -24,6 +24,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from './Icon';
+import LinearGradient, { LinearGradientPoint } from './LinearGradient';
 import { useTheme } from '../theme/chlibTheme';
 
 /**
@@ -130,6 +131,15 @@ export interface InfoModalProps {
   /** Стили карточки окна. */
   contentStyle?: StyleProp<ViewStyle>;
 
+  /** Градиентный фон карточки окна (массив из 2+ цветов). */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
+
   /** Стили области содержимого внутри окна. */
   bodyStyle?: StyleProp<ViewStyle>;
 
@@ -191,6 +201,9 @@ function InfoModal({
   subtitleStyle,
   anchorContainerStyle,
   contentStyle,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   bodyStyle,
   testID,
 }: InfoModalProps) {
@@ -375,6 +388,16 @@ function InfoModal({
 
   const cardInner = (
     <>
+      {backgroundGradient && backgroundGradient.length >= 2 ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={backgroundGradient}
+          start={gradientStart}
+          end={gradientEnd}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+
       {/* Шапка + кнопка закрытия */}
       {(hasHeader || showCloseButton) && (
         <View

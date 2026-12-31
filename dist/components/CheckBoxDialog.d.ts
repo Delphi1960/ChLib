@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { LinearGradientPoint } from './LinearGradient';
 /**
  * Вариант выбора в `CheckBoxDialog`.
  */
@@ -57,6 +58,12 @@ export interface CheckBoxDialogProps<T extends string | number = string> {
     checkBoxColor?: string;
     /** Стили карточки модального окна. */
     modalStyle?: StyleProp<ViewStyle>;
+    /** Градиентный фон карточки диалога (массив из 2+ цветов). */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
     /** Стили заголовка. */
     titleStyle?: StyleProp<TextStyle>;
     /** Стили пояснения. */
@@ -69,5 +76,5 @@ export interface CheckBoxDialogProps<T extends string | number = string> {
  * Сам хранит временный список выбранных элементов до подтверждения, поддерживает «Выбрать все»
  * и ограничения `minSelected` / `maxSelected`.
  */
-declare function CheckBoxDialog<T extends string | number = string>({ visible, title, message, options, values, onConfirm, onCancel, showSelectAll, selectAllText, minSelected, maxSelected, confirmText, cancelText, animationType, backdropColor, closeOnBackdropPress, maxListHeight, showDividers, checkBoxColor, modalStyle, titleStyle, messageStyle, testID, }: CheckBoxDialogProps<T>): React.JSX.Element;
+declare function CheckBoxDialog<T extends string | number = string>({ visible, title, message, options, values, onConfirm, onCancel, showSelectAll, selectAllText, minSelected, maxSelected, confirmText, cancelText, animationType, backdropColor, closeOnBackdropPress, maxListHeight, showDividers, checkBoxColor, modalStyle, backgroundGradient, gradientStart, gradientEnd, titleStyle, messageStyle, testID, }: CheckBoxDialogProps<T>): React.JSX.Element;
 export default CheckBoxDialog;

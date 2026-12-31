@@ -2,13 +2,14 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Modal, View, Text, Pressable, StyleSheet, useWindowDimensions, } from "react-native";
 import Button from "./Button";
+import LinearGradient from "./LinearGradient";
 import { useTheme } from "../theme/chlibTheme";
 /**
  * Универсальное модальное окно с поддержкой заголовка, сообщения, произвольного контента (`children`),
  * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
  * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
  */
-function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0, 0, 0, 0.5)", closeOnBackdropPress = false, modalStyle, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }) {
+function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0, 0, 0, 0.5)", closeOnBackdropPress = false, modalStyle, backgroundGradient, gradientStart, gradientEnd, title, message, titleStyle, messageStyle, confirmText = "Да", cancelText = "Отменить", noText = "Нет", textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }) {
     const { theme } = useTheme();
     const { width: screenWidth } = useWindowDimensions();
     const buttonCount = [onConfirm, onCancel, onNo].filter(Boolean).length;
@@ -52,7 +53,13 @@ function ModalDialog({ visible, animationType = "slide", backdropColor = "rgba(0
                             borderColor: theme.colors.modal.border,
                         },
                         modalStyle,
-                    ], children: [onIgnore ? (_jsx(Pressable, { onPress: onIgnore, accessibilityRole: "button", accessibilityLabel: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", style: ({ pressed }) => [
+                    ], children: [backgroundGradient && backgroundGradient.length >= 2 ? (_jsx(LinearGradient, { pointerEvents: "none", colors: backgroundGradient, start: gradientStart, end: gradientEnd, style: [
+                                StyleSheet.absoluteFill,
+                                {
+                                    borderRadius: StyleSheet.flatten(modalStyle)
+                                        ?.borderRadius ?? 12,
+                                },
+                            ] })) : null, onIgnore ? (_jsx(Pressable, { onPress: onIgnore, accessibilityRole: "button", accessibilityLabel: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", style: ({ pressed }) => [
                                 styles.ignoreButton,
                                 { backgroundColor: theme.colors.modal.button.ignore },
                                 buttonStyleIgnore,

@@ -14,6 +14,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useTheme } from '../../theme/chlibTheme';
+import LinearGradient, { LinearGradientPoint } from '../LinearGradient';
 import { BottomMenuContext } from './BottomMenuContext';
 import BottomMenuItem, { BottomMenuItemProps } from './BottomMenuItem';
 
@@ -77,6 +78,15 @@ export interface BottomMenuProps {
   /** Дополнительные стили контейнера шторки. */
   style?: StyleProp<ViewStyle>;
 
+  /** Градиентный фон шторки нижнего меню (массив из 2+ цветов). */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
+
   /** Дополнительные стили области содержимого. */
   contentStyle?: StyleProp<ViewStyle>;
 
@@ -112,6 +122,9 @@ function BottomMenu({
   bottomInset = 0,
   headerRight,
   style,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   contentStyle,
   backdropColor,
   testID,
@@ -268,6 +281,17 @@ function BottomMenu({
               style,
             ]}
           >
+            {/* Градиентный фон шторки */}
+            {backgroundGradient && backgroundGradient.length >= 2 ? (
+              <LinearGradient
+                pointerEvents="none"
+                colors={backgroundGradient}
+                start={gradientStart}
+                end={gradientEnd}
+                style={StyleSheet.absoluteFill}
+              />
+            ) : null}
+
             {/* Зона свайпа (ручка + шапка) */}
             <View {...(swipeToClose ? panResponder.panHandlers : {})}>
               {showHandle && (

@@ -1,5 +1,6 @@
 import React, { ReactNode } from "react";
 import { StyleProp, TextStyle, ViewStyle } from "react-native";
+import { LinearGradientPoint } from "../LinearGradient";
 /**
  * Координаты точки на экране для позиционирования меню напрямую от места касания.
  */
@@ -83,6 +84,14 @@ export interface MenuProps {
      */
     contentStyle?: StyleProp<ViewStyle>;
     /**
+     * Градиентный фон карточки меню (массив из 2+ цветов).
+     */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
+    /**
      * Идентификатор для автоматизированного тестирования.
      */
     testID?: string;
@@ -92,6 +101,6 @@ export interface MenuProps {
  * - При передаче `anchor` (элемент или `{ x, y }`) автоматически измеряет позицию и открывается вниз или вверх.
  * - При `anchor={false}` (или без `anchor`, или при `position="center"`) открывается по центру экрана.
  */
-declare function Menu({ visible, onDismiss, anchor, openAtTouchPoint, title, titleStyle, children, position, anchorOffset, minWidth, maxHeight, backdropColor, anchorContainerStyle, contentStyle, testID, }: MenuProps): React.JSX.Element;
+declare function Menu({ visible, onDismiss, anchor, openAtTouchPoint, title, titleStyle, children, position, anchorOffset, minWidth, maxHeight, backdropColor, anchorContainerStyle, contentStyle, backgroundGradient, gradientStart, gradientEnd, testID, }: MenuProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof Menu>;
 export default _default;

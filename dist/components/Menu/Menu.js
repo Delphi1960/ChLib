@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, } from "react";
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, } from "react-native";
 import { useTheme } from "../../theme/chlibTheme";
+import LinearGradient from "../LinearGradient";
 import { MenuContext } from "./MenuItem";
 const SCREEN_MARGIN = 8;
 function isAnchorPoint(anchor) {
@@ -18,7 +19,7 @@ function isAnchorPoint(anchor) {
  * - При передаче `anchor` (элемент или `{ x, y }`) автоматически измеряет позицию и открывается вниз или вверх.
  * - При `anchor={false}` (или без `anchor`, или при `position="center"`) открывается по центру экрана.
  */
-function Menu({ visible, onDismiss, anchor, openAtTouchPoint = false, title, titleStyle, children, position = "auto", anchorOffset = 4, minWidth = 180, maxHeight, backdropColor, anchorContainerStyle, contentStyle, testID, }) {
+function Menu({ visible, onDismiss, anchor, openAtTouchPoint = false, title, titleStyle, children, position = "auto", anchorOffset = 4, minWidth = 180, maxHeight, backdropColor, anchorContainerStyle, contentStyle, backgroundGradient, gradientStart, gradientEnd, testID, }) {
     const { theme } = useTheme();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const anchorRef = useRef(null);
@@ -187,7 +188,7 @@ function Menu({ visible, onDismiss, anchor, openAtTouchPoint = false, title, tit
                                     transform: [{ translateY }, { scale }],
                                 },
                                 contentStyle,
-                            ], children: _jsxs(MenuContext.Provider, { value: contextValue, children: [title ? (_jsx(Text, { numberOfLines: 1, style: [
+                            ], children: _jsxs(MenuContext.Provider, { value: contextValue, children: [backgroundGradient && backgroundGradient.length >= 2 ? (_jsx(LinearGradient, { pointerEvents: "none", colors: backgroundGradient, start: gradientStart, end: gradientEnd, style: StyleSheet.absoluteFill })) : null, title ? (_jsx(Text, { numberOfLines: 1, style: [
                                             styles.menuTitle,
                                             { color: theme.colors.list.title },
                                             titleStyle,

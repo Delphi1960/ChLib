@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, } from 'react-native';
 import Icon from './Icon';
+import LinearGradient from './LinearGradient';
 import { useTheme } from '../theme/chlibTheme';
 const SCREEN_MARGIN = 12;
 function isAnchorPoint(anchor) {
@@ -18,7 +19,7 @@ function isAnchorPoint(anchor) {
  * Открывается как `Menu` — от якоря, от точки касания (`{ x, y }` или `openAtTouchPoint`)
  * либо по центру экрана. Закрывается по тапу вне окна, кнопке «Назад» или крестику «×».
  */
-function InfoModal({ visible, onDismiss, anchor, openAtTouchPoint = false, position = 'auto', anchorOffset = 6, title, subtitle, showCloseButton = true, closeIconColor, headerDivider = true, headerDividerColor, headerDividerThickness = 1, closeOnBackdropPress = true, backdropColor, width, minWidth = 240, maxWidth, maxHeight, scrollable = true, children, titleStyle, subtitleStyle, anchorContainerStyle, contentStyle, bodyStyle, testID, }) {
+function InfoModal({ visible, onDismiss, anchor, openAtTouchPoint = false, position = 'auto', anchorOffset = 6, title, subtitle, showCloseButton = true, closeIconColor, headerDivider = true, headerDividerColor, headerDividerThickness = 1, closeOnBackdropPress = true, backdropColor, width, minWidth = 240, maxWidth, maxHeight, scrollable = true, children, titleStyle, subtitleStyle, anchorContainerStyle, contentStyle, backgroundGradient, gradientStart, gradientEnd, bodyStyle, testID, }) {
     const { theme } = useTheme();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const anchorRef = useRef(null);
@@ -157,7 +158,7 @@ function InfoModal({ visible, onDismiss, anchor, openAtTouchPoint = false, posit
         outputRange: [isCentered ? 10 : opensUpward ? 8 : -8, 0],
     });
     const hasHeader = Boolean(title || subtitle);
-    const cardInner = (_jsxs(_Fragment, { children: [(hasHeader || showCloseButton) && (_jsxs(View, { style: [
+    const cardInner = (_jsxs(_Fragment, { children: [backgroundGradient && backgroundGradient.length >= 2 ? (_jsx(LinearGradient, { pointerEvents: "none", colors: backgroundGradient, start: gradientStart, end: gradientEnd, style: StyleSheet.absoluteFill })) : null, (hasHeader || showCloseButton) && (_jsxs(View, { style: [
                     styles.headerRow,
                     !hasHeader && styles.headerRowCloseOnly,
                     hasHeader &&

@@ -1,5 +1,6 @@
 import React from 'react';
 import { DimensionValue, StyleProp, ViewStyle } from 'react-native';
+import { LinearGradientPoint } from '../LinearGradient';
 import { BottomMenuItemProps } from './BottomMenuItem';
 /**
  * Конфигурация пункта меню при передаче массивом через проп `items`.
@@ -44,6 +45,12 @@ export interface BottomMenuProps {
     headerRight?: React.ReactNode;
     /** Дополнительные стили контейнера шторки. */
     style?: StyleProp<ViewStyle>;
+    /** Градиентный фон шторки нижнего меню (массив из 2+ цветов). */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
     /** Дополнительные стили области содержимого. */
     contentStyle?: StyleProp<ViewStyle>;
     /** Цвет затемнения фона. */
@@ -56,6 +63,6 @@ export interface BottomMenuProps {
  * Поддерживает плавную анимацию выезда, закрытие свайпом вниз, массив `items`,
  * декларативные `<BottomMenu.Item />` и произвольный контент (`children`).
  */
-declare function BottomMenu({ visible, onClose, title, subtitle, items, children, showHandle, swipeToClose, closeOnBackdropPress, showCancelButton, cancelText, maxHeight, scrollable, bottomInset, headerRight, style, contentStyle, backdropColor, testID, }: BottomMenuProps): React.JSX.Element;
+declare function BottomMenu({ visible, onClose, title, subtitle, items, children, showHandle, swipeToClose, closeOnBackdropPress, showCancelButton, cancelText, maxHeight, scrollable, bottomInset, headerRight, style, backgroundGradient, gradientStart, gradientEnd, contentStyle, backdropColor, testID, }: BottomMenuProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof BottomMenu>;
 export default _default;

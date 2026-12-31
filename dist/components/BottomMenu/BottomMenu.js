@@ -2,6 +2,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, } from 'react-native';
 import { useTheme } from '../../theme/chlibTheme';
+import LinearGradient from '../LinearGradient';
 import { BottomMenuContext } from './BottomMenuContext';
 import BottomMenuItem from './BottomMenuItem';
 const SHEET_HIDDEN_OFFSET = Math.max(Dimensions.get('window').height * 0.65, 420);
@@ -11,7 +12,7 @@ const SWIPE_CLOSE_THRESHOLD = 80;
  * Поддерживает плавную анимацию выезда, закрытие свайпом вниз, массив `items`,
  * декларативные `<BottomMenu.Item />` и произвольный контент (`children`).
  */
-function BottomMenu({ visible, onClose, title, subtitle, items, children, showHandle = true, swipeToClose = true, closeOnBackdropPress = true, showCancelButton = false, cancelText = 'Отмена', maxHeight = '80%', scrollable = true, bottomInset = 0, headerRight, style, contentStyle, backdropColor, testID, }) {
+function BottomMenu({ visible, onClose, title, subtitle, items, children, showHandle = true, swipeToClose = true, closeOnBackdropPress = true, showCancelButton = false, cancelText = 'Отмена', maxHeight = '80%', scrollable = true, bottomInset = 0, headerRight, style, backgroundGradient, gradientStart, gradientEnd, contentStyle, backdropColor, testID, }) {
     const { theme } = useTheme();
     const [rendered, setRendered] = useState(visible);
     const translateY = useRef(new Animated.Value(SHEET_HIDDEN_OFFSET)).current;
@@ -111,7 +112,7 @@ function BottomMenu({ visible, onClose, title, subtitle, items, children, showHa
                                 transform: [{ translateY }],
                             },
                             style,
-                        ], children: [_jsxs(View, { ...(swipeToClose ? panResponder.panHandlers : {}), children: [showHandle && (_jsx(View, { style: styles.handleContainer, children: _jsx(View, { style: [
+                        ], children: [backgroundGradient && backgroundGradient.length >= 2 ? (_jsx(LinearGradient, { pointerEvents: "none", colors: backgroundGradient, start: gradientStart, end: gradientEnd, style: StyleSheet.absoluteFill })) : null, _jsxs(View, { ...(swipeToClose ? panResponder.panHandlers : {}), children: [showHandle && (_jsx(View, { style: styles.handleContainer, children: _jsx(View, { style: [
                                                 styles.handle,
                                                 { backgroundColor: theme.colors.bottomMenu.handle },
                                             ] }) })), hasHeader && (_jsxs(View, { style: [

@@ -8,7 +8,7 @@ import { useTheme } from '../theme/chlibTheme';
  * Готовый модальный диалог одиночного выбора (`RadioDialog`) на базе `ModalDialog` и `RadioButton`.
  * Сам управляет временным выбором до подтверждения и поддерживает мгновенный выбор (`confirmOnSelect`).
  */
-function RadioDialog({ visible, title, message, options, value, onConfirm, onCancel, confirmOnSelect = false, confirmText = 'Выбрать', cancelText = 'Отмена', animationType = 'fade', backdropColor, closeOnBackdropPress = true, maxListHeight = 320, showDividers = true, radioColor, modalStyle, titleStyle, messageStyle, testID, }) {
+function RadioDialog({ visible, title, message, options, value, onConfirm, onCancel, confirmOnSelect = false, confirmText = 'Выбрать', cancelText = 'Отмена', animationType = 'fade', backdropColor, closeOnBackdropPress = true, maxListHeight = 320, showDividers = true, radioColor, modalStyle, backgroundGradient, gradientStart, gradientEnd, titleStyle, messageStyle, testID, }) {
     const { theme } = useTheme();
     const [draft, setDraft] = useState(value);
     useEffect(() => {
@@ -32,7 +32,7 @@ function RadioDialog({ visible, title, message, options, value, onConfirm, onCan
             onCancel?.();
         }
     };
-    return (_jsx(ModalDialog, { visible: visible, title: title, message: message, animationType: animationType, backdropColor: backdropColor, closeOnBackdropPress: closeOnBackdropPress, confirmText: confirmText, cancelText: cancelText, onConfirm: !confirmOnSelect && onConfirm ? handleConfirm : undefined, onCancel: onCancel, modalStyle: modalStyle, titleStyle: titleStyle, messageStyle: messageStyle, testID: testID, children: _jsx(ScrollView, { style: [styles.list, { maxHeight: maxListHeight }], showsVerticalScrollIndicator: false, bounces: false, children: options.map((option, idx) => {
+    return (_jsx(ModalDialog, { visible: visible, title: title, message: message, animationType: animationType, backdropColor: backdropColor, closeOnBackdropPress: closeOnBackdropPress, confirmText: confirmText, cancelText: cancelText, onConfirm: !confirmOnSelect && onConfirm ? handleConfirm : undefined, onCancel: onCancel, modalStyle: modalStyle, backgroundGradient: backgroundGradient, gradientStart: gradientStart, gradientEnd: gradientEnd, titleStyle: titleStyle, messageStyle: messageStyle, testID: testID, children: _jsx(ScrollView, { style: [styles.list, { maxHeight: maxListHeight }], showsVerticalScrollIndicator: false, bounces: false, children: options.map((option, idx) => {
                 const isSelected = draft === option.value;
                 const isLast = idx === options.length - 1;
                 return (_jsxs(Pressable, { disabled: option.disabled, onPress: () => handleSelect(option), accessibilityRole: "radio", accessibilityState: {

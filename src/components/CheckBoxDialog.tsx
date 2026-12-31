@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import ModalDialog from './ModalDialog';
 import CheckBox from './CheckBox';
+import type { LinearGradientPoint } from './LinearGradient';
 import { useTheme } from '../theme/chlibTheme';
 
 /**
@@ -94,6 +95,15 @@ export interface CheckBoxDialogProps<T extends string | number = string> {
   /** Стили карточки модального окна. */
   modalStyle?: StyleProp<ViewStyle>;
 
+  /** Градиентный фон карточки диалога (массив из 2+ цветов). */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
+
   /** Стили заголовка. */
   titleStyle?: StyleProp<TextStyle>;
 
@@ -130,6 +140,9 @@ function CheckBoxDialog<T extends string | number = string>({
   showDividers = true,
   checkBoxColor,
   modalStyle,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   titleStyle,
   messageStyle,
   testID,
@@ -208,6 +221,9 @@ function CheckBoxDialog<T extends string | number = string>({
       onConfirm={onConfirm && !isBelowMin ? handleConfirm : undefined}
       onCancel={onCancel}
       modalStyle={modalStyle}
+      backgroundGradient={backgroundGradient}
+      gradientStart={gradientStart}
+      gradientEnd={gradientEnd}
       titleStyle={titleStyle}
       messageStyle={messageStyle}
       testID={testID}

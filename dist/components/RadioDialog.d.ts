@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { LinearGradientPoint } from './LinearGradient';
 /**
  * Вариант выбора в `RadioDialog`.
  */
@@ -57,6 +58,12 @@ export interface RadioDialogProps<T extends string | number = string> {
     radioColor?: string;
     /** Стили карточки модального окна. */
     modalStyle?: StyleProp<ViewStyle>;
+    /** Градиентный фон карточки диалога (массив из 2+ цветов). */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
     /** Стили заголовка. */
     titleStyle?: StyleProp<TextStyle>;
     /** Стили пояснения. */
@@ -68,5 +75,5 @@ export interface RadioDialogProps<T extends string | number = string> {
  * Готовый модальный диалог одиночного выбора (`RadioDialog`) на базе `ModalDialog` и `RadioButton`.
  * Сам управляет временным выбором до подтверждения и поддерживает мгновенный выбор (`confirmOnSelect`).
  */
-declare function RadioDialog<T extends string | number = string>({ visible, title, message, options, value, onConfirm, onCancel, confirmOnSelect, confirmText, cancelText, animationType, backdropColor, closeOnBackdropPress, maxListHeight, showDividers, radioColor, modalStyle, titleStyle, messageStyle, testID, }: RadioDialogProps<T>): React.JSX.Element;
+declare function RadioDialog<T extends string | number = string>({ visible, title, message, options, value, onConfirm, onCancel, confirmOnSelect, confirmText, cancelText, animationType, backdropColor, closeOnBackdropPress, maxListHeight, showDividers, radioColor, modalStyle, backgroundGradient, gradientStart, gradientEnd, titleStyle, messageStyle, testID, }: RadioDialogProps<T>): React.JSX.Element;
 export default RadioDialog;

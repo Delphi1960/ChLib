@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import Button from "./Button";
+import LinearGradient, { LinearGradientPoint } from "./LinearGradient";
 import { useTheme } from "../theme/chlibTheme";
 
 /**
@@ -57,6 +58,17 @@ export interface ModalDialogProps {
    * Стили контейнера (карточки) модального окна.
    */
   modalStyle?: StyleProp<ViewStyle>;
+
+  /**
+   * Градиентный фон карточки окна (массив из 2+ цветов, например `['#EFF6FF', '#DBEAFE']`).
+   */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
 
   /**
    * Стили заголовка.
@@ -181,6 +193,9 @@ function ModalDialog({
   backdropColor = "rgba(0, 0, 0, 0.5)",
   closeOnBackdropPress = false,
   modalStyle,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   title,
   message,
   titleStyle,
@@ -279,6 +294,23 @@ function ModalDialog({
             modalStyle,
           ]}
         >
+          {backgroundGradient && backgroundGradient.length >= 2 ? (
+            <LinearGradient
+              pointerEvents="none"
+              colors={backgroundGradient}
+              start={gradientStart}
+              end={gradientEnd}
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  borderRadius:
+                    (StyleSheet.flatten(modalStyle) as ViewStyle | undefined)
+                      ?.borderRadius ?? 12,
+                },
+              ]}
+            />
+          ) : null}
+
           {/* Круглая кнопка закрытия (×) в углу */}
           {onIgnore ? (
             <Pressable

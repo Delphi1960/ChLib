@@ -9,7 +9,7 @@ import { useTheme } from '../theme/chlibTheme';
  * Сам хранит временный список выбранных элементов до подтверждения, поддерживает «Выбрать все»
  * и ограничения `minSelected` / `maxSelected`.
  */
-function CheckBoxDialog({ visible, title, message, options, values, onConfirm, onCancel, showSelectAll = false, selectAllText = 'Выбрать все', minSelected, maxSelected, confirmText = 'Готово', cancelText = 'Отмена', animationType = 'fade', backdropColor, closeOnBackdropPress = true, maxListHeight = 320, showDividers = true, checkBoxColor, modalStyle, titleStyle, messageStyle, testID, }) {
+function CheckBoxDialog({ visible, title, message, options, values, onConfirm, onCancel, showSelectAll = false, selectAllText = 'Выбрать все', minSelected, maxSelected, confirmText = 'Готово', cancelText = 'Отмена', animationType = 'fade', backdropColor, closeOnBackdropPress = true, maxListHeight = 320, showDividers = true, checkBoxColor, modalStyle, backgroundGradient, gradientStart, gradientEnd, titleStyle, messageStyle, testID, }) {
     const { theme } = useTheme();
     const [draft, setDraft] = useState(values);
     useEffect(() => {
@@ -51,7 +51,7 @@ function CheckBoxDialog({ visible, title, message, options, values, onConfirm, o
             return;
         onConfirm?.(draft);
     };
-    return (_jsx(ModalDialog, { visible: visible, title: title, message: message, animationType: animationType, backdropColor: backdropColor, closeOnBackdropPress: closeOnBackdropPress, confirmText: confirmText, cancelText: cancelText, onConfirm: onConfirm && !isBelowMin ? handleConfirm : undefined, onCancel: onCancel, modalStyle: modalStyle, titleStyle: titleStyle, messageStyle: messageStyle, testID: testID, children: _jsxs(View, { style: styles.wrapper, children: [showSelectAll && enabledOptions.length > 0 && (_jsxs(Pressable, { onPress: handleToggleAll, style: ({ pressed }) => [
+    return (_jsx(ModalDialog, { visible: visible, title: title, message: message, animationType: animationType, backdropColor: backdropColor, closeOnBackdropPress: closeOnBackdropPress, confirmText: confirmText, cancelText: cancelText, onConfirm: onConfirm && !isBelowMin ? handleConfirm : undefined, onCancel: onCancel, modalStyle: modalStyle, backgroundGradient: backgroundGradient, gradientStart: gradientStart, gradientEnd: gradientEnd, titleStyle: titleStyle, messageStyle: messageStyle, testID: testID, children: _jsxs(View, { style: styles.wrapper, children: [showSelectAll && enabledOptions.length > 0 && (_jsxs(Pressable, { onPress: handleToggleAll, style: ({ pressed }) => [
                         styles.selectAllRow,
                         {
                             borderBottomColor: theme.colors.divider,

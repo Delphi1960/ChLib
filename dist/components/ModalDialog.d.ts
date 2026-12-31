@@ -1,5 +1,6 @@
 import React, { ReactNode } from "react";
 import { ViewStyle, TextStyle, StyleProp } from "react-native";
+import { LinearGradientPoint } from "./LinearGradient";
 /**
  * Пропсы компонента модального окна ChModal.
  */
@@ -37,6 +38,14 @@ export interface ModalDialogProps {
      * Стили контейнера (карточки) модального окна.
      */
     modalStyle?: StyleProp<ViewStyle>;
+    /**
+     * Градиентный фон карточки окна (массив из 2+ цветов, например `['#EFF6FF', '#DBEAFE']`).
+     */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
     /**
      * Стили заголовка.
      */
@@ -133,6 +142,6 @@ export interface ModalDialogProps {
  * гибкой панели из 1–3 кнопок (`onConfirm`, `onCancel`, `onNo`), кнопки закрытия `×` (`onIgnore`),
  * затемнённого фона и автоматической адаптацией к светлой/тёмной теме.
  */
-declare function ModalDialog({ visible, animationType, backdropColor, closeOnBackdropPress, modalStyle, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }: ModalDialogProps): React.JSX.Element;
+declare function ModalDialog({ visible, animationType, backdropColor, closeOnBackdropPress, modalStyle, backgroundGradient, gradientStart, gradientEnd, title, message, titleStyle, messageStyle, confirmText, cancelText, noText, textButtonStyle, buttonStyleConfirm, buttonStyleNo, buttonStyleCancel, buttonStyleIgnore, iconColor, iconConfirm, iconCoonfirm, iconNo, iconCancel, onConfirm, onNo, onCancel, onIgnore, children, testID, }: ModalDialogProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof ModalDialog>;
 export default _default;

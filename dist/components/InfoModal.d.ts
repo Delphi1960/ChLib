@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 import { DimensionValue, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { LinearGradientPoint } from './LinearGradient';
 /**
  * Координаты точки на экране для позиционирования `InfoModal` от места касания.
  */
@@ -78,6 +79,12 @@ export interface InfoModalProps {
     anchorContainerStyle?: StyleProp<ViewStyle>;
     /** Стили карточки окна. */
     contentStyle?: StyleProp<ViewStyle>;
+    /** Градиентный фон карточки окна (массив из 2+ цветов). */
+    backgroundGradient?: string[];
+    /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+    gradientStart?: LinearGradientPoint;
+    /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+    gradientEnd?: LinearGradientPoint;
     /** Стили области содержимого внутри окна. */
     bodyStyle?: StyleProp<ViewStyle>;
     /** Идентификатор для автоматизированного тестирования. */
@@ -88,6 +95,6 @@ export interface InfoModalProps {
  * Открывается как `Menu` — от якоря, от точки касания (`{ x, y }` или `openAtTouchPoint`)
  * либо по центру экрана. Закрывается по тапу вне окна, кнопке «Назад» или крестику «×».
  */
-declare function InfoModal({ visible, onDismiss, anchor, openAtTouchPoint, position, anchorOffset, title, subtitle, showCloseButton, closeIconColor, headerDivider, headerDividerColor, headerDividerThickness, closeOnBackdropPress, backdropColor, width, minWidth, maxWidth, maxHeight, scrollable, children, titleStyle, subtitleStyle, anchorContainerStyle, contentStyle, bodyStyle, testID, }: InfoModalProps): React.JSX.Element;
+declare function InfoModal({ visible, onDismiss, anchor, openAtTouchPoint, position, anchorOffset, title, subtitle, showCloseButton, closeIconColor, headerDivider, headerDividerColor, headerDividerThickness, closeOnBackdropPress, backdropColor, width, minWidth, maxWidth, maxHeight, scrollable, children, titleStyle, subtitleStyle, anchorContainerStyle, contentStyle, backgroundGradient, gradientStart, gradientEnd, bodyStyle, testID, }: InfoModalProps): React.JSX.Element;
 declare const _default: React.MemoExoticComponent<typeof InfoModal>;
 export default _default;

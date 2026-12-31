@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import ModalDialog from './ModalDialog';
 import RadioButton from './RadioButton';
+import type { LinearGradientPoint } from './LinearGradient';
 import { useTheme } from '../theme/chlibTheme';
 
 /**
@@ -91,6 +92,15 @@ export interface RadioDialogProps<T extends string | number = string> {
   /** Стили карточки модального окна. */
   modalStyle?: StyleProp<ViewStyle>;
 
+  /** Градиентный фон карточки диалога (массив из 2+ цветов). */
+  backgroundGradient?: string[];
+
+  /** Начальная точка градиента (`{ x, y }`). @default { x: 0, y: 0 } */
+  gradientStart?: LinearGradientPoint;
+
+  /** Конечная точка градиента (`{ x, y }`). @default { x: 0, y: 1 } */
+  gradientEnd?: LinearGradientPoint;
+
   /** Стили заголовка. */
   titleStyle?: StyleProp<TextStyle>;
 
@@ -123,6 +133,9 @@ function RadioDialog<T extends string | number = string>({
   showDividers = true,
   radioColor,
   modalStyle,
+  backgroundGradient,
+  gradientStart,
+  gradientEnd,
   titleStyle,
   messageStyle,
   testID,
@@ -165,6 +178,9 @@ function RadioDialog<T extends string | number = string>({
       onConfirm={!confirmOnSelect && onConfirm ? handleConfirm : undefined}
       onCancel={onCancel}
       modalStyle={modalStyle}
+      backgroundGradient={backgroundGradient}
+      gradientStart={gradientStart}
+      gradientEnd={gradientEnd}
       titleStyle={titleStyle}
       messageStyle={messageStyle}
       testID={testID}
