@@ -109,6 +109,9 @@ export function CustomBodyModalExample() {
         <ModalDialog
           visible={visible}
           title="Новая заметка"
+          backgroundGradient={theme.colors.gradient.colorPrimary}
+          gradientStart={{ x: 0, y: 0 }}
+          gradientEnd={{ x: 1, y: 1 }}
           confirmText="Сохранить"
           noText="Не сохранять"
           cancelText="Отмена"

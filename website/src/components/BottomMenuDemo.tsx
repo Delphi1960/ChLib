@@ -160,6 +160,9 @@ export function CustomContentBottomMenuExample() {
           onClose={() => setVisible(false)}
           title="Фильтры поиска"
           subtitle={`Макс. цена: ${maxPrice} $`}
+          backgroundGradient={theme.colors.gradient.colorPrimary}
+          gradientStart={{ x: 0, y: 0 }}
+          gradientEnd={{ x: 1, y: 1 }}
           headerRight={
             <Button
               title="Сброс"

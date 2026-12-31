@@ -169,6 +169,9 @@ export function CenteredInfoModalExample() {
           anchor={false}
           title="Справка"
           showCloseButton={false}
+          backgroundGradient={theme.colors.gradient.colorPrimary}
+          gradientStart={{ x: 0, y: 0 }}
+          gradientEnd={{ x: 1, y: 1 }}
           width={320}
         >
           <Text style={[styles.helpText, { color: theme.colors.text }]}>

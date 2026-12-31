@@ -92,6 +92,7 @@ export function BasicMenuExample() {
 }
 
 export function GroupedMenuExample() {
+  const { theme } = useTheme();
   const [groupedVisible, setGroupedVisible] = useState(false);
   const [bookStatus, setBookStatus] = useState<BookStatus>('new');
 
@@ -111,6 +112,9 @@ export function GroupedMenuExample() {
         onDismiss={() => setGroupedVisible(false)}
         anchor={false}
         title="Принцип оборотня"
+        backgroundGradient={theme.colors.gradient.colorPrimary}
+        gradientStart={{ x: 0, y: 0 }}
+        gradientEnd={{ x: 1, y: 1 }}
       >
         <Menu.Group title="Изменить статус книги" showDividers>
           <Menu.Item

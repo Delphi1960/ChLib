@@ -108,6 +108,7 @@ export function LimitedCheckBoxDialogExample() {
           values={days}
           minSelected={1}
           maxSelected={3}
+          backgroundGradient={theme.colors.gradient.colorSecondary}
           onConfirm={(selected) => {
             setDays(selected);
             setVisible(false);

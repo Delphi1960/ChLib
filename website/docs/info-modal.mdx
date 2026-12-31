@@ -90,6 +90,9 @@ const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   anchor={false}
   title="Справка"
   showCloseButton={false}
+  backgroundGradient={['#EFF6FF', '#DBEAFE']}
+  gradientStart={{ x: 0, y: 0 }}
+  gradientEnd={{ x: 1, y: 1 }}
 >
   <Text>Нажмите вне окна, чтобы закрыть.</Text>
 </InfoModal>

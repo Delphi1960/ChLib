@@ -93,6 +93,7 @@ export function InstantRadioDialogExample() {
           options={QUALITY_OPTIONS}
           value={quality}
           confirmOnSelect
+          backgroundGradient={theme.colors.gradient.colorPrimary}
           onConfirm={(selected) => {
             setQuality(selected);
             setVisible(false);
