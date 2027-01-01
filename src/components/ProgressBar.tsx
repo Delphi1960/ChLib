@@ -38,6 +38,67 @@ function resolveSizeValue(
   return fallback;
 }
 
+/**
+ * Парсит hex (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) или `rgb()`/`rgba()` в `[r, g, b, a]`.
+ */
+function parseColorRgba(color: string): [number, number, number, number] | null {
+  const c = color.trim();
+  if (c.startsWith("#")) {
+    const hex = c.slice(1);
+    if (hex.length === 3) {
+      return [
+        parseInt(hex[0] + hex[0], 16),
+        parseInt(hex[1] + hex[1], 16),
+        parseInt(hex[2] + hex[2], 16),
+        1,
+      ];
+    }
+    if (hex.length === 6 || hex.length === 8) {
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16),
+        hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1,
+      ];
+    }
+    return null;
+  }
+  const match = c.match(
+    /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i
+  );
+  if (match) {
+    return [
+      Number(match[1]),
+      Number(match[2]),
+      Number(match[3]),
+      match[4] !== undefined ? Number(match[4]) : 1,
+    ];
+  }
+  return null;
+}
+
+/**
+ * Линейно интерполирует цвет вдоль массива цветов `colors` в точке `t` (`0..1`).
+ */
+function interpolateGradientColor(colors: string[], t: number): string {
+  if (colors.length === 0) return "#2563EB";
+  if (colors.length === 1) return colors[0];
+  const clamped = Math.max(0, Math.min(1, t));
+  const scaled = clamped * (colors.length - 1);
+  const idx = Math.min(Math.floor(scaled), colors.length - 2);
+  const localT = scaled - idx;
+
+  const c1 = parseColorRgba(colors[idx]);
+  const c2 = parseColorRgba(colors[idx + 1]);
+  if (!c1 || !c2) return colors[idx];
+
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * localT);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * localT);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * localT);
+  const a = c1[3] + (c2[3] - c1[3]) * localT;
+  return a >= 0.999 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+}
+
 export interface ProgressBarProps {
   /**
    * Режим отображения прогресса.
@@ -100,7 +161,7 @@ export interface ProgressBarProps {
   activeColor?: string;
 
   /**
-   * Опциональная градиентная заливка активной полосы (`mode="bar"`, массив из 2+ цветов).
+   * Опциональная градиентная заливка активной полосы или кругового кольца (массив из 2+ цветов).
    */
   fillGradient?: string[];
 
@@ -255,9 +316,32 @@ function ProgressBar({
       Math.max(2, size / 10)
     );
     const radius = size / 2;
+    const useCircleGradient = Boolean(fillGradient && fillGradient.length >= 2);
+    const totalAngle = percent * 360;
 
-    const rightRotation = Math.min(percent * 360, 180);
-    const leftRotation = Math.max(0, percent * 360 - 180);
+    // Для градиента строим плавную дугу из сегментов (центр остаётся на 100% прозрачным)
+    const gradientSegments: { start: number; sweep: number; color: string }[] = [];
+    if (useCircleGradient && totalAngle > 0) {
+      const totalSlices = 36;
+      const sliceAngle = 360 / totalSlices;
+      const overlap = 1.5;
+      for (let i = 0; i < totalSlices; i++) {
+        const segStart = i * sliceAngle;
+        if (segStart >= totalAngle) break;
+        const segEnd = Math.min(totalAngle, segStart + sliceAngle + overlap);
+        const sweep = Math.min(180, segEnd - segStart);
+        if (sweep <= 0) continue;
+        const t = (segStart + (segEnd - segStart) / 2) / 360;
+        gradientSegments.push({
+          start: segStart,
+          sweep,
+          color: interpolateGradientColor(fillGradient!, t),
+        });
+      }
+    }
+
+    const rightRotation = Math.min(totalAngle, 180);
+    const leftRotation = Math.max(0, totalAngle - 180);
 
     return (
       <View
@@ -289,67 +373,18 @@ function ProgressBar({
           ]}
         />
 
-        {/* Правая половина дуги (0° - 180°) */}
-        {rightRotation > 0 && (
-          <View
-            style={[
-              styles.halfMask,
-              { left: size / 2, width: size / 2, height: size },
-            ]}
-          >
+        {useCircleGradient ? (
+          /* Градиентная дуга из сегментов с прозрачным центром */
+          gradientSegments.map((seg, idx) => (
             <View
+              key={idx}
+              pointerEvents="none"
               style={[
                 styles.circleRotator,
                 {
-                  left: -size / 2,
                   width: size,
                   height: size,
-                  transform: [{ rotate: `${rightRotation}deg` }],
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.halfMask,
-                  { left: 0, width: size / 2, height: size },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.circleRing,
-                    {
-                      left: 0,
-                      width: size,
-                      height: size,
-                      borderRadius: radius,
-                      borderWidth: strokeWidth,
-                      borderColor: finalActiveColor,
-                    },
-                    progressStyle,
-                    fillStyle,
-                  ]}
-                />
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* Левая половина дуги (180° - 360°) — рендерится только когда прогресс > 50%; +1px перекрытие убирает шов */}
-        {leftRotation > 0 && (
-          <View
-            style={[
-              styles.halfMask,
-              { left: 0, width: size / 2 + 1, height: size },
-            ]}
-          >
-            <View
-              style={[
-                styles.circleRotator,
-                {
-                  left: 0,
-                  width: size,
-                  height: size,
-                  transform: [{ rotate: `${leftRotation}deg` }],
+                  transform: [{ rotate: `${seg.start}deg` }],
                 },
               ]}
             >
@@ -361,22 +396,133 @@ function ProgressBar({
               >
                 <View
                   style={[
-                    styles.circleRing,
+                    styles.circleRotator,
                     {
                       left: -size / 2,
                       width: size,
                       height: size,
-                      borderRadius: radius,
-                      borderWidth: strokeWidth,
-                      borderColor: finalActiveColor,
+                      transform: [{ rotate: `${seg.sweep}deg` }],
                     },
-                    progressStyle,
-                    fillStyle,
                   ]}
-                />
+                >
+                  <View
+                    style={[
+                      styles.halfMask,
+                      { left: 0, width: size / 2, height: size },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.circleRing,
+                        {
+                          left: 0,
+                          width: size,
+                          height: size,
+                          borderRadius: radius,
+                          borderWidth: strokeWidth,
+                          borderColor: seg.color,
+                        },
+                        progressStyle,
+                        fillStyle,
+                      ]}
+                    />
+                  </View>
+                </View>
               </View>
             </View>
-          </View>
+          ))
+        ) : (
+          <>
+            {/* Правая половина дуги (0° - 180°) */}
+            {rightRotation > 0 && (
+              <View
+                style={[
+                  styles.halfMask,
+                  { left: size / 2, width: size / 2, height: size },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.circleRotator,
+                    {
+                      left: -size / 2,
+                      width: size,
+                      height: size,
+                      transform: [{ rotate: `${rightRotation}deg` }],
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.halfMask,
+                      { left: 0, width: size / 2, height: size },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.circleRing,
+                        {
+                          left: 0,
+                          width: size,
+                          height: size,
+                          borderRadius: radius,
+                          borderWidth: strokeWidth,
+                          borderColor: finalActiveColor,
+                        },
+                        progressStyle,
+                        fillStyle,
+                      ]}
+                    />
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {/* Левая половина дуги (180° - 360°) — рендерится только когда прогресс > 50%; +1px перекрытие убирает шов */}
+            {leftRotation > 0 && (
+              <View
+                style={[
+                  styles.halfMask,
+                  { left: 0, width: size / 2 + 1, height: size },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.circleRotator,
+                    {
+                      left: 0,
+                      width: size,
+                      height: size,
+                      transform: [{ rotate: `${leftRotation}deg` }],
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.halfMask,
+                      { left: size / 2, width: size / 2, height: size },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.circleRing,
+                        {
+                          left: -size / 2,
+                          width: size,
+                          height: size,
+                          borderRadius: radius,
+                          borderWidth: strokeWidth,
+                          borderColor: finalActiveColor,
+                        },
+                        progressStyle,
+                        fillStyle,
+                      ]}
+                    />
+                  </View>
+                </View>
+              </View>
+            )}
+          </>
         )}
 
         {showValue && (

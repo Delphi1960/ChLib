@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { memo, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Image, } from "react-native";
 import { useTheme } from "../theme/chlibTheme";
@@ -17,6 +17,64 @@ function resolveSizeValue(value, referenceSize, fallback) {
         return Number.isFinite(pct) ? (pct / 100) * referenceSize : fallback;
     }
     return fallback;
+}
+/**
+ * Парсит hex (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) или `rgb()`/`rgba()` в `[r, g, b, a]`.
+ */
+function parseColorRgba(color) {
+    const c = color.trim();
+    if (c.startsWith("#")) {
+        const hex = c.slice(1);
+        if (hex.length === 3) {
+            return [
+                parseInt(hex[0] + hex[0], 16),
+                parseInt(hex[1] + hex[1], 16),
+                parseInt(hex[2] + hex[2], 16),
+                1,
+            ];
+        }
+        if (hex.length === 6 || hex.length === 8) {
+            return [
+                parseInt(hex.slice(0, 2), 16),
+                parseInt(hex.slice(2, 4), 16),
+                parseInt(hex.slice(4, 6), 16),
+                hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1,
+            ];
+        }
+        return null;
+    }
+    const match = c.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i);
+    if (match) {
+        return [
+            Number(match[1]),
+            Number(match[2]),
+            Number(match[3]),
+            match[4] !== undefined ? Number(match[4]) : 1,
+        ];
+    }
+    return null;
+}
+/**
+ * Линейно интерполирует цвет вдоль массива цветов `colors` в точке `t` (`0..1`).
+ */
+function interpolateGradientColor(colors, t) {
+    if (colors.length === 0)
+        return "#2563EB";
+    if (colors.length === 1)
+        return colors[0];
+    const clamped = Math.max(0, Math.min(1, t));
+    const scaled = clamped * (colors.length - 1);
+    const idx = Math.min(Math.floor(scaled), colors.length - 2);
+    const localT = scaled - idx;
+    const c1 = parseColorRgba(colors[idx]);
+    const c2 = parseColorRgba(colors[idx + 1]);
+    if (!c1 || !c2)
+        return colors[idx];
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * localT);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * localT);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * localT);
+    const a = c1[3] + (c2[3] - c1[3]) * localT;
+    return a >= 0.999 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 }
 function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHeight, trackPaddingLeft = 0, trackPaddingRight = 0, activeColor, fillGradient, inactiveColor, overlayColor, borderRadius, showValue = false, disabled = false, formatValue, style, valueTextStyle, trackStyle, progressStyle, fillStyle, trackImage, trackImageStyle, fillImage, fillImageStyle, imageStyle, accessibilityLabel, testID, }) {
     const { theme } = useTheme();
@@ -53,8 +111,32 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
         const size = Math.max(1, height);
         const strokeWidth = resolveSizeValue(fillHeight, size, Math.max(2, size / 10));
         const radius = size / 2;
-        const rightRotation = Math.min(percent * 360, 180);
-        const leftRotation = Math.max(0, percent * 360 - 180);
+        const useCircleGradient = Boolean(fillGradient && fillGradient.length >= 2);
+        const totalAngle = percent * 360;
+        // Для градиента строим плавную дугу из сегментов (центр остаётся на 100% прозрачным)
+        const gradientSegments = [];
+        if (useCircleGradient && totalAngle > 0) {
+            const totalSlices = 36;
+            const sliceAngle = 360 / totalSlices;
+            const overlap = 1.5;
+            for (let i = 0; i < totalSlices; i++) {
+                const segStart = i * sliceAngle;
+                if (segStart >= totalAngle)
+                    break;
+                const segEnd = Math.min(totalAngle, segStart + sliceAngle + overlap);
+                const sweep = Math.min(180, segEnd - segStart);
+                if (sweep <= 0)
+                    continue;
+                const t = (segStart + (segEnd - segStart) / 2) / 360;
+                gradientSegments.push({
+                    start: segStart,
+                    sweep,
+                    color: interpolateGradientColor(fillGradient, t),
+                });
+            }
+        }
+        const rightRotation = Math.min(totalAngle, 180);
+        const leftRotation = Math.max(0, totalAngle - 180);
         return (_jsxs(View, { testID: testID, accessible: true, accessibilityRole: "progressbar", accessibilityLabel: accessibilityLabel, accessibilityValue: { min, max, now: clampedValue }, accessibilityState: { disabled }, style: [
                 styles.circleContainer,
                 { width: size, height: size },
@@ -70,59 +152,94 @@ function ProgressBar({ mode = "bar", min = 0, max = 1, value, height = 8, fillHe
                             borderColor: finalInactiveColor,
                         },
                         trackStyle,
-                    ] }), rightRotation > 0 && (_jsx(View, { style: [
-                        styles.halfMask,
-                        { left: size / 2, width: size / 2, height: size },
+                    ] }), useCircleGradient ? (
+                /* Градиентная дуга из сегментов с прозрачным центром */
+                gradientSegments.map((seg, idx) => (_jsx(View, { pointerEvents: "none", style: [
+                        styles.circleRotator,
+                        {
+                            width: size,
+                            height: size,
+                            transform: [{ rotate: `${seg.start}deg` }],
+                        },
                     ], children: _jsx(View, { style: [
-                            styles.circleRotator,
-                            {
-                                left: -size / 2,
-                                width: size,
-                                height: size,
-                                transform: [{ rotate: `${rightRotation}deg` }],
-                            },
+                            styles.halfMask,
+                            { left: size / 2, width: size / 2, height: size },
                         ], children: _jsx(View, { style: [
-                                styles.halfMask,
-                                { left: 0, width: size / 2, height: size },
+                                styles.circleRotator,
+                                {
+                                    left: -size / 2,
+                                    width: size,
+                                    height: size,
+                                    transform: [{ rotate: `${seg.sweep}deg` }],
+                                },
                             ], children: _jsx(View, { style: [
-                                    styles.circleRing,
-                                    {
-                                        left: 0,
-                                        width: size,
-                                        height: size,
-                                        borderRadius: radius,
-                                        borderWidth: strokeWidth,
-                                        borderColor: finalActiveColor,
-                                    },
-                                    progressStyle,
-                                    fillStyle,
-                                ] }) }) }) })), leftRotation > 0 && (_jsx(View, { style: [
-                        styles.halfMask,
-                        { left: 0, width: size / 2 + 1, height: size },
-                    ], children: _jsx(View, { style: [
-                            styles.circleRotator,
-                            {
-                                left: 0,
-                                width: size,
-                                height: size,
-                                transform: [{ rotate: `${leftRotation}deg` }],
-                            },
-                        ], children: _jsx(View, { style: [
+                                    styles.halfMask,
+                                    { left: 0, width: size / 2, height: size },
+                                ], children: _jsx(View, { style: [
+                                        styles.circleRing,
+                                        {
+                                            left: 0,
+                                            width: size,
+                                            height: size,
+                                            borderRadius: radius,
+                                            borderWidth: strokeWidth,
+                                            borderColor: seg.color,
+                                        },
+                                        progressStyle,
+                                        fillStyle,
+                                    ] }) }) }) }) }, idx)))) : (_jsxs(_Fragment, { children: [rightRotation > 0 && (_jsx(View, { style: [
                                 styles.halfMask,
                                 { left: size / 2, width: size / 2, height: size },
                             ], children: _jsx(View, { style: [
-                                    styles.circleRing,
+                                    styles.circleRotator,
                                     {
                                         left: -size / 2,
                                         width: size,
                                         height: size,
-                                        borderRadius: radius,
-                                        borderWidth: strokeWidth,
-                                        borderColor: finalActiveColor,
+                                        transform: [{ rotate: `${rightRotation}deg` }],
                                     },
-                                    progressStyle,
-                                    fillStyle,
-                                ] }) }) }) })), showValue && (_jsx(Text, { style: [
+                                ], children: _jsx(View, { style: [
+                                        styles.halfMask,
+                                        { left: 0, width: size / 2, height: size },
+                                    ], children: _jsx(View, { style: [
+                                            styles.circleRing,
+                                            {
+                                                left: 0,
+                                                width: size,
+                                                height: size,
+                                                borderRadius: radius,
+                                                borderWidth: strokeWidth,
+                                                borderColor: finalActiveColor,
+                                            },
+                                            progressStyle,
+                                            fillStyle,
+                                        ] }) }) }) })), leftRotation > 0 && (_jsx(View, { style: [
+                                styles.halfMask,
+                                { left: 0, width: size / 2 + 1, height: size },
+                            ], children: _jsx(View, { style: [
+                                    styles.circleRotator,
+                                    {
+                                        left: 0,
+                                        width: size,
+                                        height: size,
+                                        transform: [{ rotate: `${leftRotation}deg` }],
+                                    },
+                                ], children: _jsx(View, { style: [
+                                        styles.halfMask,
+                                        { left: size / 2, width: size / 2, height: size },
+                                    ], children: _jsx(View, { style: [
+                                            styles.circleRing,
+                                            {
+                                                left: -size / 2,
+                                                width: size,
+                                                height: size,
+                                                borderRadius: radius,
+                                                borderWidth: strokeWidth,
+                                                borderColor: finalActiveColor,
+                                            },
+                                            progressStyle,
+                                            fillStyle,
+                                        ] }) }) }) }))] })), showValue && (_jsx(Text, { style: [
                         styles.circleValueText,
                         { color: theme.colors.text },
                         valueTextStyle,

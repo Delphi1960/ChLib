@@ -336,6 +336,33 @@ export function BasicCircleExample() {
     );
 }
 
+export function GradientExample() {
+    const [value] = useSharedProgress();
+    return (
+        <LivePreview minHeight={140}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 28, width: '100%' }}>
+                <div style={{ flex: '1 1 200px', maxWidth: 320 }}>
+                    <ProgressBar
+                        value={value}
+                        height={12}
+                        fillGradient={['#38BDF8', '#A855F7', '#F97316']}
+                        showValue
+                    />
+                </div>
+                <ProgressBar
+                    mode="circle"
+                    value={value}
+                    height={100}
+                    fillHeight={12}
+                    fillGradient={['#38BDF8', '#A855F7', '#F97316']}
+                    showValue
+                    valueTextStyle={{ fontSize: 20, color: '#A855F7' }}
+                />
+            </div>
+        </LivePreview>
+    );
+}
+
 export function CustomRangeExample() {
     const [value] = useSharedProgress();
     const mb = Math.round(value * 250);
